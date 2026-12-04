@@ -132,10 +132,7 @@ object Extensions {
     def crossNative(ss: Def.SettingsDefinition*): ProjectMatrix = scalaVersions
       .foldLeft(self)((acc, v) => acc.nativePlatform(Seq(v), nativeRoots(v, ss)))
 
-    /* A JVM row for Java-only sources, carrying no Scala version. Not
-     * `jvmPlatform(autoScalaLibrary = false)`: that one passes VirtualAxis.jvm to a customRow which
-     * appends it again, and the doubled axis renames the generated directories to `scalajvm-jvm`,
-     * leaving the cell to compile nothing. */
+    // a JVM row for Java-only sources, carrying no Scala version
     def crossJvmJava(ss: Def.SettingsDefinition*): ProjectMatrix = self
       .customRow(autoScalaLibrary = false, axisValues = Nil, settings = jvmRoots("", ss))
 
