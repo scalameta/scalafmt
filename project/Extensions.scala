@@ -9,6 +9,8 @@ import scala.scalanative.sbtplugin.ScalaNativePlugin.autoImport.*
 import org.scalajs.linker.interface.{ESVersion, ModuleKind}
 import org.scalajs.sbtplugin.ScalaJSPlugin.autoImport.*
 
+import sbtmatrixsources.ProjectMatrixRows.*
+
 object Extensions {
 
   import Dependencies.*
@@ -123,29 +125,24 @@ object Extensions {
     }
 
     // one row at a time, so each one knows the version it is built for
-    def crossJvm(ss: Def.SettingsDefinition*): ProjectMatrix = scalaVersions
-      .foldLeft(self)((acc, v) => acc.jvmPlatform(Seq(v), jvmRoots(v, ss)))
+    def crossJvm(ss: Def.SettingsDefinition*): ProjectMatrix = cross(VirtualAxis.jvm, scalaVersions, ss)
 
-    def crossJs(ss: Def.SettingsDefinition*): ProjectMatrix = scalaVersions
-      .foldLeft(self)((acc, v) => acc.jsPlatform(Seq(v), jsRoots(v, ss)))
+    def crossJs(ss: Def.SettingsDefinition*): ProjectMatrix = cross(VirtualAxis.js, scalaVersions, ss)
 
-    def crossNative(ss: Def.SettingsDefinition*): ProjectMatrix = scalaVersions
-      .foldLeft(self)((acc, v) => acc.nativePlatform(Seq(v), nativeRoots(v, ss)))
+    def crossNative(ss: Def.SettingsDefinition*): ProjectMatrix = cross(VirtualAxis.native, scalaVersions, ss)
 
     // a JVM row for Java-only sources, carrying no Scala version
     def crossJvmJava(ss: Def.SettingsDefinition*): ProjectMatrix = self
-      .customRow(autoScalaLibrary = false, axisValues = Nil, settings = jvmRoots("", ss))
+      .addPlatforms(VirtualAxis.jvm)(CrossVersionAxes())(_.settings(platformRoots(VirtualAxis.jvm, "", ss)))
 
     // a JVM row for a project that does not cross-build
-    def crossJvmAt(version: String): ProjectMatrix = self.jvmPlatform(Seq(version), jvmRoots(version))
+    def crossJvmAt(version: String): ProjectMatrix = cross(VirtualAxis.jvm, Seq(version), Nil)
 
     // a row that needs the cell itself, not just its settings
-    def crossJvmRow(version: String, configure: Project => Project): ProjectMatrix = self
-      .jvmPlatform(Seq(version), Nil, configure(_).settings(jvmRoots(version)))
-
-    // a row that needs the cell itself, not just its settings
-    def crossJvmRow(versions: String*)(configure: String => Project => Project): ProjectMatrix = versions
-      .foldLeft(self)((acc, version) => acc.crossJvmRow(version, configure(version)))
+    def crossJvmRow(versions: String*)(configure: String => Project => Project): ProjectMatrix = self
+      .addPlatformsBy(VirtualAxis.jvm)(CrossVersionAxes.abi(versions *))((p, v) =>
+        configure(v.scalaVersion)(_).settings(platformRoots(p, v.scalaVersion, Nil)),
+      )
 
     def crossAll: ProjectMatrix = self.crossJvm().crossJs().crossNative()
 
@@ -158,11 +155,10 @@ object Extensions {
     private def platformRoots(platform: VirtualAxis.PlatformAxis, version: String, ss: Seq[Def.SettingsDefinition]) =
       ideSkip(platform, version) ++ ss.flatMap(_.settings)
 
-    private def jvmRoots(version: String, ss: Seq[Def.SettingsDefinition] = Nil) =
-      platformRoots(VirtualAxis.jvm, version, ss)
-    private def jsRoots(version: String, ss: Seq[Def.SettingsDefinition]) = platformRoots(VirtualAxis.js, version, ss)
-    private def nativeRoots(version: String, ss: Seq[Def.SettingsDefinition]) =
-      platformRoots(VirtualAxis.native, version, ss)
+    private def cross(platform: VirtualAxis.PlatformAxis, versions: Seq[String], ss: Seq[Def.SettingsDefinition]) = self
+      .addPlatformsBy(platform)(CrossVersionAxes.abi(versions *))((p, v) =>
+        _.settings(platformRoots(p, v.scalaVersion, ss)),
+      )
 
   }
 
