@@ -13,7 +13,7 @@ final class Docusaurus(getProcess: () => Process, executor: ExecutorService) {
     field.get(process).asInstanceOf[Int]
   }
   def kill(): Unit = {
-    Runtime.getRuntime.exec(s"kill -2 ${pid()}").destroy()
+    Runtime.getRuntime.exec(Array("kill", "-2", pid().toString)).destroy()
     executor.shutdown()
     process.destroy()
   }

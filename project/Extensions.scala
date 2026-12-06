@@ -42,6 +42,11 @@ object Extensions {
     else None
   }
 
+  // Scaladoc 3 warns that it does not support -Xplugin, which Scala Native adds
+  private def scaladoc3Settings(version: String): Seq[Setting[?]] =
+    if (version.startsWith("3.")) Seq(Compile / doc / scalacOptions ~= (_.filterNot(_.startsWith("-Xplugin:"))))
+    else Nil
+
   // this build exposes every platform; one that does not names its own set
   private val defaultPlatforms = Set.empty[String]
 
@@ -67,6 +72,10 @@ object Extensions {
 
   lazy val sharedTestSettings = Seq(libraryDependencies += munit.value % Test)
 
+  // Scaladoc reports deprecations too, so doc needs the same silencer as compile
+  private val silenceDeprecation = Def
+    .setting(if (isScala212.value) "-deprecation:false" else "-Wconf:cat=deprecation:silent")
+
   val scalacJvmOptions = Def.setting {
     val opts = Seq.newBuilder[String]
 
@@ -88,10 +97,17 @@ object Extensions {
     opts.result()
   }
 
+  // javac 21+ warns that release 8 is obsolete
+  val javacSettings = javacOptions ++= Seq("--release", "8", "-Xlint:-options")
+
   val scalacSettings = Def.settings(
-    javacOptions ++= Seq("-source", "8", "-target", "8"),
+    javacSettings,
     Compile / compile / scalacOptions ++= scalacJvmOptions.value,
     Test / compile / scalacOptions ++= scalacJvmOptions.value,
+    Compile / doc / scalacOptions ++= {
+      val opt = silenceDeprecation.value
+      if (isScala3.value) Nil else Seq(opt) // Scaladoc 3 skips -Wconf
+    },
   )
 
   lazy val scalaJsSettings = Seq(
@@ -153,7 +169,7 @@ object Extensions {
     def communityTest: ProjectMatrix = self.settings(communityTestsSettings).crossJvmNative(scalaNativeConfig)
 
     private def platformRoots(platform: VirtualAxis.PlatformAxis, version: String, ss: Seq[Def.SettingsDefinition]) =
-      ideSkip(platform, version) ++ ss.flatMap(_.settings)
+      ideSkip(platform, version) ++ scaladoc3Settings(version) ++ ss.flatMap(_.settings)
 
     private def cross(platform: VirtualAxis.PlatformAxis, versions: Seq[String], ss: Seq[Def.SettingsDefinition]) = self
       .addPlatformsBy(platform)(CrossVersionAxes.abi(versions *))((p, v) =>

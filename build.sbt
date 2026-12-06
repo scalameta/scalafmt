@@ -41,7 +41,8 @@ def rootSettings = Def.settings(
   name := "scalafmtRoot",
   unpublished,
   crossScalaVersions := Nil, // the cells answer for their own versions
-  copyScalaNative := {
+  // if cached, copyScalaNative would skip a binary that nativeLink rebuilt
+  copyScalaNative := Def.uncached {
     val binaryVersion = (cliNative / scalaBinaryVersion).value
     val suffix = if (Properties.isWin) ".exe" else ""
     val nativeOutput = (cliNative / Compile / target).value /
@@ -124,6 +125,11 @@ def interfacesSettings = Def.settings(
     IO.write(props, "scalafmt properties", out)
     Seq(out)
   },
+  // Scaladoc 2.12 cannot link the JDK exceptions in our `@throws` tags
+  Compile / doc / scalacOptions ++= {
+    if (!isScala212.value) Nil
+    else Seq("-Wconf:cat=scaladoc&msg=member to link for \"java\\.:s")
+  },
 )
 
 lazy val interfaces = projectMatrix("scalafmt-interfaces")
@@ -132,7 +138,7 @@ lazy val interfaces = projectMatrix("scalafmt-interfaces")
 
 // The JVM sources are Java, so this row carries no Scala version.
 def interfacesJvmSettings = Def.settings(
-  javacOptions ++= Seq("-source", "8", "-target", "8"),
+  javacSettings,
   Compile / doc / javacOptions := Seq("-Xdoclint:none", "-quiet"),
   Compile / doc / scalacOptions ++=
     Seq("-no-link-warnings", "-Wconf:cat=doc:silent"),

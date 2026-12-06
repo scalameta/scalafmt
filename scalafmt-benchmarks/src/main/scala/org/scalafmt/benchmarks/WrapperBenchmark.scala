@@ -23,7 +23,8 @@ import metaconfig.Configured
 /** Benchmarks the CLI work AROUND formatting: file discovery, reading, writing,
   * and the `runInputs` orchestration (futures + thread pools). The formatter
   * itself is replaced by identity, so what remains is exactly "the stuff
-  * outside formatting" that [[MicroBenchmark]] deliberately excludes.
+  * outside formatting" that [[org.scalafmt.benchmarks.MicroBenchmark]]
+  * deliberately excludes.
   *
   * Methods decompose the wrapper:
   *   - `discover` — run the finder (recursive walk + path matching)
