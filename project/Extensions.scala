@@ -42,6 +42,14 @@ object Extensions {
     else None
   }
 
+  // a compiler of a Scala version we do not release on only warns
+  private def fatalWarnings(version: String): Seq[Setting[?]] =
+    if (scalaVersions.contains(version)) {
+      val opt = if (version == scala212) "-Xfatal-warnings" else "-Werror"
+      val docs = if (version.startsWith("3.")) Nil else Seq(Compile / doc) // Scaladoc 3 skips -Werror
+      (Seq(Compile / compile, Test / compile) ++ docs).map(_ / scalacOptions += opt)
+    } else Nil
+
   // Scaladoc 3 warns that it does not support -Xplugin, which Scala Native adds
   private def scaladoc3Settings(version: String): Seq[Setting[?]] =
     if (version.startsWith("3.")) Seq(Compile / doc / scalacOptions ~= (_.filterNot(_.startsWith("-Xplugin:"))))
@@ -81,8 +89,7 @@ object Extensions {
 
     if (isScala213.value) opts += "-Ymacro-annotations"
 
-    if (isScala212.value) opts ++= Seq("-Xfatal-warnings", "-deprecation:false")
-    else opts += "-Wconf:any:error,cat=deprecation:silent"
+    opts += silenceDeprecation.value
 
     if (isScala3.value) opts += "-Wunused:all"
     else if (isScala213.value) opts += "-Wunused:imports,privates,locals,patvars,implicits,explicits,params"
@@ -98,7 +105,7 @@ object Extensions {
   }
 
   // javac 21+ warns that release 8 is obsolete
-  val javacSettings = javacOptions ++= Seq("--release", "8", "-Xlint:-options")
+  val javacSettings = javacOptions ++= Seq("--release", "8", "-Xlint:-options", "-Werror")
 
   val scalacSettings = Def.settings(
     javacSettings,
@@ -169,7 +176,7 @@ object Extensions {
     def communityTest: ProjectMatrix = self.settings(communityTestsSettings).crossJvmNative(scalaNativeConfig)
 
     private def platformRoots(platform: VirtualAxis.PlatformAxis, version: String, ss: Seq[Def.SettingsDefinition]) =
-      ideSkip(platform, version) ++ scaladoc3Settings(version) ++ ss.flatMap(_.settings)
+      ideSkip(platform, version) ++ fatalWarnings(version) ++ scaladoc3Settings(version) ++ ss.flatMap(_.settings)
 
     private def cross(platform: VirtualAxis.PlatformAxis, versions: Seq[String], ss: Seq[Def.SettingsDefinition]) = self
       .addPlatformsBy(platform)(CrossVersionAxes.abi(versions *))((p, v) =>
