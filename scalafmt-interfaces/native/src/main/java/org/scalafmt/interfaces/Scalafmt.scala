@@ -130,7 +130,7 @@ object Scalafmt {
     *   the classloader containing the 'scalafmt-dynamic' module.
     * @return
     *   a new instance of this interface
-    * @throws `java.util.NoSuchElementException`
+    * @throws java.util.NoSuchElementException
     *   if the classloader does not have the 'scalafmt-dynamic' module.
     */
   def create(loader: ClassLoader): Scalafmt = throw new ScalafmtException(

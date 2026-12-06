@@ -4,7 +4,8 @@ import scala.scalajs.js
 import scala.scalajs.js.Date
 
 private[scalafmt] trait TermUtils {
-  protected def formatTimestamp(ts: Long): String = new Date(ts).toISOString()
+  protected def formatTimestamp(ts: Long): String =
+    new Date(ts.toDouble).toISOString()
   def noConsole = TermUtils.getJSConsole.isEmpty
 }
 

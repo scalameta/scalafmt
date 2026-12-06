@@ -57,7 +57,7 @@ trait ScalafmtSession {
     *   itself is searched.
     * @return
     *   the matching files, as absolute paths.
-    * @throws UnsupportedOperationException
+    * @throws java.lang.UnsupportedOperationException
     *   if this implementation does not support discovery.
     */
   def listFiles(root: Path, paths: Path*): java.util.List[Path] =
