@@ -1,15 +1,15 @@
 package org.scalafmt
 package internal
 
-import org.scalafmt.config._
+import org.scalafmt.config.*
 import org.scalafmt.rewrite.RedundantBraces
-import org.scalafmt.util._
+import org.scalafmt.util.*
 
 import org.scalameta.FileLine
 import scala.meta.classifiers.Classifier
 import scala.meta.internal.tokens.Chars.isOperatorPart
-import scala.meta.tokens.{Token => T}
-import scala.meta.{Token => _, _}
+import scala.meta.tokens.Token as T
+import scala.meta.{Token as _, *}
 
 import scala.annotation.tailrec
 import scala.collection.immutable.BitSet
@@ -22,10 +22,10 @@ class FormatOps(
     val filename: String = "",
 ) {
 
-  import FormatOps._
-  import PolicyOps._
-  import TokenOps._
-  import TreeOps._
+  import FormatOps.*
+  import PolicyOps.*
+  import TokenOps.*
+  import TreeOps.*
 
   implicit val (tokens: FormatTokens, styleMap: StyleMap) =
     FormatTokens(topSourceTree)(baseStyle)
@@ -33,7 +33,7 @@ class FormatOps(
   private[internal] val initStyle = styleMap.init
   implicit val dialect: Dialect = initStyle.dialect
 
-  import tokens._
+  import tokens.*
 
   private[internal] implicit val soft: SoftKeywordClasses =
     new SoftKeywordClasses(dialect)

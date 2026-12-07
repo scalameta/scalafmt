@@ -1,15 +1,15 @@
 package org.scalafmt.rewrite
 
 import org.scalafmt.config.ScalafmtConfig
-import org.scalafmt.internal._
+import org.scalafmt.internal.*
 
-import scala.meta._
-import scala.meta.tokens.{Token => T}
+import scala.meta.*
+import scala.meta.tokens.Token as T
 
 object RemoveEmptyDocstrings
     extends FormatTokensRewrite.Rule with FormatTokensRewrite.RuleFactory {
 
-  import FormatTokensRewrite._
+  import FormatTokensRewrite.*
 
   override def enabled(implicit style: ScalafmtConfig): Boolean =
     style.docstrings.removeEmpty

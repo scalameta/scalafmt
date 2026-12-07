@@ -2,14 +2,14 @@ package org.scalafmt
 package rewrite
 
 import org.scalafmt.config.ScalafmtConfig
-import org.scalafmt.internal._
+import org.scalafmt.internal.*
 
-import scala.meta._
-import scala.meta.tokens.{Token => T}
+import scala.meta.*
+import scala.meta.tokens.Token as T
 
 import scala.annotation.tailrec
 
-import metaconfig._
+import metaconfig.*
 
 object PreferCurlyFors extends Rewrite with FormatTokensRewrite.RuleFactory {
 
@@ -61,9 +61,9 @@ object PreferCurlyFors extends Rewrite with FormatTokensRewrite.RuleFactory {
 private class PreferCurlyFors(implicit val ftoks: FormatTokens)
     extends FormatTokensRewrite.Rule {
 
-  import FormatTokensRewrite._
-  import PreferCurlyFors._
-  import ftoks._
+  import FormatTokensRewrite.*
+  import PreferCurlyFors.*
+  import ftoks.*
 
   override def enabled(implicit style: ScalafmtConfig): Boolean =
     PreferCurlyFors.enabled

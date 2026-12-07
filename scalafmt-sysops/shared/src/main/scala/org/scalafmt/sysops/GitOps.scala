@@ -62,13 +62,13 @@ private class GitOpsImpl(val workingDirectory: AbsoluteFile) extends GitOps {
     val argv = Seq.newBuilder[String]
     argv += "git"
     args.foreach {
-      case x: Seq[_] => x.foreach(argv += _.toString)
+      case x: Seq[?] => x.foreach(argv += _.toString)
       case x => argv += x.toString
     }
     PlatformRunOps.runArgv(argv.result(), Some(workingDirectory.path))
   }
 
-  private[scalafmt] def exec(args: Any*): Seq[String] = tryExec(args: _*).get
+  private[scalafmt] def exec(args: Any*): Seq[String] = tryExec(args*).get
 
   override def lsTree(dir: AbsoluteFile*): Seq[AbsoluteFile] =
     withRoot(exec("ls-files", "--full-name", dir)).filter(_.isRegularFileNoLinks)

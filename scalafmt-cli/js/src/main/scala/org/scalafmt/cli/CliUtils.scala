@@ -1,7 +1,7 @@
 package org.scalafmt.cli
 
 import scala.scalajs.js
-import scala.scalajs.js.annotation._
+import scala.scalajs.js.annotation.*
 
 private[scalafmt] trait CliUtils {
   protected def getDynamicRunner: Option[ScalafmtRunner] = None

@@ -1,10 +1,10 @@
 package org.scalafmt.rewrite
 
 import org.scalafmt.config.ScalafmtConfig
-import org.scalafmt.internal._
+import org.scalafmt.internal.*
 
-import scala.meta._
-import scala.meta.tokens.{Token => T}
+import scala.meta.*
+import scala.meta.tokens.Token as T
 
 object RemoveSemicolons extends Rewrite with FormatTokensRewrite.RuleFactory {
 
@@ -18,7 +18,7 @@ object RemoveSemicolons extends Rewrite with FormatTokensRewrite.RuleFactory {
 class RemoveSemicolons(implicit val ftoks: FormatTokens)
     extends FormatTokensRewrite.Rule {
 
-  import FormatTokensRewrite._
+  import FormatTokensRewrite.*
 
   override def enabled(implicit style: ScalafmtConfig): Boolean =
     RemoveSemicolons.enabled

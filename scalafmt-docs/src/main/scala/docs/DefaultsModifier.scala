@@ -4,8 +4,8 @@ import org.scalafmt.config.ScalafmtConfig
 
 import scala.meta.inputs.{Input, Position}
 
-import mdoc._
-import metaconfig._
+import mdoc.*
+import metaconfig.*
 
 class DefaultsModifier extends StringModifier {
   override val name: String = "defaults"

@@ -1,6 +1,6 @@
 package org.scalafmt.config
 
-import metaconfig._
+import metaconfig.*
 
 /** @param main
   *   the primary indentation used in the code

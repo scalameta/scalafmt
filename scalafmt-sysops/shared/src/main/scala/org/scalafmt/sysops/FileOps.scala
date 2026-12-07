@@ -21,10 +21,10 @@ object FileOps {
     .walkFiles(visitor)(file)
 
   @inline
-  def getFile(path: Seq[String]): Path = getPath(path.head, path.tail: _*)
+  def getFile(path: Seq[String]): Path = getPath(path.head, path.tail*)
 
   @inline
-  def getPath(head: String, tail: String*): Path = Paths.get(head, tail: _*)
+  def getPath(head: String, tail: String*): Path = Paths.get(head, tail*)
 
   @inline
   def isMarkdown(filename: String): Boolean = filename.endsWith(".md")

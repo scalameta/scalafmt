@@ -1,11 +1,11 @@
 package org.scalafmt
 
-import scala.meta._
+import scala.meta.*
 
 import scala.language.implicitConversions
 
 package object config extends ScalafmtConfDecoders {
-  type MetaParser = parsers.Parse[_ <: Tree]
+  type MetaParser = parsers.Parse[? <: Tree]
 
   type NamedDialect = sourcecode.Text[Dialect]
 

@@ -1,6 +1,6 @@
 package org.scalafmt.cli
 
-import org.scalafmt.interfaces._
+import org.scalafmt.interfaces.*
 
 import java.io.{OutputStreamWriter, PrintWriter}
 import java.nio.file.Path

@@ -1,12 +1,12 @@
 package org.scalafmt.util
 
-import org.scalafmt.internal._
+import org.scalafmt.internal.*
 
 import org.scalameta.FileLine
 import scala.meta.Tree
 import scala.meta.inputs.InputRange
-import scala.meta.prettyprinters._
-import scala.meta.tokens.{Token => T, Tokens}
+import scala.meta.prettyprinters.*
+import scala.meta.tokens.{Token as T, Tokens}
 
 import scala.annotation.tailrec
 import scala.collection.mutable
@@ -52,7 +52,7 @@ object LoggerOps {
 
   def log(formatToken: FT): String =
     s"""|${log(formatToken.left)}
-        |${log(formatToken.between: _*)}
+        |${log(formatToken.between*)}
         |${log(formatToken.right)}""".stripMargin
 
   def log2(formatToken: FT): String = formatToken.toString
@@ -159,7 +159,7 @@ object LoggerOps {
     def debug(x: Any)(implicit fileLine: FileLine): Unit = org.scalameta.logger
       .debug(x)
     def elem(values: sourcecode.Text[Any]*)(implicit fileLine: FileLine): Unit =
-      org.scalameta.logger.elem(values: _*)
+      org.scalameta.logger.elem(values*)
   }
   object NoLogger extends LoggerLike {
     def println(x: Any): Unit = {}

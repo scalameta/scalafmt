@@ -2,12 +2,12 @@ package org.scalafmt
 package rewrite
 
 import org.scalafmt.config.{RedundantParensSettings, ScalafmtConfig}
-import org.scalafmt.internal._
-import org.scalafmt.util.InfixApp._
+import org.scalafmt.internal.*
+import org.scalafmt.util.InfixApp.*
 import org.scalafmt.util.TreeOps
 
-import scala.meta._
-import scala.meta.tokens.{Token => T}
+import scala.meta.*
+import scala.meta.tokens.Token as T
 
 import scala.annotation.tailrec
 
@@ -84,8 +84,8 @@ object RedundantParens extends Rewrite with FormatTokensRewrite.RuleFactory {
 class RedundantParens(implicit val ftoks: FormatTokens)
     extends FormatTokensRewrite.Rule {
 
-  import FormatTokensRewrite._
-  import RedundantParens._
+  import FormatTokensRewrite.*
+  import RedundantParens.*
 
   override def enabled(implicit style: ScalafmtConfig): Boolean =
     RedundantParens.enabled

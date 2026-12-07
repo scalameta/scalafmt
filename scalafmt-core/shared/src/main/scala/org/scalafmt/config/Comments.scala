@@ -1,6 +1,6 @@
 package org.scalafmt.config
 
-import metaconfig._
+import metaconfig.*
 
 /** @param wrap
   *   defines whether to wrap comments; the comment to be wrapped may not

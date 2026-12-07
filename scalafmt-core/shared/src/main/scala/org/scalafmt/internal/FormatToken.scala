@@ -1,10 +1,10 @@
 package org.scalafmt.internal
 
 import org.scalafmt.util.LoggerOps
-import org.scalafmt.util.TokenOps._
+import org.scalafmt.util.TokenOps.*
 
-import scala.meta._
-import scala.meta.tokens.{Token => T}
+import scala.meta.*
+import scala.meta.tokens.Token as T
 
 import scala.annotation.tailrec
 

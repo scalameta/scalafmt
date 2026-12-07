@@ -2,7 +2,7 @@ package org.scalafmt.community.scala3
 
 import org.scalafmt.community.common.CommunityRepoSuite
 
-import scala.meta._
+import scala.meta.*
 
 abstract class CommunityScala3Suite(name: String)
     extends CommunityRepoSuite("https://github.com/scala/scala3.git", name)

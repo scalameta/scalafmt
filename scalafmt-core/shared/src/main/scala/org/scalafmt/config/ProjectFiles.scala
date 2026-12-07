@@ -1,6 +1,6 @@
 package org.scalafmt.config
 
-import org.scalafmt.sysops._
+import org.scalafmt.sysops.*
 
 import scala.meta.{Dialect, dialects}
 
@@ -8,7 +8,7 @@ import java.nio.file
 
 import scala.annotation.tailrec
 
-import metaconfig._
+import metaconfig.*
 
 case class ProjectFiles(
     git: Boolean = false,

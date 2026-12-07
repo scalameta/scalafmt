@@ -1,6 +1,6 @@
 package org.scalafmt.benchmarks
 
-import org.scalafmt.config._
+import org.scalafmt.config.*
 
 /** Config combinations used by the benchmarks, mirroring the community-test
   * `TestStyles` source variants. `TestStyles` itself is `private[community]`

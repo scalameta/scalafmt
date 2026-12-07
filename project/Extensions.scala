@@ -152,7 +152,7 @@ object Extensions {
     def apply(name: String, axes: VirtualAxis*): ProjectMatrix = {
       val axesToUse = if (axes.isEmpty) bareAxes else axes
       // off `in`'s result, not `self`: until then the base is still the val name
-      self.in(file(name)).defaultAxes(axesToUse *)
+      self.in(file(name)).defaultAxes(axesToUse*)
     }
 
     // one row at a time, so each one knows the version it is built for
@@ -171,7 +171,7 @@ object Extensions {
 
     // a row that needs the cell itself, not just its settings
     def crossJvmRow(versions: String*)(configure: String => Project => Project): ProjectMatrix = self
-      .addPlatformsBy(VirtualAxis.jvm)(CrossVersionAxes.abi(versions *))((p, v) =>
+      .addPlatformsBy(VirtualAxis.jvm)(CrossVersionAxes.abi(versions*))((p, v) =>
         configure(v.scalaVersion)(_).settings(platformRoots(p, v.scalaVersion, Nil)),
       )
 
@@ -179,7 +179,7 @@ object Extensions {
 
     def crossJsNative: ProjectMatrix = self.crossJs().crossNative()
 
-    def crossJvmNative(nativeOnly: Def.SettingsDefinition*): ProjectMatrix = self.crossJvm().crossNative(nativeOnly *)
+    def crossJvmNative(nativeOnly: Def.SettingsDefinition*): ProjectMatrix = self.crossJvm().crossNative(nativeOnly*)
 
     def communityTest: ProjectMatrix = self.settings(communityTestsSettings).crossJvmNative(scalaNativeConfig)
 
@@ -188,7 +188,7 @@ object Extensions {
         ss.flatMap(_.settings)
 
     private def cross(platform: VirtualAxis.PlatformAxis, versions: Seq[String], ss: Seq[Def.SettingsDefinition]) = self
-      .addPlatformsBy(platform)(CrossVersionAxes.abi(versions *))((p, v) =>
+      .addPlatformsBy(platform)(CrossVersionAxes.abi(versions*))((p, v) =>
         _.settings(platformRoots(p, v.scalaVersion, ss)),
       )
 

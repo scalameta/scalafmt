@@ -1,7 +1,7 @@
 package org.scalafmt.cli
 
-import org.scalafmt._
-import org.scalafmt.config._
+import org.scalafmt.*
+import org.scalafmt.config.*
 
 import scala.meta.parsers.ParseException
 import scala.meta.tokenizers.TokenizeException

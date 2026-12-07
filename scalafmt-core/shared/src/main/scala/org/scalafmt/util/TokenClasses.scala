@@ -1,9 +1,9 @@
 package org.scalafmt.util
 
 import scala.meta.Dialect
-import scala.meta.classifiers._
+import scala.meta.classifiers.*
 import scala.meta.internal.parsers.SoftKeywords
-import scala.meta.tokens.{Token => T}
+import scala.meta.tokens.Token as T
 
 sealed trait TokenClassifier extends Function[T, Boolean] {
   def matches(token: T): Boolean

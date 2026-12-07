@@ -1,8 +1,8 @@
 package org.scalafmt
 
-import org.scalafmt.CompatCollections.JavaConverters._
+import org.scalafmt.CompatCollections.JavaConverters.*
 import org.scalafmt.config.ScalafmtConfig
-import org.scalafmt.sysops._
+import org.scalafmt.sysops.*
 import org.scalafmt.util.FormatAssertions
 
 import java.io.File
@@ -62,6 +62,7 @@ class FidelityTest extends SharedFunSuiteBase with FormatAssertions {
         val cfg = {
           val cfg = ScalafmtConfig.default
           if (path.iterator().asScala.forall(_.toString != "scala-3")) cfg
+            .withDialect(meta.dialects.Scala212Source3, "scala212source3")
           else cfg.withDialect(meta.dialects.Scala3, "scala3")
         }
         val formatted = Scalafmt.formatCode(code, cfg, filename = filename)

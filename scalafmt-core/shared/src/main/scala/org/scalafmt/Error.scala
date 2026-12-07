@@ -1,11 +1,11 @@
 package org.scalafmt
 
-import org.scalafmt.internal._
+import org.scalafmt.internal.*
 import org.scalafmt.util.LoggerOps
 
 import scala.meta.Tree
 import scala.meta.inputs.Position
-import scala.meta.internal.inputs._
+import scala.meta.internal.inputs.*
 
 import scala.reflect.{ClassTag, classTag}
 import scala.util.control.NoStackTrace
@@ -14,7 +14,7 @@ sealed abstract class Error(msg: String) extends Exception(msg)
 
 object Error {
 
-  import LoggerOps._
+  import LoggerOps.*
 
   val cfgUrl = "https://scalameta.org/scalafmt/docs/configuration.html"
 

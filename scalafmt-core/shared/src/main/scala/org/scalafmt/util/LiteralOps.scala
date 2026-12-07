@@ -1,6 +1,6 @@
 package org.scalafmt.util
 
-import org.scalafmt.config._
+import org.scalafmt.config.*
 
 import scala.meta.tokens.Token.Constant
 

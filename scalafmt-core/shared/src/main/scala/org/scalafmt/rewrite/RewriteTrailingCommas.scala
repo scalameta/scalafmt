@@ -1,14 +1,14 @@
 package org.scalafmt.rewrite
 
 import org.scalafmt.config.{ScalafmtConfig, TrailingCommas}
-import org.scalafmt.internal._
+import org.scalafmt.internal.*
 
-import scala.meta._
-import scala.meta.tokens.{Token => T}
+import scala.meta.*
+import scala.meta.tokens.Token as T
 
 object RewriteTrailingCommas extends FormatTokensRewrite.RuleFactory {
 
-  import FormatTokensRewrite._
+  import FormatTokensRewrite.*
 
   override def enabled(implicit style: ScalafmtConfig): Boolean =
     style.dialect.allowTrailingCommas &&
@@ -39,7 +39,7 @@ private class RewriteTrailingCommas(implicit val ftoks: FormatTokens)
    * with a different AST, in a subsequent runs; in FormatWriter, we'll add
    * them back if there is a newline before the closing bracket/paren/brace */
 
-  import FormatTokensRewrite._
+  import FormatTokensRewrite.*
 
   override def enabled(implicit style: ScalafmtConfig): Boolean =
     RewriteTrailingCommas.enabled

@@ -1,10 +1,10 @@
 package org.scalafmt.config
 
-import scala.meta.parsers.Parse._
+import scala.meta.parsers.Parse.*
 
 import scala.io.Codec
 
-import metaconfig._
+import metaconfig.*
 
 object ScalafmtConfDecoders extends ScalafmtConfDecoders
 

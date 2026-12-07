@@ -1,9 +1,9 @@
 package org.scalafmt.sysops
 
-import org.scalafmt.CompatCollections.JavaConverters._
+import org.scalafmt.CompatCollections.JavaConverters.*
 
 import java.io.IOException
-import java.nio.file._
+import java.nio.file.*
 
 import scala.concurrent.Future
 import scala.io.Codec
@@ -38,11 +38,10 @@ object PlatformFileOps {
 
   def tryGetFileStat(file: Path, followLinks: Boolean): Try[FileStat] = {
     val linkOpts = if (followLinks) Nil else Seq(LinkOption.NOFOLLOW_LINKS)
-    Try(Files.readAttributes(
-      file,
-      classOf[attribute.BasicFileAttributes],
-      linkOpts: _*,
-    )).map(new NioFileStat(_))
+    Try(
+      Files
+        .readAttributes(file, classOf[attribute.BasicFileAttributes], linkOpts*),
+    ).map(new NioFileStat(_))
   }
 
   def getFileStat(file: Path, followLinks: Boolean): Option[FileStat] =

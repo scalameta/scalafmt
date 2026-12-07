@@ -6,7 +6,7 @@ import org.scalafmt.util.{DiffTest, HasTests}
 import java.nio.file.Path
 
 object UnitTests extends HasTests {
-  import FileOps._
+  import FileOps.*
 
   /** Avoids parsing all files if some tests are marked ONLY.
     */

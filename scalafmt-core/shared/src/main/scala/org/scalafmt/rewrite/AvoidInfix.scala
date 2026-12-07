@@ -4,9 +4,9 @@ package rewrite
 import org.scalafmt.config.RewriteSettings
 import org.scalafmt.util.{InfixApp, TreeOps}
 
-import scala.meta._
+import scala.meta.*
 import scala.meta.internal.trees.PlaceholderChecks.hasPlaceholder
-import scala.meta.tokens.{Token => T}
+import scala.meta.tokens.Token as T
 
 import scala.annotation.tailrec
 
@@ -127,7 +127,7 @@ class AvoidInfix(implicit ctx: RewriteCtx) extends RewriteSession {
       builder += TokenPatch.AddRight(lhsLast, ")", keepTok = true)
     }
 
-    ctx.addPatchSet(builder.result(): _*)
+    ctx.addPatchSet(builder.result()*)
   }
 
   @tailrec

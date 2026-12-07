@@ -2,10 +2,10 @@ package org.scalafmt
 package rewrite
 
 import org.scalafmt.config.ScalafmtConfig
-import org.scalafmt.internal._
+import org.scalafmt.internal.*
 
-import scala.meta._
-import scala.meta.tokens.{Token => T}
+import scala.meta.*
+import scala.meta.tokens.Token as T
 
 object ConvertToNewScala3Syntax extends FormatTokensRewrite.RuleFactory {
 
@@ -20,7 +20,7 @@ object ConvertToNewScala3Syntax extends FormatTokensRewrite.RuleFactory {
 private class ConvertToNewScala3Syntax(implicit val ftoks: FormatTokens)
     extends FormatTokensRewrite.Rule {
 
-  import FormatTokensRewrite._
+  import FormatTokensRewrite.*
 
   @inline
   private def dialect(implicit style: ScalafmtConfig) = style.dialect

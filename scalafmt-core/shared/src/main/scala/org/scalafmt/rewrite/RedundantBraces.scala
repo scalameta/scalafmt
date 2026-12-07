@@ -1,21 +1,21 @@
 package org.scalafmt
 package rewrite
 
-import org.scalafmt.config._
-import org.scalafmt.internal._
-import org.scalafmt.util.TreeOps._
+import org.scalafmt.config.*
+import org.scalafmt.internal.*
+import org.scalafmt.util.TreeOps.*
 
-import scala.meta._
+import scala.meta.*
 import scala.meta.classifiers.Classifier
-import scala.meta.internal.prettyprinters.{TreeSyntacticGroup => TSG}
+import scala.meta.internal.prettyprinters.TreeSyntacticGroup as TSG
 import scala.meta.internal.tokens.Chars
-import scala.meta.tokens.{Token => T}
+import scala.meta.tokens.Token as T
 
 import scala.annotation.tailrec
 
 object RedundantBraces extends Rewrite with FormatTokensRewrite.RuleFactory {
 
-  import FormatTokensRewrite._
+  import FormatTokensRewrite.*
 
   override def enabled(implicit style: ScalafmtConfig): Boolean = true
 
@@ -152,8 +152,8 @@ object RedundantBraces extends Rewrite with FormatTokensRewrite.RuleFactory {
 class RedundantBraces(implicit val ftoks: FormatTokens)
     extends FormatTokensRewrite.Rule {
 
-  import FormatTokensRewrite._
-  import RedundantBraces._
+  import FormatTokensRewrite.*
+  import RedundantBraces.*
 
   override def enabled(implicit style: ScalafmtConfig): Boolean =
     RedundantBraces.enabled

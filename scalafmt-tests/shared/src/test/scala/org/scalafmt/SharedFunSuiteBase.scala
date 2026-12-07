@@ -1,6 +1,6 @@
 package org.scalafmt
 
-import scala.concurrent.duration._
+import scala.concurrent.duration.*
 
 import munit.diff.DiffOptions
 

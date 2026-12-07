@@ -1,8 +1,8 @@
 package org.scalafmt.internal
 
-import scala.meta.tokens.{Token => T}
+import scala.meta.tokens.Token as T
 
-import java.{util => ju}
+import java.util as ju
 
 import scala.collection.mutable
 import scala.reflect.ClassTag
@@ -15,7 +15,7 @@ import scala.reflect.ClassTag
  */
 object SplitsBuilder {
 
-  type LookupMap = ju.HashMap[Class[_], Splits]
+  type LookupMap = ju.HashMap[Class[?], Splits]
 
   def build(f: SplitsBuilder => Unit): LookupMap = {
     val builder = new SplitsBuilder
@@ -121,41 +121,41 @@ object SplitsBuilder {
 }
 
 private[internal] class SplitsBuilder {
-  private val map = mutable.Map.empty[Class[_], mutable.ListBuffer[Splits]]
+  private val map = mutable.Map.empty[Class[?], mutable.ListBuffer[Splits]]
 
-  def add(cls: Class[_]*)(gen: Splits*): Unit = cls
+  def add(cls: Class[?]*)(gen: Splits*): Unit = cls
     .foreach(cls => map.getOrElseUpdate(cls, mutable.ListBuffer.empty) ++= gen)
   def add[T](gen: Splits*)(implicit ct: ClassTag[T]): Unit =
-    add(ct.runtimeClass)(gen: _*)
+    add(ct.runtimeClass)(gen*)
   def add[T1: ClassTag, T2: ClassTag](gen: Splits*): Unit = {
-    add[T1](gen: _*)
-    add[T2](gen: _*)
+    add[T1](gen*)
+    add[T2](gen*)
   }
   def add[T1: ClassTag, T2: ClassTag, T3: ClassTag](gen: Splits*): Unit = {
-    add[T1, T2](gen: _*)
-    add[T3](gen: _*)
+    add[T1, T2](gen*)
+    add[T3](gen*)
   }
   def add[T1: ClassTag, T2: ClassTag, T3: ClassTag, T4: ClassTag](
       gen: Splits*,
   ): Unit = {
-    add[T1, T2, T3](gen: _*)
-    add[T4](gen: _*)
+    add[T1, T2, T3](gen*)
+    add[T4](gen*)
   }
   def add[T1: ClassTag, T2: ClassTag, T3: ClassTag, T4: ClassTag, T5: ClassTag](
       gen: Splits*,
   ): Unit = {
-    add[T1, T2, T3, T4](gen: _*)
-    add[T5](gen: _*)
+    add[T1, T2, T3, T4](gen*)
+    add[T5](gen*)
   }
   def add[T1: ClassTag, T2: ClassTag, T3: ClassTag, T4: ClassTag, T5: ClassTag,
       T6: ClassTag,
   ](gen: Splits*): Unit = {
-    add[T1, T2, T3, T4, T5](gen: _*)
-    add[T6](gen: _*)
+    add[T1, T2, T3, T4, T5](gen*)
+    add[T6](gen*)
   }
 
   def result(): SplitsBuilder.LookupMap = {
-    val jmap = new ju.HashMap[Class[_], Splits](map.size * 2)
+    val jmap = new ju.HashMap[Class[?], Splits](map.size * 2)
     map.foreach { case (k, v) => jmap.put(k, Splits(v.toList)) }
     jmap
   }

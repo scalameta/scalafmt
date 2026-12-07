@@ -9,7 +9,7 @@ case class GitInfo(name: String, email: String, branch: String, commit: String)
 object GitInfo {
 
   def exec(args: String*): String = {
-    import sys.process._
+    import sys.process.*
     Try(args.!!.trim).getOrElse("ERROR")
   }
 

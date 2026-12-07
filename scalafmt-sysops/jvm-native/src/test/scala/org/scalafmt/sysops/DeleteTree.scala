@@ -1,7 +1,7 @@
 package org.scalafmt.sysops
 
 import java.io.IOException
-import java.nio.file._
+import java.nio.file.*
 
 object DeleteTree {
   def apply(path: Path): Unit = {

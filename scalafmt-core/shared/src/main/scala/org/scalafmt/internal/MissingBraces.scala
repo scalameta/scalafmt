@@ -4,8 +4,8 @@ package internal
 import org.scalafmt.config.RewriteSettings.InsertBraces
 import org.scalafmt.util.TreeOps
 
-import scala.meta._
-import scala.meta.tokens.{Token => T}
+import scala.meta.*
+import scala.meta.tokens.Token as T
 
 import scala.annotation.tailrec
 import scala.collection.mutable.ListBuffer

@@ -1,15 +1,15 @@
 package org.scalafmt
 package internal
 
-import org.scalafmt.config._
+import org.scalafmt.config.*
 import org.scalafmt.util.ParamClauseParent
-import org.scalafmt.util.PolicyOps._
-import org.scalafmt.util.TreeOps._
+import org.scalafmt.util.PolicyOps.*
+import org.scalafmt.util.TreeOps.*
 
 import org.scalameta.FileLine
-import scala.meta._
+import scala.meta.*
 import scala.meta.classifiers.Classifier
-import scala.meta.tokens.{Token => T}
+import scala.meta.tokens.Token as T
 
 import scala.annotation.tailrec
 
@@ -97,7 +97,7 @@ object OptionalBraces {
       ft: FT,
       ftoks: FormatTokens,
   ): Seq[Split] = {
-    import ftoks._
+    import ftoks.*
     val end = getOnOrAfterLast(tree)
     val nonTrivialEnd = prevNonComment(end)
     val slbExpire = nextNonCommentSameLine(nonTrivialEnd)
@@ -139,7 +139,7 @@ object OptionalBraces {
         ft: FT,
         ftoks: FormatTokens,
     ): OptionalBraces = {
-      import ftoks._
+      import ftoks.*
       val lo = ft.meta.leftOwner
       def createImpl(ownerOpt: => Tree) = new OptionalBraces {
         def owner = ownerOpt
@@ -171,7 +171,7 @@ object OptionalBraces {
         ft: FT,
         ftoks: FormatTokens,
     ): OptionalBraces = {
-      import ftoks._
+      import ftoks.*
       def funcSplit(arg: Member.Function)(implicit fl: FileLine) = {
         val end = getLast(arg)
         getFuncArrow(arg).nnFold(Split(Space, 0).withSingleLine(end)) { arrow =>
@@ -229,7 +229,7 @@ object OptionalBraces {
                   case _ => true // multiple params are always in parens
                 }) =>
             getSplits(ac, forceNL = false, indentOpt = indent) match {
-              case Seq(s, rs @ _*) if !s.isNL => funcSplit(tf)(s.fileLine) +: rs
+              case Seq(s, rs*) if !s.isNL => funcSplit(tf)(s.fileLine) +: rs
               case ss => ss
             }
           case _ => getSplits(ac, forceNL = true, indentOpt = indent)
@@ -286,7 +286,7 @@ object OptionalBraces {
         ft: FT,
         ftoks: FormatTokens,
     ): OptionalBraces = {
-      import ftoks._
+      import ftoks.*
       def createImpl(ownerTree: => Tree, blockTree: => Tree)(
           splitsRef: => Seq[Split],
       ) = new OptionalBraces {
@@ -669,7 +669,7 @@ object OptionalBraces {
       style: ScalafmtConfig,
       ftoks: FormatTokens,
   ): OptionalBraces = {
-    import ftoks._
+    import ftoks.*
     val selectLike = Select.first(body, enclosed = true)
     val keep = selectLike.nnHas(_.qual match {
       case q @ (_: Term.ForClause | _: Term.ApplyInfix |
@@ -778,7 +778,7 @@ object OptionalBraces {
   private def isThenPWithOptionalBraces(
       tree: Term.If,
   )(implicit ftoks: FormatTokens): Boolean = {
-    import ftoks._
+    import ftoks.*
     val thenp = tree.thenp
     val before = tokenJustBefore(thenp)
     prevNonComment(before).left match {
@@ -825,7 +825,7 @@ object OptionalBraces {
       classifier: Classifier[T, A],
       ftoks: FormatTokens,
   ): Split = {
-    import ftoks._
+    import ftoks.*
     if (!style.dialect.allowSignificantIndentation) return null
 
     val head = headTokenOrNull(tree)

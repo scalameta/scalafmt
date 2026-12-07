@@ -1,12 +1,12 @@
 package org.scalafmt.config
 
 import org.scalafmt.Versions
-import org.scalafmt.rewrite._
-import org.scalafmt.sysops._
-import org.scalafmt.util._
+import org.scalafmt.rewrite.*
+import org.scalafmt.sysops.*
+import org.scalafmt.util.*
 
-import scala.meta._
-import scala.meta.tokens.{Token => T}
+import scala.meta.*
+import scala.meta.tokens.Token as T
 
 import java.nio.file.Path
 
@@ -14,7 +14,7 @@ import scala.collection.mutable
 import scala.io.Codec
 import scala.util.Try
 
-import metaconfig._
+import metaconfig.*
 
 /** Configuration options for scalafmt.
   *
@@ -128,7 +128,7 @@ case class ScalafmtConfig(
     private val formatOff: List[String] = ScalafmtConfig.defaultFormatOff,
 ) {
 
-  import ScalafmtConfig._
+  import ScalafmtConfig.*
 
   private[scalafmt] lazy val (
     alignMap: Map[String, TreePatterns],
@@ -370,8 +370,8 @@ object ScalafmtConfig {
 
   private def checkErrors(cfg: ScalafmtConfig): Configured[ScalafmtConfig] = {
     // scalafmt: { maxColumn = 140 }
-    import cfg._
-    import ValidationOps._
+    import cfg.*
+    import ValidationOps.*
     val errDialect = s" (no support in Scala dialect ${runner.dialectName})"
     val allErrors = new mutable.ArrayBuffer[String]
     locally {

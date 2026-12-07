@@ -4,7 +4,7 @@ package internal
 import org.scalafmt.util.LoggerOps
 
 import org.scalameta.FileLine
-import scala.meta.tokens.{Token => T}
+import scala.meta.tokens.Token as T
 
 import scala.language.implicitConversions
 
@@ -14,7 +14,7 @@ import scala.language.implicitConversions
   */
 abstract class Policy {
 
-  import Policy._
+  import Policy.*
 
   /** applied to every decision until expire */
   def f: Pf

@@ -1,23 +1,23 @@
 package org.scalafmt
 package internal
 
-import org.scalafmt.config._
-import org.scalafmt.util._
+import org.scalafmt.config.*
+import org.scalafmt.util.*
 
 import org.scalameta.FileLine
-import scala.meta._
-import scala.meta.tokens.{Token => T}
+import scala.meta.*
+import scala.meta.tokens.Token as T
 
 import scala.annotation.tailrec
 
-import Constants._
-import ExpiresOn._
-import FormatOps._
+import Constants.*
+import ExpiresOn.*
+import FormatOps.*
 import Length.StateColumn
 import Policy.NoPolicy
-import PolicyOps._
-import TokenOps._
-import TreeOps._
+import PolicyOps.*
+import TokenOps.*
+import TreeOps.*
 
 sealed trait Splits {
   def get(implicit ft: FT, fo: FormatOps, cfg: ScalafmtConfig): Seq[Split]
@@ -70,7 +70,7 @@ object SplitsNewline2X extends Splits {
 
 object SplitsBeforeStatement extends Splits { // New statement
   def get(implicit ft: FT, fo: FormatOps, cfg: ScalafmtConfig) = {
-    import fo._, tokens._, ft._
+    import fo.*, tokens.*, ft.*
     if (optimizationEntities.isStatementStart(idx + 1)) {
       val annoRight = right.is[T.At]
       val annoLeft = isSingleIdentifierAnnotation(prev(ft))
@@ -115,7 +115,7 @@ object SplitsBeforeStatement extends Splits { // New statement
 
 object SplitsAfterInterpolationStart extends Splits {
   def get(implicit ft: FT, fo: FormatOps, cfg: ScalafmtConfig) = {
-    import fo._, tokens._, ft._
+    import fo.*, tokens.*, ft.*
     val end = matchingLeft(ft)
     val policy = {
       val penalty = BreakSingleLineInterpolatedString
@@ -166,7 +166,7 @@ object SplitsAfterLeftBrace extends Splits {
       fo: FormatOps,
       cfg: ScalafmtConfig,
   ): Seq[Split] = {
-    import fo._, tokens._, ft._
+    import fo.*, tokens.*, ft.*
     if (right.is[T.RightBrace]) Seq(Split(NoSplit, 0))
     else if (existsParentOfType[ImportExportStat](leftOwner)) getImportSelectors
     else if (prev(ft).left.is[T.Interpolation.SpliceStart])
@@ -187,7 +187,7 @@ object SplitsAfterLeftBrace extends Splits {
       fo: FormatOps,
       cfg: ScalafmtConfig,
   ): Seq[Split] = {
-    import fo._, tokens._, ft._
+    import fo.*, tokens.*, ft.*
     val close = matchingLeft(ft)
     val beforeClose = prev(close)
     val binPack = cfg.importSelectorsBinPack
@@ -228,7 +228,7 @@ object SplitsAfterLeftBrace extends Splits {
       fo: FormatOps,
       cfg: ScalafmtConfig,
   ): Seq[Split] = {
-    import fo._, tokens._, ft._
+    import fo.*, tokens.*, ft.*
     val close = matchingLeft(ft)
     val alignIndents =
       if (cfg.align.inInterpolation) Seq(
@@ -280,7 +280,7 @@ object SplitsAfterLeftBrace extends Splits {
       fo: FormatOps,
       cfg: ScalafmtConfig,
   ): Seq[Split] = {
-    import fo._, tokens._, ft._
+    import fo.*, tokens.*, ft.*
     val close = matchingLeft(ft)
     val isSelfAnnotationNL = cfg.newlines.selfAnnotation &&
       (hasBreak || cfg.newlines.sourceIgnored) &&
@@ -561,7 +561,7 @@ object SplitsAfterEquals extends Splits {
   private def getDefValAssign(
       rhs: Tree,
   )(implicit ft: FT, fo: FormatOps, cfg: ScalafmtConfig) = {
-    import fo._, tokens._, ft._
+    import fo.*, tokens.*, ft.*
     def endFt = getLast(rhs)
     getSplitsDefValEquals(rhs, endFt)(
       if (leftOwner.is[Tree.WithParamClauses]) getSplitsDefEquals(rhs, endFt)
@@ -576,7 +576,7 @@ object SplitsAfterEquals extends Splits {
   )(
       splits: => Seq[Split],
   )(implicit ft: FT, fo: FormatOps, cfg: ScalafmtConfig): Seq[Split] = {
-    import fo._, tokens._, ft._
+    import fo.*, tokens.*, ft.*
     if (right.is[T.LeftBrace]) // The block will take care of indenting by 2
       Seq(Split(Space, 0).withIndents(spaceIndents))
     else if (isRightCommentWithBreak(ft))
@@ -607,7 +607,7 @@ object SplitsAfterEquals extends Splits {
       fo: FormatOps,
       cfg: ScalafmtConfig,
   ): Seq[Split] = {
-    import ft._
+    import ft.*
     def baseSplit = Split(Space, 0)
 
     def newlineSplit(cost: Int)(implicit fileLine: FileLine) = fo.CtrlBodySplits
@@ -642,7 +642,7 @@ object SplitsAfterEquals extends Splits {
       fo: FormatOps,
       cfg: ScalafmtConfig,
   ): Seq[Split] = {
-    import fo._, tokens._, ft._
+    import fo.*, tokens.*, ft.*
     def wouldDangle = leftOwner.parent
       .exists(cfg.danglingParentheses.atSite(_, false))
 
@@ -703,7 +703,7 @@ object SplitsAfterEqualsLeftArrow {
   def getSplitsEnumerator(
       body: Tree,
   )(implicit ft: FT, fo: FormatOps, cfg: ScalafmtConfig): Seq[Split] = {
-    import fo._, tokens._
+    import fo.*, tokens.*
     if (body.is[Term.Block] && isEnclosedInBraces(body)) Seq(Split(Space, 0))
     else {
       val endFt = getLastNonTrivial(body)
@@ -745,7 +745,7 @@ object SplitsBeforeLeftBrace extends Splits {
       fo: FormatOps,
       cfg: ScalafmtConfig,
   ): Seq[Split] = {
-    import fo._, tokens._, ft._
+    import fo.*, tokens.*, ft.*
     if (isCapturingBrace(rightOwner)) Seq(Split(NoSplit, 0))
     else if (isXmlBrace(rightOwner))
       withIndentOnXmlSpliceStart(ft, Seq(Split(NoSplit, 0)))
@@ -812,7 +812,7 @@ object SplitsAfterRightBraceLowPriority extends Splits {
       fo: FormatOps,
       cfg: ScalafmtConfig,
   ): Seq[Split] = {
-    import fo._, tokens._, ft._
+    import fo.*, tokens.*, ft.*
     if (isXmlBrace(leftOwner)) Seq(Split(NoSplit, 0))
     else leftOwner match {
       case t: Term.EnumeratorsBlock => t.parent match {
@@ -834,7 +834,7 @@ object SplitsBeforeRightBrace extends Splits {
       fo: FormatOps,
       cfg: ScalafmtConfig,
   ): Seq[Split] = {
-    import fo._, tokens._, ft._
+    import fo.*, tokens.*, ft.*
     if (left.is[T.LeftBrace]) Seq(Split(NoSplit, 0))
     else if (existsParentOfType[ImportExportStat](rightOwner))
       Seq(Split(Space(cfg.spaces.inImportCurlyBraces), 0))
@@ -856,7 +856,7 @@ object SplitsAfterFunctionArrow extends Splits {
       fo: FormatOps,
       cfg: ScalafmtConfig,
   ): Seq[Split] = {
-    import fo._, ft._
+    import fo.*, ft.*
     leftOwner match {
       case leftFunc: Term.FunctionLike =>
         val isBlockFunc = (!right.is[T.Comment] || ft.hasBreak) &&
@@ -872,7 +872,7 @@ object SplitsAfterFunctionArrow extends Splits {
       fo: FormatOps,
       cfg: ScalafmtConfig,
   ): Seq[Split] = {
-    import fo._, tokens._, ft._
+    import fo.*, tokens.*, ft.*
     val (endOfFunction, expiresOn) = leftOwner match {
       case t: Term.FunctionLike => functionExpire(t)
       case t => getLastNonTrivial(t) -> ExpiresOn.Before
@@ -938,7 +938,7 @@ object SplitsAfterFunctionArrow extends Splits {
   private def blockFunctionTerm(
       leftFunc: Member.Function,
   )(implicit ft: FT, fo: FormatOps, cfg: ScalafmtConfig): Seq[Split] = {
-    import fo._, tokens._, ft._
+    import fo.*, tokens.*, ft.*
     def spaceSplitBase(implicit line: FileLine): Split = Split(Space, 0)
     if (canBreakAfterFuncArrow(leftFunc)) {
       val (afterCurlySpace, afterCurlyNewlines) = Modification
@@ -970,7 +970,7 @@ object SplitsAfterRightArrow extends Splits {
       fo: FormatOps,
       cfg: ScalafmtConfig,
   ): Seq[Split] = {
-    import ft._
+    import ft.*
     leftOwner match {
       case t: CaseTree if !right.isAny[T.KwCatch, T.KwFinally, T.Dot] => // Case arrow
         caseTree(t)
@@ -982,7 +982,7 @@ object SplitsAfterRightArrow extends Splits {
   def caseTree(
       owner: CaseTree,
   )(implicit ft: FT, fo: FormatOps, cfg: ScalafmtConfig): Seq[Split] = {
-    import fo._, tokens._, ft._
+    import fo.*, tokens.*, ft.*
     val body = owner.body
     val condIsDefined = leftOwner match {
       case c: Case => c.cond.isDefined
@@ -1027,7 +1027,7 @@ object SplitsAfterGiven extends Splits {
       fo: FormatOps,
       cfg: ScalafmtConfig,
   ): Seq[Split] = {
-    import fo._, tokens._, ft._
+    import fo.*, tokens.*, ft.*
     leftOwner match {
       case gvn: Stat.GivenLike =>
         if (cfg.newlines.unfold && gvn.paramClauseGroups.nonEmpty) {
@@ -1059,7 +1059,7 @@ object SplitsBeforeRightArrow extends Splits {
       fo: FormatOps,
       cfg: ScalafmtConfig,
   ): Seq[Split] = {
-    import fo._, tokens._, ft._
+    import fo.*, tokens.*, ft.*
     // Given conditional arrow
     rightOwner match {
       case pcg: Member.ParamClauseGroup => pcg.parent match {
@@ -1126,7 +1126,7 @@ object SplitsBeforeSemicolon extends Splits {
       fo: FormatOps,
       cfg: ScalafmtConfig,
   ): Seq[Split] = {
-    import fo._, tokens._, ft._
+    import fo.*, tokens.*, ft.*
     val forceBreak = hasBreak &&
       (right ne {
         // first non-whitespace token after leftOwner's last token (searching the
@@ -1156,7 +1156,7 @@ object SplitsAfterSemicolon extends Splits {
       fo: FormatOps,
       cfg: ScalafmtConfig,
   ): Seq[Split] = {
-    import fo._, tokens._, ft._
+    import fo.*, tokens.*, ft.*
     optimizationEntities.statementStart(idx + 1) match {
       case stmt if (stmt ne null) && !stmt.is[Term.EndMarker] =>
         val noSpace = !cfg.newlines.okSpaceForSource(newlinesBetween) ||
@@ -1181,7 +1181,7 @@ object SplitsAfterRightParen extends Splits {
       fo: FormatOps,
       cfg: ScalafmtConfig,
   ): Seq[Split] = {
-    import fo._, tokens._, ft._
+    import fo.*, tokens.*, ft.*
     leftOwner match {
       case ParamClauseParent(_: Defn.ExtensionGroup)
           if !dialect.allowSignificantIndentation &&
@@ -1206,7 +1206,7 @@ object SplitsAfterRightParen extends Splits {
   def getIfWhileFor(
       bodyOriginal: Tree,
   )(implicit ft: FT, fo: FormatOps, cfg: ScalafmtConfig): Seq[Split] = {
-    import fo._, tokens._
+    import fo.*, tokens.*
     val body = getBlockStat(bodyOriginal)
     val nft = nextNonCommentSameLine(ft)
     if (nft.right.is[T.LeftBrace] && body.is[Term.Block]) Seq(Split(Space, 0))
@@ -1239,7 +1239,7 @@ object SplitsBeforeLeftParenOrBracket extends Splits {
       fo: FormatOps,
       cfg: ScalafmtConfig,
   ): Seq[Split] = {
-    import fo._, tokens._, ft._
+    import fo.*, tokens.*, ft.*
     val prevFt = prevNonComment(ft)
     if (
       noSpaceBeforeOpeningParen(rightOwner) && {
@@ -1415,7 +1415,7 @@ object SplitsBeforeRightParen extends Splits {
       fo: FormatOps,
       cfg: ScalafmtConfig,
   ): Seq[Split] = {
-    import ft._
+    import ft.*
     def nlMod = Newline2x(ft)
     val mod = left match {
       case _: T.Comment => if (hasBreak || leftHasNewline) nlMod else Space
@@ -1445,10 +1445,10 @@ object SplitsAfterTemplateKeyword extends Splits {
       fo: FormatOps,
       cfg: ScalafmtConfig,
   ): Seq[Split] = {
-    import fo._, ft._
+    import fo.*, ft.*
     leftOwner match {
       case lo: Stat.WithTemplate =>
-        import lo._
+        import lo.*
         val policy = Policy ?
           (cfg.binPack.keepParentConstructors ||
             // empty template; its offsets are inverted if it spans whitespace
@@ -1469,7 +1469,7 @@ object SplitsAfterTemplateKeyword extends Splits {
 
 object SplitsAfterLeftParenOrBracket {
   def get1(implicit ft: FT, fo: FormatOps, cfg: ScalafmtConfig): Seq[Split] = {
-    import fo._, tokens._, ft._
+    import fo.*, tokens.*, ft.*
     def defnSiteForVerticalMultiline = leftOwner match {
       case t: Term.ParamClause => !t.parent.is[Term.FunctionTerm] ||
         // untyped lambda parameters read as a tuple, not as a parameter list
@@ -1497,7 +1497,7 @@ object SplitsAfterLeftParenOrBracket {
   def get2(
       isBracket: Boolean,
   )(implicit ft: FT, fo: FormatOps, cfg: ScalafmtConfig): Seq[Split] = {
-    import ft._
+    import ft.*
     if (isArgClauseSite(leftOwner)) {
       val binPack = cfg.binPack.callSiteFor(left)
       if (binPack == BinPack.Site.Never) getNoBinPack(isBracket)
@@ -1514,7 +1514,7 @@ object SplitsAfterLeftParenOrBracket {
       fo: FormatOps,
       cfg: ScalafmtConfig,
   ): Seq[Split] = {
-    import fo._, tokens._, ft._
+    import fo.*, tokens.*, ft.*
 
     val close = matchingLeft(ft)
     val beforeClose = prev(close)
@@ -1679,7 +1679,7 @@ object SplitsAfterLeftParenOrBracket {
       fo: FormatOps,
       cfg: ScalafmtConfig,
   ): Seq[Split] = {
-    import fo._, tokens._, ft._
+    import fo.*, tokens.*, ft.*
 
     val close = matchingLeft(ft)
     val noSplitMod = Space(cfg.spaces.inParentheses)
@@ -1763,7 +1763,7 @@ object SplitsAfterLeftParenOrBracket {
   def getNoBinPack(
       isBracket: Boolean,
   )(implicit ft: FT, fo: FormatOps, cfg: ScalafmtConfig): Seq[Split] = {
-    import fo._, tokens._, ft._
+    import fo.*, tokens.*, ft.*
     val rightIsComment = right.is[T.Comment]
     val nft = if (rightIsComment) nextNonCommentSameLine(ft) else ft
     val rightIsCommentWithBreak = rightIsComment && ((nft eq ft) || nft.hasBreak)
@@ -2045,7 +2045,7 @@ object SplitsAfterLeftParen extends Splits {
       fo: FormatOps,
       cfg: ScalafmtConfig,
   ): Seq[Split] = {
-    import fo._, tokens._, ft._
+    import fo.*, tokens.*, ft.*
     right match {
       case _: T.RightParen =>
         val noNL = cfg.newlines.sourceIgnored || noBreak
@@ -2071,7 +2071,7 @@ object SplitsAfterLeftParen extends Splits {
       fo: FormatOps,
       cfg: ScalafmtConfig,
   ) = {
-    import fo._, tokens._, ft._
+    import fo.*, tokens.*, ft.*
     def impl(enclosedInBraces: => Boolean) = {
       val close = matchingLeft(ft)
       val indentLen = cfg.indent.ctrlSite.getOrElse(cfg.indent.callSite)
@@ -2105,7 +2105,7 @@ object SplitsAfterLeftParen extends Splits {
   }
 
   private def getRest(implicit ft: FT, fo: FormatOps, cfg: ScalafmtConfig) = {
-    import fo._, tokens._, ft._
+    import fo.*, tokens.*, ft.*
     val close = matchingLeft(ft)
     val beforeClose = prev(close)
     implicit val clauseSiteFlags: ClauseSiteFlags = ClauseSiteFlags
@@ -2176,7 +2176,7 @@ object SplitsAfterLeftParen extends Splits {
       fo: FormatOps,
       cfg: ScalafmtConfig,
   ): Seq[Split] = {
-    import fo._, tokens._, ft._
+    import fo.*, tokens.*, ft.*
     val lambda = leftOwner match {
       case Term.ArgClause(v, None) => getSingleFunctionArg(v)
       case _ => null
@@ -2263,7 +2263,7 @@ object SplitsAfterMatch extends Splits {
       fo: FormatOps,
       cfg: ScalafmtConfig,
   ): Seq[Split] = {
-    import fo._, tokens._, ft._
+    import fo.*, tokens.*, ft.*
     if (!leftOwner.is[Term.Name]) { // exclude end marker
       val indentLen = cfg.indent.matchSite.fold(0)(_ - cfg.indent.main)
       def expire = getLastNonTrivial(leftOwner) // should be rbrace
@@ -2290,7 +2290,7 @@ object SplitsAfterColon extends Splits {
       fo: FormatOps,
       cfg: ScalafmtConfig,
   ): Seq[Split] = {
-    import fo._, tokens._, ft._
+    import fo.*, tokens.*, ft.*
     leftOwner match {
       case ColonDeclType(returnType) if cfg.newlines.avoidInResultType =>
         val expire = getLastNonTrivial(returnType)
@@ -2316,7 +2316,7 @@ object SplitsBeforeColon extends Splits {
       fo: FormatOps,
       cfg: ScalafmtConfig,
   ): Seq[Split] = {
-    import fo._, tokens._, ft._
+    import fo.*, tokens.*, ft.*
     rightOwner match {
       case tp: Type.Bounds =>
         def noNLMod = Space(cfg.spaces.beforeContextBoundColon(tp))
@@ -2374,7 +2374,7 @@ object SplitsAfterReturnLowPriority extends Splits {
       fo: FormatOps,
       cfg: ScalafmtConfig,
   ): Seq[Split] = {
-    import ft._
+    import ft.*
     val mod =
       if (hasBlankLine) Newline2x
       else leftOwner match {
@@ -2393,7 +2393,7 @@ object SplitsAfterComma extends Splits {
       fo: FormatOps,
       cfg: ScalafmtConfig,
   ): Seq[Split] = {
-    import fo._, tokens._, ft._
+    import fo.*, tokens.*, ft.*
     if (right.is[T.LeftBrace]) SplitsBeforeLeftBrace.get
     else if (right.is[T.Comment]) {
       val nextFt = next(ft)
@@ -2513,7 +2513,7 @@ object SplitsBeforeComma extends Splits {
       fo: FormatOps,
       cfg: ScalafmtConfig,
   ): Seq[Split] = {
-    import ft._
+    import ft.*
     Seq(Split(NoSplit.orNL(!left.is[T.Comment] || noBreak), 0))
   }
 }
@@ -2524,7 +2524,7 @@ object SplitsBeforeViewbound extends Splits {
       fo: FormatOps,
       cfg: ScalafmtConfig,
   ): Seq[Split] = {
-    import fo._, ft._
+    import fo.*, ft.*
     rightOwner match {
       case tb: Type.Bounds => getSplitsForTypeBounds(Space, tb, tb.view)
       case _ => Nil
@@ -2542,7 +2542,7 @@ object SplitsBeforeSubtype extends Splits {
       fo: FormatOps,
       cfg: ScalafmtConfig,
   ): Seq[Split] = {
-    import fo._, tokens._, ft._
+    import fo.*, tokens.*, ft.*
     rightOwner match {
       case tb: Type.Bounds =>
         val boundEnd = tb.hi match {
@@ -2561,7 +2561,7 @@ object SplitsBeforeSupertype extends Splits {
       fo: FormatOps,
       cfg: ScalafmtConfig,
   ): Seq[Split] = {
-    import fo._, tokens._, ft._
+    import fo.*, tokens.*, ft.*
     rightOwner match {
       case tb: Type.Bounds =>
         val boundEnd = tb.lo match {
@@ -2595,7 +2595,7 @@ object SplitsBeforeDot extends Splits {
   private def getSelect(
       thisSelect: Select,
   )(implicit ft: FT, fo: FormatOps, cfg: ScalafmtConfig): Seq[Split] = {
-    import fo._, tokens._, ft._
+    import fo.*, tokens.*, ft.*
     val enclosed = cfg.newlines.encloseSelectChains
     val (expireTree, nextSelect) =
       findLastApplyAndNextSelect(rightOwner, enclosed)
@@ -2876,7 +2876,7 @@ object SplitsAfterAt extends Splits {
       fo: FormatOps,
       cfg: ScalafmtConfig,
   ): Seq[Split] = {
-    import ft._
+    import ft.*
     if (leftOwner.is[Pat.Bind]) Seq(Split(Space, 0))
     else right match {
       case _: T.Symbolic => Seq(Split(NoSplit, 0))
@@ -2902,7 +2902,7 @@ object SplitsAfterIdent extends Splits {
       fo: FormatOps,
       cfg: ScalafmtConfig,
   ): Seq[Split] = {
-    import fo._, tokens._, ft._
+    import fo.*, tokens.*, ft.*
     def getIdent = left.asInstanceOf[T.Ident].value
     leftOwner match {
       case t: Lit if right.is[T.Literal] && (t eq rightOwner) =>
@@ -2962,7 +2962,7 @@ object SplitsBeforeIdent extends Splits {
       fo: FormatOps,
       cfg: ScalafmtConfig,
   ): Seq[Split] = {
-    import fo._, ft._
+    import fo.*, ft.*
     def getIdent = right.asInstanceOf[T.Ident].value
     rightOwner match {
       case t: Template if soft.KwDerives(right) =>
@@ -3000,7 +3000,7 @@ object SplitsBeforeExtends extends Splits {
   def getEnumCase(
       enumCase: Defn.EnumCase,
   )(implicit ft: FT, fo: FormatOps, cfg: ScalafmtConfig): Seq[Split] = {
-    import fo._, tokens._, ft._
+    import fo.*, tokens.*, ft.*
     binPackParentConstructorSplits(
       true,
       Set(rightOwner),
@@ -3014,7 +3014,7 @@ object SplitsBeforeExtends extends Splits {
   def getTemplate(
       template: Template,
   )(implicit ft: FT, fo: FormatOps, cfg: ScalafmtConfig): Seq[Split] = {
-    import fo._
+    import fo.*
     def lastToken = templateDerivesOrCurlyOrLastNonTrivial(template)
     binPackParentConstructorSplits(
       true,
@@ -3034,7 +3034,7 @@ object SplitsBeforeWith extends Splits {
       fo: FormatOps,
       cfg: ScalafmtConfig,
   ): Seq[Split] = {
-    import fo._, tokens._, ft._
+    import fo.*, tokens.*, ft.*
     rightOwner match {
       // something like new A with B with C
       case t: Template
@@ -3079,7 +3079,7 @@ object SplitsAfterIf extends Splits {
       fo: FormatOps,
       cfg: ScalafmtConfig,
   ): Seq[Split] = {
-    import fo._, tokens._, ft._
+    import fo.*, tokens.*, ft.*
     leftOwner match {
       case t: Term.If =>
         val expire = getLast(t)
@@ -3113,7 +3113,7 @@ object SplitsBeforeIf extends Splits {
       fo: FormatOps,
       cfg: ScalafmtConfig,
   ): Seq[Split] = {
-    import fo._, tokens._, ft._
+    import fo.*, tokens.*, ft.*
     rightOwner match {
       case t: Enumerator.Guard =>
         val isFirst = t.parent match {
@@ -3173,7 +3173,7 @@ object SplitsAfterForWhile extends Splits {
       fo: FormatOps,
       cfg: ScalafmtConfig,
   ): Seq[Split] = {
-    import fo._, ft._
+    import fo.*, ft.*
     if (leftOwner.isAny[Term.While, Term.ForClause]) { // exclude end marker
       def spaceMod = Space(cfg.spaces.isSpaceAfterKeyword(right))
       def splitBase(implicit fileLine: FileLine) = {
@@ -3204,7 +3204,7 @@ object SplitsBeforeWhile extends Splits {
       fo: FormatOps,
       cfg: ScalafmtConfig,
   ): Seq[Split] = {
-    import ft._
+    import ft.*
     if (!rightOwner.is[Term.Do]) Nil
     else if (hasBlankLine) Seq(Split(Newline2x, 0))
     else if (left.is[T.RightBrace] && isCurlyWithNextKeyword(ft, ft))
@@ -3253,7 +3253,7 @@ object SplitsAfterDo extends Splits {
       fo: FormatOps,
       cfg: ScalafmtConfig,
   ): Seq[Split] = {
-    import fo._, tokens._, ft._
+    import fo.*, tokens.*, ft.*
     leftOwner match {
       case t: Term.Do =>
         val splits = getWithBody(t) { eft =>
@@ -3299,7 +3299,7 @@ object SplitsAfterDo extends Splits {
   private def getWithBody(t: Tree.WithBody)(
       ifNotBlock: FT => Seq[Split],
   )(implicit ft: FT, fo: FormatOps): Seq[Split] = {
-    import fo._, tokens._, ft._
+    import fo.*, tokens.*, ft.*
     val eft = getLast(t.body)
     if (
       t.body.is[Tree.Block] && right.is[T.LeftBrace] &&
@@ -3311,7 +3311,7 @@ object SplitsAfterDo extends Splits {
 
 object SplitsBeforeThenDo {
   def get(implicit ft: FT, fo: FormatOps, cfg: ScalafmtConfig): Seq[Split] = {
-    import fo._, tokens._, ft._
+    import fo.*, tokens.*, ft.*
     def noSplit(nlOnly: Boolean) = Split(nlOnly, 0)(Space)
       .withOptimalToken(nextNonCommentSameLineAfter(ft), killOnFail = false)
     if (left.is[T.RightBrace] && isCurlyWithNextKeyword(ft, ft))
@@ -3342,7 +3342,7 @@ object SplitsAfterElse extends Splits {
       fo: FormatOps,
       cfg: ScalafmtConfig,
   ): Seq[Split] = {
-    import fo._, tokens._, ft._
+    import fo.*, tokens.*, ft.*
     leftOwner match {
       case t: Term.If =>
         val space = t.elsep match {
@@ -3375,7 +3375,7 @@ object SplitsBeforeElseYield extends Splits {
       fo: FormatOps,
       cfg: ScalafmtConfig,
   ): Seq[Split] = {
-    import fo._, tokens._, ft._
+    import fo.*, tokens.*, ft.*
     if (ft.hasBlankLine) Seq(Split(Newline2x, 0))
     else if (left.is[T.RightBrace])
       if (right.is[T.KwYield] && isCurlyWithNextKeyword(ft, ft))
@@ -3402,7 +3402,7 @@ object SplitsAfterCase extends Splits {
       fo: FormatOps,
       cfg: ScalafmtConfig,
   ): Seq[Split] = {
-    import fo._, tokens._, ft._
+    import fo.*, tokens.*, ft.*
     leftOwner match {
       case t: Defn.RepeatedEnumCase =>
         val indent = Indent(cfg.indent.main, getLast(t), ExpiresOn.After)
@@ -3419,7 +3419,7 @@ object SplitsAfterCase extends Splits {
       fo: FormatOps,
       cfg: ScalafmtConfig,
   ): Seq[Split] = {
-    import fo._, tokens._
+    import fo.*, tokens.*
     val postArrow = nextNonCommentSameLine(arrow)
     val ownerEnd = getLast(owner)
     val expire = {
@@ -3514,7 +3514,7 @@ object SplitsAfterTryCatchFinally {
       fo: FormatOps,
       cfg: ScalafmtConfig,
   ): Seq[Split] = {
-    import fo._, tokens._
+    import fo.*, tokens.*
     val end = getLast(body)
     val nft = nextNonComment(ft)
     val inBraces = body.is[Tree.Block] && nft.right.is[T.LeftBrace] && {
@@ -3537,7 +3537,7 @@ object SplitsAfterTryCatchFinally {
       fo: FormatOps,
       cfg: ScalafmtConfig,
   ): Split = {
-    import fo.tokens._
+    import fo.tokens.*
     def spaceBefore(kw: FT)(implicit fl: FileLine) = {
       val nkw = nextNonCommentSameLine(kw)
       val nok = nkw.hasBreak &&
@@ -3582,7 +3582,7 @@ object SplitsAfterTry extends Splits {
   private def getMultilinePolicy(
       t: Term.TryClause,
   )(implicit fo: FormatOps): Policy = {
-    import fo._, tokens._
+    import fo.*, tokens.*
     def onBreak(body: Tree): Policy = {
       val kw = nextNonComment(getLast(body))
       if (kw.left.is[T.RightBrace] && isCurlyWithNextKeyword(kw, kw))
@@ -3603,7 +3603,7 @@ object SplitsBeforeCatchFinally extends Splits {
       fo: FormatOps,
       cfg: ScalafmtConfig,
   ): Seq[Split] = {
-    import ft._
+    import ft.*
     val nlSplit = Split(Newline2x(hasBlankLine), 0)
     if (!(left.is[T.RightBrace] && isCurlyWithNextKeyword(ft, ft)))
       SplitsBeforeKeywordAfterParen.getOrNull ?? Seq(nlSplit)
@@ -3640,7 +3640,7 @@ object SplitsAfterYield extends Splits {
       fo: FormatOps,
       cfg: ScalafmtConfig,
   ): Seq[Split] = {
-    import fo._, tokens._, ft._
+    import fo.*, tokens.*, ft.*
     (leftOwner match {
       case t: Term.ForYield => TreeOps.getBlockStat(t.body)
       case _ => null
@@ -3681,7 +3681,7 @@ object SplitsAfterXmlStart extends Splits {
       fo: FormatOps,
       cfg: ScalafmtConfig,
   ): Seq[Split] = {
-    import fo._, tokens._
+    import fo.*, tokens.*
     val splits = Seq(Split(NoSplit, 0))
     if (prev(ft).left.is[T.LeftBrace]) splits
     else withIndentOnXmlStart(matchingLeft(ft), splits)
@@ -3713,7 +3713,7 @@ object SplitsBeforeCommentLowPriority extends Splits {
       fo: FormatOps,
       cfg: ScalafmtConfig,
   ): Seq[Split] = {
-    import fo._, tokens._, ft._
+    import fo.*, tokens.*, ft.*
     val forceBlankLine = hasBreak && blankLineBeforeDocstring(ft)
     val mod = if (forceBlankLine) Newline2x else getMod(ft)
     val nft = nextNonCommentAfter(ft)
@@ -3762,7 +3762,7 @@ object SplitsAfterImplicit extends Splits {
       fo: FormatOps,
       cfg: ScalafmtConfig,
   ): Seq[Split] = {
-    import fo._, tokens._, ft._
+    import fo.*, tokens.*, ft.*
     val ok = cfg.binPack.defnSite == BinPack.Site.Never &&
       !cfg.verticalMultiline.atDefnSite && !right.is[T.Comment]
     val params = if (ok) TreeOps.getImplicitParamList(leftOwner) else null
@@ -3806,7 +3806,7 @@ object SplitsWithOptionalNL extends Splits {
       fo: FormatOps,
       cfg: ScalafmtConfig,
   ): Seq[Split] = {
-    import ft._
+    import ft.*
     if (fo.optimizationEntities.optionalNL) {
       @tailrec
       def noAnnoLeftFor(tree: Tree): Boolean = tree.parent match {

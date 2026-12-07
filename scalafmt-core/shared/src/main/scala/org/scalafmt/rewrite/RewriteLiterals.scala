@@ -1,8 +1,8 @@
 package org.scalafmt
 package rewrite
 
-import org.scalafmt.config._
-import org.scalafmt.internal._
+import org.scalafmt.config.*
+import org.scalafmt.internal.*
 
 import scala.meta.tokens.Token.Constant
 
@@ -136,8 +136,8 @@ object RewriteLiterals extends Rewrite with FormatTokensRewrite.RuleFactory {
 class RewriteLiterals(implicit val ftoks: FormatTokens)
     extends FormatTokensRewrite.Rule {
 
-  import FormatTokensRewrite._
-  import RewriteLiterals._
+  import FormatTokensRewrite.*
+  import RewriteLiterals.*
 
   override def enabled(implicit style: ScalafmtConfig): Boolean =
     RewriteLiterals.enabled

@@ -2,7 +2,7 @@ package org.scalafmt.internal
 
 import org.scalafmt.config.ScalafmtConfig
 
-import scala.meta._
+import scala.meta.*
 
 class FormatTokensTest extends munit.FunSuite {
 

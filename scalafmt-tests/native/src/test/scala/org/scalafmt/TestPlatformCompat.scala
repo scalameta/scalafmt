@@ -1,6 +1,6 @@
 package org.scalafmt
 
-import scala.concurrent._
+import scala.concurrent.*
 
 object TestPlatformCompat {
   def executeAndWait(body: => Unit)(timeoutSeconds: Option[Int]): Unit = {

@@ -1,7 +1,7 @@
 package org.scalafmt
 package config
 
-import metaconfig._
+import metaconfig.*
 
 /** Configuration option for aligning tokens.
   *

@@ -1,9 +1,9 @@
 package org.scalafmt.cli
 
-import org.scalafmt.config._
-import org.scalafmt.sysops._
+import org.scalafmt.config.*
+import org.scalafmt.sysops.*
 
-import java.io._
+import java.io.*
 import java.nio.file.Path
 
 import scala.io.Codec

@@ -1,6 +1,6 @@
 package org.scalafmt.internal
 
-import scala.meta.tokens.{Token => T}
+import scala.meta.tokens.Token as T
 
 import scala.language.implicitConversions
 

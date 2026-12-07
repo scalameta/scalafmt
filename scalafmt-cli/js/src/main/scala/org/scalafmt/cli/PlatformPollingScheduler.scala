@@ -1,6 +1,6 @@
 package org.scalafmt.cli
 
-import scala.scalajs.js.timers._
+import scala.scalajs.js.timers.*
 
 class PlatformPollingScheduler extends PollingScheduler {
   override def start(

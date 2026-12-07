@@ -3,10 +3,10 @@ package internal
 
 import org.scalafmt.config.{Comments, Indents, Newlines, ScalafmtConfig}
 import org.scalafmt.util.PolicyOps
-import org.scalafmt.util.TreeOps._
+import org.scalafmt.util.TreeOps.*
 
-import scala.meta._
-import scala.meta.tokens.{Token => T}
+import scala.meta.*
+import scala.meta.tokens.Token as T
 
 import scala.annotation.tailrec
 

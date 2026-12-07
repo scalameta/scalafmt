@@ -3,7 +3,7 @@ package org.scalafmt.rewrite
 import org.scalafmt.config.{RewriteSettings, SortSettings}
 import org.scalafmt.util.TreeOps
 
-import scala.meta._
+import scala.meta.*
 
 object SortModifiers extends RewriteFactory {
 
@@ -63,7 +63,7 @@ class SortModifiers(implicit ctx: RewriteCtx) extends RewriteSession {
         val addNext = TokenPatch.Replace(tokens.head, next.toString())
         addNext +: removeOld
       }
-    }: _*)
+    }*)
   }
 
 }

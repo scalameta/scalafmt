@@ -3,14 +3,14 @@ package internal
 
 import org.scalafmt.config.ScalafmtConfig
 import org.scalafmt.rewrite.FormatTokensRewrite
-import org.scalafmt.util._
+import org.scalafmt.util.*
 
-import scala.meta._
-import scala.meta.tokens.{Token => T, Tokens}
+import scala.meta.*
+import scala.meta.tokens.{Token as T, Tokens}
 
 import scala.annotation.tailrec
 
-import TokenOps._
+import TokenOps.*
 
 class FormatTokens(leftTok2tok: FormatTokens.TokenToIndexMap)(val arr: Array[FT])
     extends IndexedSeq[FT] {

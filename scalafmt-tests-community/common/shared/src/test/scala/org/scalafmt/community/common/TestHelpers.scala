@@ -1,13 +1,13 @@
 package org.scalafmt.community.common
 
-import org.scalafmt.CompatCollections.JavaConverters._
-import org.scalafmt.config._
+import org.scalafmt.CompatCollections.JavaConverters.*
+import org.scalafmt.config.*
 import org.scalafmt.sysops.PlatformFileOps
 import org.scalafmt.sysops.PlatformRunOps.executionContext
 import org.scalafmt.{Formatted, Scalafmt}
 
-import java.io._
-import java.nio.file._
+import java.io.*
+import java.nio.file.*
 
 import scala.collection.mutable
 import scala.concurrent.Future

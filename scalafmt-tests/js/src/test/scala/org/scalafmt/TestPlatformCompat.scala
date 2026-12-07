@@ -1,7 +1,7 @@
 package org.scalafmt
 
 import scala.annotation.nowarn
-import scala.concurrent._
+import scala.concurrent.*
 
 object TestPlatformCompat {
   @nowarn

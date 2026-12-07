@@ -4,7 +4,7 @@ package util
 import org.scalafmt.config.{BinPack, Newlines, ScalafmtConfig}
 import org.scalafmt.internal.FormatOps
 
-import scala.meta._
+import scala.meta.*
 
 class StyleMapTest extends SharedFunSuiteBase {
   test("basic") {

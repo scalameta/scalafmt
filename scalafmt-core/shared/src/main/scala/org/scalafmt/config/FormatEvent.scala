@@ -1,6 +1,6 @@
 package org.scalafmt.config
 
-import org.scalafmt.internal._
+import org.scalafmt.internal.*
 
 /** An event that happens while formatting a file.
   */

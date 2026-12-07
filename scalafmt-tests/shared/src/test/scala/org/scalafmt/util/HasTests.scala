@@ -1,6 +1,6 @@
 package org.scalafmt.util
 
-import org.scalafmt.config._
+import org.scalafmt.config.*
 import org.scalafmt.sysops.PlatformFileOps
 import org.scalafmt.tests.BuildInfo
 import org.scalafmt.{Debug, Scalafmt}
@@ -11,13 +11,13 @@ import java.util.regex.Pattern
 import scala.annotation.tailrec
 import scala.collection.mutable
 
-import metaconfig._
-import munit.Assertions._
+import metaconfig.*
+import munit.Assertions.*
 import munit.Location
 
 trait HasTests extends FormatAssertions {
 
-  import HasTests._
+  import HasTests.*
 
   lazy val debugResults = mutable.ArrayBuilder.make[Result]
   val testDir = BuildInfo.resourceDirectory.toPath

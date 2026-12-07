@@ -2,7 +2,7 @@ package org.scalafmt.util
 
 import scala.util.{Success, Try}
 
-import mdoc.parser._
+import mdoc.parser.*
 
 private[scalafmt] object MarkdownParser {
 

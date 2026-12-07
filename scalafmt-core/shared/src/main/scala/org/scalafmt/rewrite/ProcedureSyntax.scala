@@ -2,8 +2,8 @@ package org.scalafmt.rewrite
 
 import org.scalafmt.util.TreeOps
 
-import scala.meta._
-import scala.meta.tokens.{Token => T}
+import scala.meta.*
+import scala.meta.tokens.Token as T
 
 object ProcedureSyntax extends RewriteFactory {
   override def create(implicit ctx: RewriteCtx): RewriteSession =

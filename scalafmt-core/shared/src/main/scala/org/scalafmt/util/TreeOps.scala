@@ -2,14 +2,14 @@ package org.scalafmt
 package util
 
 import org.scalafmt.Error
-import org.scalafmt.config._
-import org.scalafmt.internal._
-import org.scalafmt.util.InfixApp._
-import org.scalafmt.util.LoggerOps._
+import org.scalafmt.config.*
+import org.scalafmt.internal.*
+import org.scalafmt.util.InfixApp.*
+import org.scalafmt.util.LoggerOps.*
 
-import scala.meta._
+import scala.meta.*
 import scala.meta.classifiers.Classifier
-import scala.meta.tokens.{Token => T}
+import scala.meta.tokens.Token as T
 import scala.meta.trees.Origin
 
 import scala.annotation.tailrec
@@ -19,7 +19,7 @@ import scala.collection.mutable
   */
 object TreeOps {
 
-  import TokenOps._
+  import TokenOps.*
 
   // Shared (allocated once) stable comparator for treeAt's children array,
   // ordering by the child's first-token start offset without boxing.
@@ -531,10 +531,10 @@ object TreeOps {
   }
 
   @inline
-  def isSeqSingle(seq: Seq[_]): Boolean = seq.lengthCompare(1) == 0
+  def isSeqSingle(seq: Seq[?]): Boolean = seq.lengthCompare(1) == 0
 
   @inline
-  def isSeqMulti(seq: Seq[_]): Boolean = seq.lengthCompare(1) > 0
+  def isSeqMulti(seq: Seq[?]): Boolean = seq.lengthCompare(1) > 0
 
   @inline
   def isSingleStatBlock(tree: Term.Block): Boolean = isSeqSingle(tree.stats)

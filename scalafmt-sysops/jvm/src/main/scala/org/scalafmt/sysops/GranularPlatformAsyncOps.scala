@@ -4,7 +4,7 @@ import java.io.ByteArrayOutputStream
 import java.nio.ByteBuffer
 import java.nio.channels.{AsynchronousFileChannel, CompletionHandler}
 import java.nio.file.{Path, StandardOpenOption}
-import java.{util => ju}
+import java.util as ju
 
 import scala.concurrent.{Future, Promise}
 import scala.io.Codec
@@ -42,7 +42,7 @@ private[sysops] object GranularPlatformAsyncOps {
     }(PlatformRunOps.parasiticExecutionContext)
   }
 
-  private abstract class Handler[A <: Context[_]]
+  private abstract class Handler[A <: Context[?]]
       extends CompletionHandler[Integer, A] {
     override def failed(exc: Throwable, obj: A): Unit = obj.failed(exc)
   }

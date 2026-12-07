@@ -3,7 +3,7 @@ package org.scalafmt.readme
 import scalatags.Text.TypedTag
 
 case class Adopter(name: String, url: String, description: Option[String] = None) {
-  import scalatags.Text.all._
+  import scalatags.Text.all.*
   def bullet: TypedTag[String] =
     li(a(href := url, name), description.fold("")(x => s": $x"))
 }

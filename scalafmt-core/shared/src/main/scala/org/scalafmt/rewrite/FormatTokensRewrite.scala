@@ -2,11 +2,11 @@ package org.scalafmt
 package rewrite
 
 import org.scalafmt.config.ScalafmtConfig
-import org.scalafmt.internal._
+import org.scalafmt.internal.*
 import org.scalafmt.util.StyleMap
 
 import scala.meta.Tree
-import scala.meta.tokens.{Token => T}
+import scala.meta.tokens.Token as T
 
 import scala.annotation.tailrec
 import scala.collection.mutable
@@ -18,7 +18,7 @@ class FormatTokensRewrite(
     rules: Seq[FormatTokensRewrite.Rule],
 ) {
 
-  import FormatTokensRewrite._
+  import FormatTokensRewrite.*
 
   private val arr = ftoks.arr
 
@@ -278,7 +278,7 @@ object FormatTokensRewrite {
       Replacement(this, ft, ReplacementType.Remove, style, claim)
 
     protected final def appendTokensType(ft: FT, fts: FT*) =
-      new ReplacementType.AppendAfter(ft, fts: _*)
+      new ReplacementType.AppendAfter(ft, fts*)
 
     protected final def replaceToken(
         text: String,

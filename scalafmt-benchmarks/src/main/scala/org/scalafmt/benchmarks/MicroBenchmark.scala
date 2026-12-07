@@ -9,7 +9,7 @@ import scala.meta.dialects
 import java.nio.file.Path
 import java.util.concurrent.TimeUnit
 
-import org.openjdk.jmh.annotations._
+import org.openjdk.jmh.annotations.*
 
 /** Formats some files with scalafmt.
   *
@@ -64,7 +64,7 @@ abstract class MicroBenchmark(path: String*) extends FormatBenchmark {
   }
 
   def scalametaParser(): Unit = {
-    import scala.meta._
+    import scala.meta.*
     code.parse[Source]
   }
 

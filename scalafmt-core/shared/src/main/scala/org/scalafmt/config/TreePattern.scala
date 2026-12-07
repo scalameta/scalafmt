@@ -2,9 +2,9 @@ package org.scalafmt.config
 
 import org.scalafmt.util.ParamClauseParent
 
-import java.util.regex.{Pattern => jurPattern}
+import java.util.regex.Pattern as jurPattern
 
-import metaconfig._
+import metaconfig.*
 
 /** @param regex
   *   regexp for class name of scala.meta.Tree "owner".

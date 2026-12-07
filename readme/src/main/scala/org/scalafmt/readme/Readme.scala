@@ -1,8 +1,8 @@
 package org.scalafmt.readme
 
 import org.scalafmt.cli.{Cli, CliArgParser}
-import org.scalafmt.config._
-import org.scalafmt.rewrite._
+import org.scalafmt.config.*
+import org.scalafmt.rewrite.*
 import org.scalafmt.{Scalafmt, Versions}
 
 import java.text.SimpleDateFormat
@@ -13,7 +13,7 @@ import com.twitter.util.Eval
 import metaconfig.generic.{Settings, Surface}
 import metaconfig.{Conf, ConfEncoder}
 import scalatags.Text.TypedTag
-import scalatags.Text.all._
+import scalatags.Text.all.*
 
 object hl extends scalatex.site.Highlighter
 
@@ -48,7 +48,7 @@ object Readme {
     * }}}
     */
   def repl(code: String) = {
-    import scala.meta._
+    import scala.meta.*
     val expressions = s"{$code}".parse[Stat].get.asInstanceOf[Term.Block].stats
     val evaluated = eval[Any](code)
     val output = evaluated match {
@@ -87,7 +87,7 @@ object Readme {
 
   def pr(id: Int) = a(href := repo + s"/pull/$id", s"#$id")
   def issue(id: Int) = a(href := repo + s"/issues/$id", s"#$id")
-  def issues(ids: Int*) = span(ids.map(issue): _*)
+  def issues(ids: Int*) = span(ids.map(issue)*)
 
   def half(frags: Frag*) = div(frags)
   def ignore(frags: Frag*) = span("")
@@ -97,7 +97,7 @@ object Readme {
   def rows(frags: Frag*) = div(frags, `class` := "scalafmt-rows")
 
   def sideBySide(left: String, right: String): TypedTag[String] =
-    pairs(List(left, right).map(x => half(hl.scala(x))): _*)
+    pairs(List(left, right).map(x => half(hl.scala(x)))*)
 
   def demo(code: String) = {
     val formatted = Scalafmt.format(code, ScalafmtConfig.default40).get

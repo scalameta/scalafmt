@@ -61,7 +61,7 @@ object AbsoluteFile {
   def apply(path: Seq[String]): AbsoluteFile = apply(FileOps.getFile(path))
   @inline
   def apply(head: String, tail: String*): AbsoluteFile =
-    apply(FileOps.getPath(head, tail: _*))
+    apply(FileOps.getPath(head, tail*))
 
   def fromPathIfAbsolute(path: String): Option[AbsoluteFile] = {
     val file = FileOps.getPath(path)

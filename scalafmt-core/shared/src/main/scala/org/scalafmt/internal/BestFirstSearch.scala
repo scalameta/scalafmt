@@ -1,11 +1,11 @@
 package org.scalafmt.internal
 
 import org.scalafmt.Error
-import org.scalafmt.config._
-import org.scalafmt.util._
+import org.scalafmt.config.*
+import org.scalafmt.util.*
 
-import scala.meta._
-import scala.meta.tokens.{Token => T}
+import scala.meta.*
+import scala.meta.tokens.Token as T
 
 import scala.annotation.tailrec
 import scala.collection.mutable
@@ -17,10 +17,10 @@ private class BestFirstSearch private (range: Set[Range])(implicit
     formatWriter: FormatWriter,
 ) {
 
-  import BestFirstSearch._
-  import LoggerOps._
-  import TreeOps._
-  import formatOps._
+  import BestFirstSearch.*
+  import LoggerOps.*
+  import TreeOps.*
+  import formatOps.*
 
   implicit val stateOrdering: Ordering[State] = State.Ordering.get(initStyle)
 
@@ -384,7 +384,7 @@ private class BestFirstSearch private (range: Set[Range])(implicit
       val nextSplits = routes(deepestYet.depth)
       val tok = tokens(deepestYet.depth)
       val splitsAfterPolicy = deepestYet.policy.execute(tok, nextSplits)
-      def printSeq(vals: Iterable[_]): String = vals.mkString("\n  ", "\n  ", "")
+      def printSeq(vals: Iterable[?]): String = vals.mkString("\n  ", "\n  ", "")
       val msg =
         s"""|UNABLE TO FORMAT,
             |tok #${deepestYet.depth}/${tokens.length}: $tok

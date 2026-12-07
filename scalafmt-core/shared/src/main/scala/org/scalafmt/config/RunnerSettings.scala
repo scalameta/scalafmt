@@ -3,7 +3,7 @@ package org.scalafmt.config
 import scala.meta.parsers.{Parsed, ParserOptions}
 import scala.meta.{Dialect, Tree}
 
-import metaconfig._
+import metaconfig.*
 
 /** A FormatRunner configures how formatting should behave.
   *
@@ -58,7 +58,7 @@ case class RunnerSettings(
   private implicit val parserOptions: ParserOptions = ParserOptions.default
     .withCaptureComments(false)
 
-  def parse(input: meta.inputs.Input): Parsed[_ <: Tree] = getParser(input)
+  def parse(input: meta.inputs.Input): Parsed[? <: Tree] = getParser(input)
 
   @inline
   def isDefaultDialect = dialect.source == NamedDialect.defaultName

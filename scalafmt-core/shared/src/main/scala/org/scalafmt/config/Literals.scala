@@ -1,7 +1,7 @@
 package org.scalafmt.config
 
 import Literals.Case
-import metaconfig._
+import metaconfig.*
 
 @annotation.SectionRename("float", "floatingPoint.float") // v3.10.3
 @annotation.SectionRename("double", "floatingPoint.double") // v3.10.3
@@ -22,7 +22,7 @@ object Literals {
     .noTypos.detectSectionRenames
 
   sealed abstract class Case {
-    import Case._
+    import Case.*
     def process(str: String): String = this match {
       case Keep => str
       case Lower => str.toLowerCase()

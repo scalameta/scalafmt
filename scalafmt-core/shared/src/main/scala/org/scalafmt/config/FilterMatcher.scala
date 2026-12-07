@@ -4,7 +4,7 @@ import org.scalafmt.sysops.AbsoluteFile
 
 import scala.util.matching.Regex
 
-import metaconfig._
+import metaconfig.*
 
 case class FilterMatcher(include: Regex, exclude: Regex) {
   def matchesFile(file: AbsoluteFile): Boolean = matches(file.toString())

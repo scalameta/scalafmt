@@ -10,7 +10,7 @@ package org.scalafmt.interfaces
   */
 class ScalafmtClassLoader(val parent: ClassLoader) extends ClassLoader(null) {
   @throws[ClassNotFoundException]
-  override protected def findClass(name: String): Class[_] =
+  override protected def findClass(name: String): Class[?] =
     if (name.startsWith("org.scalafmt.interfaces")) parent.loadClass(name)
     else super.findClass(name)
 }

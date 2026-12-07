@@ -1,12 +1,12 @@
 package org.scalafmt.dynamic.coursier
 
-import org.scalafmt.CompatCollections.JavaConverters._
-import org.scalafmt.interfaces._
+import org.scalafmt.CompatCollections.JavaConverters.*
+import org.scalafmt.interfaces.*
 
 import java.io.File
-import java.{lang => jl}
+import java.lang as jl
 
-import _root_.coursier._
+import _root_.coursier.*
 
 class CoursierDependencyDownloader(customRepositories: Seq[MavenRepository])
     extends RepositoryPackageDownloader {
@@ -25,7 +25,7 @@ class CoursierDependencyDownloader(customRepositories: Seq[MavenRepository])
       ).addDependencies(dependencies.asScala.map { dep =>
         val mod = Module(Organization(dep.group), ModuleName(dep.artifact))
         Dependency(mod, dep.version)
-      }.toSeq: _*).addRepositories(repositories: _*).run()
+      }.toSeq*).addRepositories(repositories*).run()
       ClasspathCache.put(scalafmtVersion, scalaVersion, repositories, files)
       files
     }.asJava

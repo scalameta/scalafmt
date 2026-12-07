@@ -1,9 +1,9 @@
 package org.scalafmt
 package config
 
-import org.scalafmt.rewrite._
+import org.scalafmt.rewrite.*
 
-import metaconfig._
+import metaconfig.*
 
 /** @param tokens
   *   Map of tokens to rewrite. For example, Map("⇒" -> "=>") will rewrite

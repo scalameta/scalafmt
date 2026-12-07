@@ -1,7 +1,7 @@
 package org.scalafmt.dynamic
 
 import org.scalafmt.dynamic.exceptions.ReflectionException
-import org.scalafmt.dynamic.utils.ReflectUtils._
+import org.scalafmt.dynamic.utils.ReflectUtils.*
 
 import java.lang.reflect.Constructor
 import java.nio.file.Path
@@ -13,7 +13,7 @@ class ScalafmtReflectConfig private[dynamic] (val fmtReflect: ScalafmtReflect)(
     private[dynamic] val target: Object,
 ) {
 
-  import ScalafmtReflectConfig._
+  import ScalafmtReflectConfig.*
   private val targetCls = target.getClass
 
   private val dialectCls = fmtReflect.loadClass("scala.meta.Dialect")
@@ -62,7 +62,7 @@ class ScalafmtReflectConfig private[dynamic] (val fmtReflect: ScalafmtReflect)(
     if (!hasRewriteRulesPre320) this
     else {
       // emulating this.copy(rewrite = RewriteSettings())
-      val ctor: Constructor[_] = targetCls.getConstructors()(0)
+      val ctor: Constructor[?] = targetCls.getConstructors()(0)
       val params = ctor.getParameters.map(_.getName)
       val rewriteParamIdx = params.indexOf(rewriteFieldName).ensuring(_ >= 0)
       val publicMethodNames = targetCls.getMethods.view.map(_.getName)
@@ -74,7 +74,7 @@ class ScalafmtReflectConfig private[dynamic] (val fmtReflect: ScalafmtReflect)(
           else p + "$access$" + i,
         )
       }
-      withTarget(ctor.newInstance(fieldValues: _*).asInstanceOf[Object])
+      withTarget(ctor.newInstance(fieldValues*).asInstanceOf[Object])
     }
 
   def hasRewriteRules: Boolean =

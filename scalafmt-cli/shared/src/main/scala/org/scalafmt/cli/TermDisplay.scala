@@ -129,7 +129,7 @@ private[cli] class TermDisplay(
     var fallbackMode: Boolean,
 ) {
 
-  import TermDisplay._
+  import TermDisplay.*
   import Terminal.Ansi
 
   private var width = 80
