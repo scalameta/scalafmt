@@ -783,7 +783,7 @@ class FormatWriter(formatOps: FormatOps) {
               private def paraEnds: Boolean = lineIter.head.isEmpty
 
               override def hasNext = lineIter.hasNext
-              override def next() = new ParaIter
+              override def next(): Iterator[WordIter] = new ParaIter
 
               class ParaIter extends AbstractIterator[WordIter] {
                 private var hasPara: Boolean = true

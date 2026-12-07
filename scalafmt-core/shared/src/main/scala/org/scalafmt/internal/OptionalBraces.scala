@@ -332,7 +332,7 @@ object OptionalBraces {
     ): OptionalBraces = ft.meta.leftOwner match {
       case t: Case => // unsupported except for right brace, or when ends in comment
         new OptionalBraces {
-          def owner = null
+          def owner: Tree = null
           def block: Tree = t.body
           def splits = {
             val x = ftoks.getLastNotTrailingComment(t)
@@ -341,7 +341,7 @@ object OptionalBraces {
         }
       case t @ Tree.WithBody(b: Tree.CasesBlock) if nft.right.is[T.KwCase] =>
         new OptionalBraces {
-          def owner = t
+          def owner: Tree = t
           def block: Tree = b
           def splits = getSplits(b, forceNL = true)
         }
@@ -370,7 +370,7 @@ object OptionalBraces {
       val skip = isTreeSingleExpr(t.body) || isBlockFunction(t)
       if (skip) null // not really optional braces
       else new OptionalBraces {
-        def owner = t
+        def owner: Tree = t
         def block: Tree = t.body
         def splits = {
           val (afterCurlySpace, afterCurlyNewlines) = Modification
@@ -408,7 +408,7 @@ object OptionalBraces {
               if isMultiStatBlock(b) && ftoks.matchingRightOrNull(nft)
                 .orHas(_.left.end < b.endOffset) =>
             new OptionalBraces {
-              def owner = t
+              def owner: Tree = t
               def block: Tree = b
               def splits = {
                 val dangle = style.danglingParentheses.ctrlSite
@@ -518,7 +518,7 @@ object OptionalBraces {
               case _ => true
             }
             new OptionalBraces {
-              def owner = t
+              def owner: Tree = t
               def block: Tree = cb
               def splits = getSplits(
                 cb,
@@ -586,7 +586,7 @@ object OptionalBraces {
         ftoks: FormatTokens,
     ): OptionalBraces = ft.meta.leftOwner match {
       case t: Term.If => new OptionalBraces {
-          def owner = t
+          def owner: Tree = t
           def block: Tree = t.thenp
           def splits = getSplitsForIf(nft, t)
         }
@@ -605,7 +605,7 @@ object OptionalBraces {
               if ftoks.matchingRightOrNull(nft)
                 .nnFold(isMultiStatBlock(b))(_.left.end < b.endOffset) =>
             new OptionalBraces {
-              def owner = t
+              def owner: Tree = t
               def block: Tree = b
               def splits = {
                 val dangle = style.danglingParentheses.ctrlSite
@@ -641,7 +641,7 @@ object OptionalBraces {
         }
         if (forceNL eq MaybeBool.Maybe) null
         else new OptionalBraces {
-          def owner = t
+          def owner: Tree = t
           def block: Tree = t.elsep
           def splits = getSplits(t.elsep, forceNL.asBoolean)
         }

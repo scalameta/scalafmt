@@ -50,6 +50,14 @@ object Extensions {
       (Seq(Compile / compile, Test / compile) ++ docs).map(_ / scalacOptions += opt)
     } else Nil
 
+  /* Scala 2 accepts the Scala 3 syntax that the formatter writes. 2.13 keeps its own semantics, since the Scala 3 ones
+   * change the binary API that we publish. 2.12 warns where a wildcard import brings in a package object's `package`
+   * member that ours shadows, since 2.13 resolves it differently. Unimporting it would fail Scala 3's `-Wunused`. */
+  private def xsource3Settings(version: String): Seq[Setting[?]] =
+    if (!version.startsWith("2.")) Nil
+    else if (!version.startsWith("2.12.")) Seq(scalacOptions += "-Xsource:3")
+    else Seq(scalacOptions ++= Seq("-Xsource:3", "-Wconf:msg=shadowed by org.scalafmt.config.package:s"))
+
   // Scaladoc 3 warns that it does not support -Xplugin, which Scala Native adds
   private def scaladoc3Settings(version: String): Seq[Setting[?]] =
     if (version.startsWith("3.")) Seq(Compile / doc / scalacOptions ~= (_.filterNot(_.startsWith("-Xplugin:"))))
@@ -176,7 +184,8 @@ object Extensions {
     def communityTest: ProjectMatrix = self.settings(communityTestsSettings).crossJvmNative(scalaNativeConfig)
 
     private def platformRoots(platform: VirtualAxis.PlatformAxis, version: String, ss: Seq[Def.SettingsDefinition]) =
-      ideSkip(platform, version) ++ fatalWarnings(version) ++ scaladoc3Settings(version) ++ ss.flatMap(_.settings)
+      ideSkip(platform, version) ++ fatalWarnings(version) ++ xsource3Settings(version) ++ scaladoc3Settings(version) ++
+        ss.flatMap(_.settings)
 
     private def cross(platform: VirtualAxis.PlatformAxis, versions: Seq[String], ss: Seq[Def.SettingsDefinition]) = self
       .addPlatformsBy(platform)(CrossVersionAxes.abi(versions *))((p, v) =>

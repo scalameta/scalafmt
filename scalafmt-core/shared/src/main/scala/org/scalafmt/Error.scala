@@ -50,7 +50,7 @@ object Error {
             |Obtained: ${log(obtained)}""".stripMargin,
       )
 
-  case class SearchStateExploded private (
+  case class SearchStateExploded(
       deepestState: State,
       partialOutput: String,
       tok: String,
