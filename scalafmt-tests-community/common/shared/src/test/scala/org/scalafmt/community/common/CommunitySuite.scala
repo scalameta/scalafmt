@@ -17,7 +17,7 @@ abstract class CommunitySuite extends FunSuite {
 
   import TestHelpers._
 
-  override val munitTimeout = 10.minutes
+  override val munitTimeout: duration.FiniteDuration = 10.minutes
 
   protected def builds: Seq[CommunityBuild]
   protected def totalStatesVisited: Option[Int] = None
