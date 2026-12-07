@@ -1,10 +1,10 @@
 package org.scalafmt.cli
 
 import org.scalafmt.Error.NoMatchingFiles
-import org.scalafmt.Versions.{stable => stableVersion}
-import org.scalafmt.cli.FileTestOps._
+import org.scalafmt.Versions.stable as stableVersion
+import org.scalafmt.cli.FileTestOps.*
 import org.scalafmt.config.{ProjectFiles, ScalafmtConfig}
-import org.scalafmt.sysops.OsSpecific._
+import org.scalafmt.sysops.OsSpecific.*
 import org.scalafmt.sysops.PlatformRunOps.executionContext
 import org.scalafmt.sysops.{AbsoluteFile, PlatformCompat, PlatformFileOps}
 
@@ -23,13 +23,13 @@ abstract class AbstractCliTest extends FunSuite {
 
   def runWith(root: AbsoluteFile, argStr: String)(implicit
       loc: munit.Location,
-  ): Future[Unit] = runArgs(getMockOptions(root))(mkArgs(argStr): _*)
+  ): Future[Unit] = runArgs(getMockOptions(root))(mkArgs(argStr)*)
 
   def runArgs(
       cliOptions: CliOptions = baseCliOptions,
       exitCode: ExitCode = ExitCode.Ok,
   )(args: String*)(implicit loc: munit.Location): Future[Unit] =
-    run(Cli.getConfig(cliOptions, args: _*).get, exitCode)
+    run(Cli.getConfig(cliOptions, args*).get, exitCode)
 
   def run(options: CliOptions, exitCode: ExitCode = ExitCode.Ok)(implicit
       loc: munit.Location,
@@ -43,8 +43,8 @@ abstract class AbstractCliTest extends FunSuite {
     Cli.run(opts).map(assertEquals(_, exitCode, err.toString("UTF-8")))
   }
 
-  def getConfig(args: String*): CliOptions = Cli
-    .getConfig(baseCliOptions, args: _*).get
+  def getConfig(args: String*): CliOptions = Cli.getConfig(baseCliOptions, args*)
+    .get
 
   def assertContains(out: String, expected: String, flag: Boolean = true)(
       implicit loc: munit.Location,
@@ -106,7 +106,7 @@ abstract class AbstractCliTest extends FunSuite {
     def runCmd(args: Array[String]): Future[Unit] = {
       val out = new ByteArrayOutputStream()
       val config = Cli
-        .getConfig(getMockOptions(input, input, new PrintStream(out)), args: _*)
+        .getConfig(getMockOptions(input, input, new PrintStream(out)), args*)
         .get
       run(config, exitCode).flatMap { _ =>
         val obtained = dir2string(input)
@@ -235,7 +235,7 @@ trait CliTestBehavior {
         s"""{version="$version",style=IntelliJ}""",
         tmpFile.toFile.getAbsolutePath,
       )
-      Cli.mainWithOptions(baseCliOptions, args: _*).map { exit =>
+      Cli.mainWithOptions(baseCliOptions, args*).map { exit =>
         assertEquals(exit, ExitCode.Ok)
         val obtained = PlatformFileOps.readFile(tmpFile)
         // TODO: We need to pass customFiles information to ProjectFiles
@@ -685,7 +685,7 @@ trait CliTestBehavior {
       val dir = string2dir(input)
       val out = new ByteArrayOutputStream()
       val config = Cli
-        .getConfig(getMockOptions(dir, dir, new PrintStream(out)), args: _*).get
+        .getConfig(getMockOptions(dir, dir, new PrintStream(out)), args*).get
       Cli.run(config).map((_, CliTest.stripCR(out.toString)))
     }
 
@@ -744,7 +744,7 @@ trait CliTestBehavior {
       val in = PlatformFileOps.mkdtemp(label).resolve("Foo.scala")
       PlatformFileOps.writeFile(in, "object A")
       val args = Array("--config-str", s"""{version="$version"}""", in.toString)
-      Cli.mainWithOptions(baseCliOptions, args: _*).map { exit =>
+      Cli.mainWithOptions(baseCliOptions, args*).map { exit =>
         assertEquals(exit, ExitCode.Ok)
         val obtained = PlatformFileOps.readFile(in)
         assertEquals(obtained, "object A\n")
@@ -828,7 +828,7 @@ class CliTest extends AbstractCliTest with CliTestBehavior {
       )
       val out = new ByteArrayOutputStream()
       val init = getMockOptions(dir, dir, new PrintStream(out))
-      val config = Cli.getConfig(init, ("--check" +: extraArgs): _*).get
+      val config = Cli.getConfig(init, ("--check" +: extraArgs)*).get
       run(config, ExitCode.TestError)
         .map(_ => assertEquals(CliTest.countDiffs(out.toString), 1))
     }
@@ -1481,7 +1481,7 @@ class CliTest extends AbstractCliTest with CliTestBehavior {
     def listOut(extra: String*): Future[String] = {
       val out = new ByteArrayOutputStream()
       val init = getMockOptions(dir, dir, new PrintStream(out))
-      val config = Cli.getConfig(init, ("--list" +: extra): _*).get
+      val config = Cli.getConfig(init, ("--list" +: extra)*).get
       run(config, ExitCode.TestError).map(_ => CliTest.stripCR(out.toString))
     }
     for {

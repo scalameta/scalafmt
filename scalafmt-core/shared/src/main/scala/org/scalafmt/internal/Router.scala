@@ -1,17 +1,17 @@
 package org.scalafmt.internal
 
-import org.scalafmt.util._
+import org.scalafmt.util.*
 
-import scala.meta.tokens.{Token => T}
+import scala.meta.tokens.Token as T
 
 /** Assigns splits to format tokens.
   */
 class Router(implicit formatOps: FormatOps) {
 
-  import LoggerOps._
-  import TokenOps._
-  import formatOps._
-  import tokens._
+  import LoggerOps.*
+  import TokenOps.*
+  import formatOps.*
+  import tokens.*
 
   /** Assigns possible splits to a FT.
     *
@@ -21,11 +21,11 @@ class Router(implicit formatOps: FormatOps) {
     */
   def getSplits(implicit ft: FT): Seq[Split] = {
     implicit val style = styleMap.at(ft)
-    import ft._, SplitsBuilder._
+    import ft.*, SplitsBuilder.*
     // null-returning ju.HashMap lookup + Splits.get (empty Seq = no match, fall
     // through), avoiding a `Some` per hit from immutable.Map.get/getOpt and the
     // intermediate Options of an `orElse` chain (this runs once per token)
-    def fromMap(m: LookupMap, cls: Class[_]): Seq[Split] = {
+    def fromMap(m: LookupMap, cls: Class[?]): Seq[Split] = {
       val s = m.get(cls)
       if (s eq null) Nil else s.get
     }
@@ -47,7 +47,7 @@ class Router(implicit formatOps: FormatOps) {
     val optimizationPolicy =
       optimizationEntities.semicolonAfterStatement(idx) match {
         case Some(xft) =>
-          import PolicyOps._
+          import PolicyOps.*
           delayedBreakPolicyFor(xft)(decideNewlinesOnlyAfterToken)
         case _ => Policy.NoPolicy
       }

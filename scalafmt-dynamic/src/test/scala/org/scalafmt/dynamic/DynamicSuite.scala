@@ -1,6 +1,6 @@
 package org.scalafmt.dynamic
 
-import org.scalafmt.interfaces._
+import org.scalafmt.interfaces.*
 
 import java.io.{ByteArrayOutputStream, PrintStream, PrintWriter}
 import java.nio.charset.StandardCharsets
@@ -15,7 +15,7 @@ import munit.{FunSuite, Location}
 
 class DynamicSuite extends FunSuite {
 
-  import DynamicSuite._
+  import DynamicSuite.*
 
   class Format(name: String, cfgFunc: ScalafmtDynamic => ScalafmtDynamic) {
 
@@ -563,7 +563,7 @@ class DynamicSuite extends FunSuite {
       rest: String*,
   )(f: ScalafmtReflectConfig => Unit): Unit =
     check(s"$name [v=$version d=$dialect]") { fmt =>
-      fmt.setVersion(version, dialect, rest: _*)
+      fmt.setVersion(version, dialect, rest*)
       assertDynamicConfig(fmt)(f)
     }
 
@@ -605,7 +605,7 @@ class DynamicSuite extends FunSuite {
   }
 
   test("Scalafmt interface") {
-    import scala.util._
+    import scala.util.*
     Try(Scalafmt.create(this.getClass.getClassLoader)) match {
       case Success(value) => assertNotEquals(value, null)
       case Failure(error) => fail(error.getMessage)

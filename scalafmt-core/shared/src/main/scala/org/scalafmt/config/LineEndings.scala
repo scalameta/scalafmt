@@ -1,6 +1,6 @@
 package org.scalafmt.config
 
-import metaconfig._
+import metaconfig.*
 
 sealed abstract class LineEndings
 

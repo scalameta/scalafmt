@@ -1,21 +1,21 @@
 package org.scalafmt.community.common
 
-import org.scalafmt.config._
+import org.scalafmt.config.*
 import org.scalafmt.sysops.OsSpecific
 
-import java.nio.file._
+import java.nio.file.*
 import java.util.concurrent.atomic.AtomicInteger
 
 import scala.collection.mutable.ListBuffer
 import scala.concurrent.duration.DurationInt
 import scala.concurrent.{Await, Future, duration}
-import scala.sys.process._
+import scala.sys.process.*
 
 import munit.FunSuite
 
 abstract class CommunitySuite extends FunSuite {
 
-  import TestHelpers._
+  import TestHelpers.*
 
   override val munitTimeout: duration.FiniteDuration = 10.minutes
 

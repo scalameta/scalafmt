@@ -2,7 +2,7 @@ package org.scalafmt.community.spark
 
 import org.scalafmt.community.common.CommunityRepoSuite
 
-import scala.meta._
+import scala.meta.*
 
 abstract class CommunitySparkSuite(name: String)
     extends CommunityRepoSuite("https://github.com/apache/spark.git", name)

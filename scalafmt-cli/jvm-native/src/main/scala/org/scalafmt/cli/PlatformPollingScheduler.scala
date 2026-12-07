@@ -1,6 +1,6 @@
 package org.scalafmt.cli
 
-import java.util.concurrent._
+import java.util.concurrent.*
 
 class PlatformPollingScheduler extends PollingScheduler {
   // daemon: the progress-display poller must never keep the JVM alive (the

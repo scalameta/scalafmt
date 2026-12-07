@@ -2,24 +2,24 @@ package org.scalafmt.sysops
 
 import java.nio.charset.StandardCharsets
 
-import scala.util._
+import scala.util.*
 
 import munit.{Assertions, FunSuite, Location}
 
 class GitOpsTest extends FunSuite {
 
-  import GitOpsTest._
+  import GitOpsTest.*
 
   private val F = FunFixture[Session](_ => new Session(), s => s.teardown())
 
   F.test("lsTree should not return files not added to the index") { s =>
-    import s._
+    import s.*
     touch()
     assertEquals(ls, Seq.empty)
   }
 
   F.test("#1010: lsTree should return staged files") { s =>
-    import s._
+    import s.*
     val f = touch()
     add(f)
     val q = ls
@@ -27,7 +27,7 @@ class GitOpsTest extends FunSuite {
   }
 
   F.test("lsTree should return committed files") { s =>
-    import s._
+    import s.*
     val f = touch()
     add(f)
     commit
@@ -35,7 +35,7 @@ class GitOpsTest extends FunSuite {
   }
 
   F.test("lsTree should exclude symbolic links") { s =>
-    import s._
+    import s.*
     val f = touch()
     add(f)
 
@@ -48,7 +48,7 @@ class GitOpsTest extends FunSuite {
   }
 
   F.test("lsTree skips committed files that have been deleted") { s =>
-    import s._
+    import s.*
     val f = touch()
     add(f)
     commit
@@ -57,7 +57,7 @@ class GitOpsTest extends FunSuite {
   }
 
   F.test("lsTree shows files properly when CWD is under git root") { s =>
-    import s._
+    import s.*
     val f1 = touch()
     add(f1)
 
@@ -70,7 +70,7 @@ class GitOpsTest extends FunSuite {
   }
 
   F.test("lsTree shows committed files that have been modified") { s =>
-    import s._
+    import s.*
     val f = touch()
     add(f)
     commit
@@ -80,7 +80,7 @@ class GitOpsTest extends FunSuite {
 
   // diff
   F.test("diff shows modified committed files") { s =>
-    import s._
+    import s.*
     val f = touch()
     add(f)
     commit
@@ -89,7 +89,7 @@ class GitOpsTest extends FunSuite {
   }
 
   F.test("diff shows modified files from specific subdirs") { s =>
-    import s._
+    import s.*
     val d1 = mkDir()
     val d2 = mkDir()
     val d3 = mkDir()
@@ -106,7 +106,7 @@ class GitOpsTest extends FunSuite {
   }
 
   F.test("#1000: diff should not return git deleted files") { s =>
-    import s._
+    import s.*
     val f = touch()
     add(f)
     commit
@@ -115,7 +115,7 @@ class GitOpsTest extends FunSuite {
   }
 
   F.test("#1000: diff should not return fs deleted files") { s =>
-    import s._
+    import s.*
     val f = touch()
     add(f)
     commit
@@ -124,7 +124,7 @@ class GitOpsTest extends FunSuite {
   }
 
   F.test("diff should return added files against HEAD") { s =>
-    import s._
+    import s.*
     val dir = mkDir("dir 1")
     val f1 = touch()
     val f2 = touch(dir = dir)
@@ -135,7 +135,7 @@ class GitOpsTest extends FunSuite {
   }
 
   F.test("diff shows added files against a different branch") { s =>
-    import s._
+    import s.*
     val f = touch()
     add(f)
     commit
@@ -151,7 +151,7 @@ class GitOpsTest extends FunSuite {
   }
 
   F.test("diff shows added-then-modified files against another branch") { s =>
-    import s._
+    import s.*
     val f = touch()
     add(f)
     commit
@@ -167,7 +167,7 @@ class GitOpsTest extends FunSuite {
   }
 
   F.test("diff skips removed files against a different branch") { s =>
-    import s._
+    import s.*
     val f = touch()
     add(f)
     commit
@@ -182,7 +182,7 @@ class GitOpsTest extends FunSuite {
   }
 
   F.test("status should return only modified files") { s =>
-    import s._
+    import s.*
     val f = touch()
     add(f)
     commit
@@ -191,7 +191,7 @@ class GitOpsTest extends FunSuite {
   }
 
   F.test("status should return modified files from specific subdirs") { s =>
-    import s._
+    import s.*
     val d1 = mkDir()
     val d2 = mkDir()
     val d3 = mkDir()
@@ -208,7 +208,7 @@ class GitOpsTest extends FunSuite {
   }
 
   F.test("status should return moved") { s =>
-    import s._
+    import s.*
     val f = touch()
     add(f)
     commit
@@ -223,7 +223,7 @@ class GitOpsTest extends FunSuite {
   }
 
   F.test("status should not return deleted files") { s =>
-    import s._
+    import s.*
     val f = touch()
     modify(f)
     add(f)
@@ -236,7 +236,7 @@ class GitOpsTest extends FunSuite {
   }
 
   F.test("status should return files with spaces in the path") { s =>
-    import s._
+    import s.*
     val dir = mkDir("dir 1")
     val f = touch(dir = dir)
     add(f)
@@ -244,7 +244,7 @@ class GitOpsTest extends FunSuite {
   }
 
   F.test("lsTree should return files from specific subdirs") { s =>
-    import s._
+    import s.*
     val d1 = mkDir()
     val d2 = mkDir()
     val d3 = mkDir()
@@ -270,7 +270,7 @@ private object GitOpsTest {
 
   // Git commands
   def git(args: Any*)(implicit ops: GitOpsImpl, loc: Location): Seq[String] =
-    ops.tryExec(args: _*)
+    ops.tryExec(args*)
       .fold(ex => Assertions.fail(s"Failed git command. Got: $ex"), identity)
 
   def init(implicit ops: GitOpsImpl, loc: munit.Location): Unit =
@@ -304,13 +304,13 @@ private object GitOpsTest {
 
   def diff(br: String, cwd: AbsoluteFile*)(implicit
       ops: GitOpsImpl,
-  ): Seq[AbsoluteFile] = ops.diff(br, cwd: _*)
+  ): Seq[AbsoluteFile] = ops.diff(br, cwd*)
 
   def diff(cwd: AbsoluteFile*)(implicit ops: GitOpsImpl): Seq[AbsoluteFile] =
-    diff("HEAD", cwd: _*)
+    diff("HEAD", cwd*)
 
   def status(cwd: AbsoluteFile*)(implicit ops: GitOpsImpl): Seq[AbsoluteFile] =
-    ops.status(cwd: _*)
+    ops.status(cwd*)
 
   def modify(f: AbsoluteFile): Unit = {
     val text = Random.alphanumeric.take(10).mkString

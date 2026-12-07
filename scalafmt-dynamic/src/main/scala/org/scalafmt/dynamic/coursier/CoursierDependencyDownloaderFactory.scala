@@ -1,11 +1,11 @@
 package org.scalafmt.dynamic.coursier
 
-import org.scalafmt.CompatCollections.JavaConverters._
-import org.scalafmt.interfaces._
+import org.scalafmt.CompatCollections.JavaConverters.*
+import org.scalafmt.interfaces.*
 
 import java.net.URI
 
-import _root_.coursier._
+import _root_.coursier.*
 
 class CoursierDependencyDownloaderFactory
     extends RepositoryPackageDownloaderFactory {

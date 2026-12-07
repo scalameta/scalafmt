@@ -1,8 +1,8 @@
 package org.scalafmt.config
 
-import org.scalafmt.config.RewriteScala3Settings._
+import org.scalafmt.config.RewriteScala3Settings.*
 
-import metaconfig._
+import metaconfig.*
 
 @annotation.SectionRename("countEndMarkerLines", "endMarker.spanHas") // renamed in v3.10.3
 @annotation.SectionRename("removeEndMarkerMaxLines", "endMarker.removeMaxSpan") // renamed in v3.10.3

@@ -1,6 +1,6 @@
 package org.scalafmt.config
 
-import metaconfig._
+import metaconfig.*
 
 case class TreePatterns(patterns: Seq[TreePattern]) {
   def isEmpty: Boolean = patterns.isEmpty

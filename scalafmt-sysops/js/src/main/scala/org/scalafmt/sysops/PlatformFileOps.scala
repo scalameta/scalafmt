@@ -1,8 +1,8 @@
 package org.scalafmt.sysops
 
-import scala.meta.internal.io._
+import scala.meta.internal.io.*
 
-import java.nio.file._
+import java.nio.file.*
 
 import scala.concurrent.Future
 import scala.io.Codec

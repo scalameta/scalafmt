@@ -1,6 +1,6 @@
 package org.scalafmt
 
-import scala.meta._
+import scala.meta.*
 import scala.meta.internal.parsers.ScalametaParser
 import scala.meta.parsers.ParserOptions
 

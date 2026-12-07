@@ -1,7 +1,7 @@
 package org.scalafmt.config
 
 import scala.meta.Dialect
-import scala.meta.dialects._
+import scala.meta.dialects.*
 
 import metaconfig.ConfCodecEx
 
@@ -48,6 +48,6 @@ object NamedDialect {
   }
 
   implicit val codec: ConfCodecEx[NamedDialect] = ConfCodecEx
-    .oneOf(known.map(nd => sourcecode.Text(nd, nd.source)): _*)
+    .oneOf(known.map(nd => sourcecode.Text(nd, nd.source))*)
 
 }

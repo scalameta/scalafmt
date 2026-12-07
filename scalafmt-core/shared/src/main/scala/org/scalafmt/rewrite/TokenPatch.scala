@@ -1,6 +1,6 @@
 package org.scalafmt.rewrite
 
-import scala.meta.tokens.{Token => T}
+import scala.meta.tokens.Token as T
 
 sealed abstract class TokenPatch(val tok: T, val newTok: String)
 

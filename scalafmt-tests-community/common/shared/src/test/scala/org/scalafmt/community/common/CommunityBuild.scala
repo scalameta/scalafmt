@@ -2,9 +2,9 @@ package org.scalafmt.community.common
 
 import org.scalafmt.config.ConfParsed
 
-import scala.meta._
+import scala.meta.*
 
-import java.nio.file._
+import java.nio.file.*
 
 import metaconfig.Conf
 

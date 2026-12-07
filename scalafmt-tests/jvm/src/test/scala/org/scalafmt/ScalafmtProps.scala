@@ -5,15 +5,15 @@ import org.scalafmt.sysops.AbsoluteFile
 import org.scalafmt.util.FormatAssertions
 
 import org.scalameta.logger
-import scala.meta._
-import scala.meta.testkit._
+import scala.meta.*
+import scala.meta.testkit.*
 
 import scala.collection.mutable
 
 import munit.FailException
 
 class ScalafmtProps extends SharedFunSuiteBase with FormatAssertions {
-  import ScalafmtProps._
+  import ScalafmtProps.*
   def getBugs(
       config: ScalafmtConfig = ScalafmtConfig.default,
       count: Int = Int.MaxValue,

@@ -1,6 +1,6 @@
 package org.scalafmt.config
 
-import metaconfig._
+import metaconfig.*
 
 /** @param oneline
   *   - if fold, try to fold short docstrings into a single line
@@ -46,7 +46,7 @@ case class Docstrings(
     blankFirstLine: Option[Docstrings.BlankFirstLine] = None,
     style: Docstrings.Style = Docstrings.SpaceAsterisk,
 ) {
-  import Docstrings._
+  import Docstrings.*
 
   def withoutRewrites: Docstrings =
     copy(removeEmpty = false, wrap = Wrap.keep, style = keep)

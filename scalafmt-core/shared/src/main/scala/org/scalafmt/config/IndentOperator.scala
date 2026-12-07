@@ -1,6 +1,6 @@
 package org.scalafmt.config
 
-import metaconfig._
+import metaconfig.*
 
 /** @param includeRegex
   *   Regexp for which infix operators should indent by 2 spaces. For example,

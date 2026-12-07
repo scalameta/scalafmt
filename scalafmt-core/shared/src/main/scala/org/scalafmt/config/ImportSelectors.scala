@@ -1,6 +1,6 @@
 package org.scalafmt.config
 
-import metaconfig._
+import metaconfig.*
 
 /** ADT representing import selectors settings, specifically pertaining to the
   * handling when multiple names are imported from the same package.

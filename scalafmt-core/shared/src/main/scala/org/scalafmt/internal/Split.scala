@@ -6,7 +6,7 @@ import org.scalafmt.internal.Policy.NoPolicy
 import org.scalafmt.util.PolicyOps
 
 import org.scalameta.FileLine
-import scala.meta.tokens.{Token => T}
+import scala.meta.tokens.Token as T
 
 case class OptimalToken(
     token: FT,
@@ -60,7 +60,7 @@ case class Split(
     rank: Int = 0,
 )(implicit val fileLineStack: FileLineStack) {
 
-  import PolicyOps._
+  import PolicyOps.*
 
   def withNoIndent: Split = mod match {
     case x: NewlineT if !x.noIndent =>

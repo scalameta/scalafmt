@@ -2,12 +2,12 @@ package org.scalafmt
 package rewrite
 
 import org.scalafmt.config.{RewriteSettings, ScalafmtConfig}
-import org.scalafmt.internal._
+import org.scalafmt.internal.*
 import org.scalafmt.util.{TokenOps, TokenTraverser, TreeOps}
 
-import scala.meta.tokens.{Token => T}
+import scala.meta.tokens.Token as T
 import scala.meta.transversers.SimpleTraverser
-import scala.meta.{Token => _, _}
+import scala.meta.{Token as _, *}
 
 import scala.collection.mutable
 
@@ -15,7 +15,7 @@ import metaconfig.ConfCodecEx
 
 case class RewriteCtx(style: ScalafmtConfig, input: Input, tree: Tree) {
 
-  import RewriteCtx._
+  import RewriteCtx.*
 
   implicit val dialect: Dialect = style.dialect
 
@@ -116,7 +116,7 @@ object Rewrite {
     ProcedureSyntax,
   )
 
-  implicit val reader: ConfCodecEx[Rewrite] = ConfCodecEx.oneOf(rewrites: _*)
+  implicit val reader: ConfCodecEx[Rewrite] = ConfCodecEx.oneOf(rewrites*)
 
   val name2rewrite: Map[String, Rewrite] = rewrites.view
     .map(x => x.source -> x.value).toMap

@@ -1,6 +1,6 @@
 package org.scalafmt
 
-import org.scalafmt.config.FormatEvent._
+import org.scalafmt.config.FormatEvent.*
 import org.scalafmt.internal.{FormatOps, FormatWriter, Split}
 import org.scalafmt.util.LoggerOps
 
@@ -73,7 +73,7 @@ object Debug {
   ): Unit = {
     val toks = if (null == formatOps) null else formatOps.tokens.arr
     if (null != toks) {
-      import LoggerOps._
+      import LoggerOps.*
 
       if (null != completedEvent.visits) {
         val sb = new StringBuilder()

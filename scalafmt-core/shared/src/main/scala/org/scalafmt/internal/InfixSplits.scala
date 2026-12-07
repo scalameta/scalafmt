@@ -2,13 +2,13 @@ package org.scalafmt
 package internal
 
 import org.scalafmt.config.{IndentOperator, Newlines, ScalafmtConfig}
-import org.scalafmt.util.InfixApp._
-import org.scalafmt.util.TreeOps._
+import org.scalafmt.util.InfixApp.*
+import org.scalafmt.util.TreeOps.*
 import org.scalafmt.util.{PolicyOps, TokenOps, TreeOps}
 
 import org.scalameta.FileLine
-import scala.meta._
-import scala.meta.tokens.{Token => T}
+import scala.meta.*
+import scala.meta.tokens.Token as T
 
 import scala.annotation.tailrec
 import scala.collection.mutable
@@ -297,16 +297,16 @@ class InfixSplits(
     def policy(triggers: T*)(implicit fl: FileLine) =
       Policy ? triggers.isEmpty || Policy.onLeft(fullInfixEnd, prefix = "INF") {
         case Decision(FT(_: T.Ident, _, m), s) if isInfixOp(m.leftOwner) =>
-          InfixSplits.switch(s, triggers: _*)
+          InfixSplits.switch(s, triggers*)
         case Decision(xft @ FT(_, _: T.Ident, m), s)
             if !AsInfixOp(m.rightOwner)
               .forall(style.newlines.infix.sourceIgnoredAt(xft)) =>
-          InfixSplits.switch(s, triggers: _*)
+          InfixSplits.switch(s, triggers*)
         case Decision(xft @ FT(_, _: T.Comment, _), s) if {
               val nft = ftoks.nextNonCommentAfter(xft)
               !AsInfixOp(nft.rightOwner)
                 .forall(style.newlines.infix.sourceIgnoredAt(nft))
-            } => InfixSplits.switch(s, triggers: _*)
+            } => InfixSplits.switch(s, triggers*)
       }
 
     val fullTok = TokenOps.getIndentTrigger(fullInfix)

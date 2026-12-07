@@ -1,7 +1,7 @@
 package org.scalafmt.dynamic
 
-import org.scalafmt.dynamic.exceptions._
-import org.scalafmt.dynamic.utils.ReflectUtils._
+import org.scalafmt.dynamic.exceptions.*
+import org.scalafmt.dynamic.utils.ReflectUtils.*
 
 import java.io.Closeable
 import java.nio.file.Path
@@ -16,7 +16,7 @@ case class ScalafmtReflect(
     ownedBy: ScalafmtModuleLoader = null,
 ) {
 
-  def loadClass(name: String): Class[_] = classLoader.loadClass(name)
+  def loadClass(name: String): Class[?] = classLoader.loadClass(name)
 
   // FIXME: the class does not exist for version old versions, e.g. v0.2.8
   private val formattedCls = loadClass("org.scalafmt.Formatted")
@@ -96,7 +96,7 @@ case class ScalafmtReflect(
     else Try(scalafmtCls.invokeStatic("parseHoconConfig", textParam))
   }
 
-  private def parseConfigPre160(textParam: (Class[_], Object)): Try[Object] =
+  private def parseConfigPre160(textParam: (Class[?], Object)): Try[Object] =
     // scalafmt >= v0.7.0-RC1 && scalafmt < 1.6.0
     Try {
       val fromHoconEmptyPath = configCls

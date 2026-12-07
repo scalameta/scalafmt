@@ -26,7 +26,7 @@ private[scalafmt] trait CliUtils {
           err = nGContext.err,
         ),
       ),
-      nGContext.getArgs: _*,
+      nGContext.getArgs*,
     ).map(exit => nGContext.exit(exit.code))
   }
 

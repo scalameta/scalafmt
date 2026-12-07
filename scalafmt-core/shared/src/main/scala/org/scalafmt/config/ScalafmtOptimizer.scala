@@ -1,7 +1,7 @@
 package org.scalafmt.config
 
-import ScalafmtOptimizer._
-import metaconfig._
+import ScalafmtOptimizer.*
+import metaconfig.*
 
 /** Configuration for scalafmt optimizations.
   *

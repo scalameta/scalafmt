@@ -8,7 +8,7 @@ trait BatchPathFinder {
   def findFiles(dir: AbsoluteFile*): Seq[AbsoluteFile]
 
   final def findFilesExplicit(dirs: Seq[AbsoluteFile]): Seq[AbsoluteFile] =
-    if (dirs.isEmpty) Seq.empty else findFiles(dirs: _*)
+    if (dirs.isEmpty) Seq.empty else findFiles(dirs*)
 
   final def findMatchingFiles(
       filterFilesToo: Boolean,
@@ -53,20 +53,20 @@ object BatchPathFinder {
   final class GitFiles(git: GitOps)(val matches: Path => Boolean)
       extends BatchPathFinder {
     override def findFiles(dir: AbsoluteFile*): Seq[AbsoluteFile] = git
-      .lsTree(dir: _*).filter(x => matches(x.path))
+      .lsTree(dir*).filter(x => matches(x.path))
   }
 
   final class GitBranchFiles(git: GitOps, branch: String)(
       val matches: Path => Boolean,
   ) extends BatchPathFinder {
     override def findFiles(dir: AbsoluteFile*): Seq[AbsoluteFile] = git
-      .diff(branch, dir: _*).filter(x => matches(x.path))
+      .diff(branch, dir*).filter(x => matches(x.path))
   }
 
   final class GitDirtyFiles(git: GitOps)(val matches: Path => Boolean)
       extends BatchPathFinder {
     override def findFiles(dir: AbsoluteFile*): Seq[AbsoluteFile] = git
-      .status(dir: _*).filter(x => matches(x.path))
+      .status(dir*).filter(x => matches(x.path))
   }
 
 }

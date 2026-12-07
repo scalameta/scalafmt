@@ -6,7 +6,7 @@ import scala.meta.io.AbsolutePath
 
 import java.nio.charset.StandardCharsets
 
-import mdoc.internal.pos.PositionSyntax._
+import mdoc.internal.pos.PositionSyntax.*
 import mdoc.{Reporter, StringModifier}
 
 class FileModifier extends StringModifier {

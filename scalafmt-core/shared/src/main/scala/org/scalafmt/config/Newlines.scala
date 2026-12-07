@@ -1,14 +1,14 @@
 package org.scalafmt
 package config
 
-import org.scalafmt.config.Newlines._
-import org.scalafmt.internal._
+import org.scalafmt.config.Newlines.*
+import org.scalafmt.internal.*
 import org.scalafmt.util.TreeOps
 
-import scala.meta._
+import scala.meta.*
 
-import metaconfig._
-import metaconfig.annotation._
+import metaconfig.*
+import metaconfig.annotation.*
 
 /** @param penalizeSingleSelectMultiArgList
   *   - If true, adds a penalty to newlines before a dot starting a select chain
@@ -539,7 +539,7 @@ object Newlines {
       Seq(punct, tooLong, slc)
 
     implicit val codec: ConfCodecEx[AvoidForSimpleOverflow] = ConfCodecEx
-      .oneOf[AvoidForSimpleOverflow](all: _*)
+      .oneOf[AvoidForSimpleOverflow](all*)
 
     implicit val seqDecoder: ConfDecoderEx[Seq[AvoidForSimpleOverflow]] =
       ConfDecoderEx.fromPartial[Seq[AvoidForSimpleOverflow]]("STR") {

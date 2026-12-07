@@ -10,7 +10,7 @@ import java.util.concurrent.TimeUnit
 import scala.collection.GenIterable
 import scala.util.Try
 
-import org.openjdk.jmh.annotations._
+import org.openjdk.jmh.annotations.*
 
 /** Formats filename at with scalafmt.
   *

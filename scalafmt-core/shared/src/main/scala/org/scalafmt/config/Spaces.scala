@@ -3,10 +3,10 @@ package org.scalafmt.config
 import org.scalafmt.util.TokenOps
 
 import scala.meta.Type
-import scala.meta.classifiers._
-import scala.meta.tokens.{Token => T}
+import scala.meta.classifiers.*
+import scala.meta.tokens.Token as T
 
-import metaconfig._
+import metaconfig.*
 
 /** @param beforeContextBoundColon
   *   formats [A: T] as [A : T]

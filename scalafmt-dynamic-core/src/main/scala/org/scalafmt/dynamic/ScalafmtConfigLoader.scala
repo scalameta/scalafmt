@@ -1,6 +1,6 @@
 package org.scalafmt.dynamic
 
-import org.scalafmt.dynamic.ScalafmtDynamicError._
+import org.scalafmt.dynamic.ScalafmtDynamicError.*
 import org.scalafmt.dynamic.utils.ReentrantCache
 
 import java.io.FileNotFoundException

@@ -1,7 +1,7 @@
 package org.scalafmt.util
 
-import scala.meta._
-import scala.meta.internal.trees._
+import scala.meta.*
+import scala.meta.internal.trees.*
 
 object InfixApp {
 

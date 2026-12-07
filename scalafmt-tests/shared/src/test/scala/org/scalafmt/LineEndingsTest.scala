@@ -1,6 +1,6 @@
 package org.scalafmt
 
-import org.scalafmt.config.LineEndings._
+import org.scalafmt.config.LineEndings.*
 import org.scalafmt.config.ScalafmtConfig
 
 class LineEndingsTest extends SharedFunSuiteBase {

@@ -3,8 +3,8 @@ package util
 
 import org.scalafmt.config.ScalafmtConfig
 
-import scala.meta._
-import scala.meta.tokens.{Token => T}
+import scala.meta.*
+import scala.meta.tokens.Token as T
 
 import scala.annotation.tailrec
 

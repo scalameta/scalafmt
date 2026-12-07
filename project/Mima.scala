@@ -1,8 +1,8 @@
-import sbt.Keys._
-import sbt._
+import sbt.*
+import sbt.Keys.*
 
-import com.typesafe.tools.mima.core._
-import com.typesafe.tools.mima.plugin.MimaPlugin.autoImport._
+import com.typesafe.tools.mima.core.*
+import com.typesafe.tools.mima.plugin.MimaPlugin.autoImport.*
 
 import sbtdynver.DynVerPlugin.autoImport.previousStableVersion
 

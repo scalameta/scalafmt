@@ -4,7 +4,7 @@ package org.scalafmt.cli
 
 import org.scalafmt.config.{ProjectFiles, ScalafmtConfig}
 import org.scalafmt.sysops.{AbsoluteFile, PlatformFileOps, PlatformRunOps}
-import org.scalafmt.{Formatted, Scalafmt => CoreScalafmt, Versions}
+import org.scalafmt.{Formatted, Scalafmt as CoreScalafmt, Versions}
 
 import scala.meta.{Dialect, Source, XtensionParseInputLike, dialects}
 
@@ -16,7 +16,7 @@ import scala.collection.mutable
 import scala.concurrent.duration.Duration
 import scala.concurrent.{Await, ExecutionContextExecutorService, Future}
 
-import org.openjdk.jmh.annotations._
+import org.openjdk.jmh.annotations.*
 
 import metaconfig.Configured
 
@@ -110,7 +110,7 @@ class WrapperBenchmark extends ScalafmtRunner {
       "--non-interactive",
       "--test",
     ) ++ (if (async == "true") Seq("--async-format") else Seq.empty)
-    val parsed = Cli.getConfig(CliOptions.default, args: _*)
+    val parsed = Cli.getConfig(CliOptions.default, args*)
       .getOrElse(sys.error("bad cli options"))
     // git ls-files must run in the repo, so point the CLI's cwd there
     options =
@@ -316,7 +316,7 @@ object WrapperBenchmark {
     val prop = sys.props.get("scalafmt.bench.corpus").filter(_.nonEmpty)
     val rel = Seq("scalafmt-core", "shared", "src", "main", "scala")
     val candidates = prop.map(Paths.get(_)).toSeq ++
-      Seq(Paths.get(rel.head, rel.tail: _*), Paths.get("..", rel: _*))
+      Seq(Paths.get(rel.head, rel.tail*), Paths.get("..", rel*))
     candidates.find(Files.isDirectory(_))
       .getOrElse(sys.error(s"corpus not found; tried ${candidates
           .mkString(", ")}"))

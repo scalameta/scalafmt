@@ -2,11 +2,11 @@ package org.scalafmt.cli
 
 import org.scalafmt.Versions
 import org.scalafmt.config.ScalafmtConfig
-import org.scalafmt.sysops._
+import org.scalafmt.sysops.*
 
 import java.nio.file.Path
 
-import FileTestOps._
+import FileTestOps.*
 import metaconfig.Configured
 import munit.FunSuite
 

@@ -1,9 +1,9 @@
 package org.scalafmt.config
 
-import scala.meta._
-import scala.meta.tokens.{Token => T}
+import scala.meta.*
+import scala.meta.tokens.Token as T
 
-import metaconfig._
+import metaconfig.*
 
 /** @param callSite
   *   If true, will fit as many arguments on each line, only breaking at commas.

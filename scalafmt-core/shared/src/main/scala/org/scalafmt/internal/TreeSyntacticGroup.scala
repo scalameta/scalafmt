@@ -1,10 +1,10 @@
 package org.scalafmt.internal
 
-import scala.{meta => m}
+import scala.meta as m
 
 object TreeSyntacticGroup {
-  import m.internal.prettyprinters.{TreeSyntacticGroup => SyntacticGroup}
-  import SyntacticGroup._
+  import m.internal.prettyprinters.TreeSyntacticGroup as SyntacticGroup
+  import SyntacticGroup.*
 
   def apply(tree: m.Tree): SyntacticGroup = tree match {
     case _: m.Lit => Literal

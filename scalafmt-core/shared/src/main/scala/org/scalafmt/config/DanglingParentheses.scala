@@ -2,10 +2,10 @@ package org.scalafmt.config
 
 import org.scalafmt.util.TreeOps
 
-import scala.meta._
+import scala.meta.*
 
 import DanglingParentheses.Exclude
-import metaconfig._
+import metaconfig.*
 
 case class DanglingParentheses(
     callSite: Boolean,

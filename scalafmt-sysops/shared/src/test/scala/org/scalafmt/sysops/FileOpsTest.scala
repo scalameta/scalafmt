@@ -7,7 +7,7 @@ import scala.util.Random
 
 class FileOpsTest extends munit.FunSuite {
 
-  import FileOpsTest._
+  import FileOpsTest.*
 
   private val F = FunFixture[Path](
     _ => PlatformFileOps.mkdtemp("FileOpsTestDir"),

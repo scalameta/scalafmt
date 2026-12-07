@@ -1,7 +1,7 @@
 package org.scalafmt.cli
 
-import java.io._
-import java.nio.charset._
+import java.io.*
+import java.nio.charset.*
 
 object Output {
 

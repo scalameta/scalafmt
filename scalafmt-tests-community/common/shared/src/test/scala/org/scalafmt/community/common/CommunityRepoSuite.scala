@@ -2,7 +2,7 @@ package org.scalafmt.community.common
 
 import org.scalafmt.config.ScalafmtConfig
 
-import scala.meta._
+import scala.meta.*
 
 abstract class CommunityRepoSuite(giturl: String, name: String)
     extends CommunitySuite {

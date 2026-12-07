@@ -1,16 +1,16 @@
 package org.scalafmt
 package internal
 
-import org.scalafmt.config._
-import org.scalafmt.internal.RegexCompat._
+import org.scalafmt.config.*
+import org.scalafmt.internal.RegexCompat.*
 import org.scalafmt.rewrite.RedundantBraces
-import org.scalafmt.util.TokenOps._
+import org.scalafmt.util.TokenOps.*
 import org.scalafmt.util.{LiteralOps, TreeOps}
 import org.scalafmt.{Error, Formatted, Scalafmt}
 
 import scala.meta.internal.Scaladoc
 import scala.meta.internal.parsers.ScaladocParser
-import scala.meta.{Token => T, _}
+import scala.meta.{Token as T, *}
 
 import java.nio.CharBuffer
 import java.util.regex.Pattern
@@ -22,9 +22,9 @@ import scala.collection.{AbstractIterator, mutable}
   */
 class FormatWriter(formatOps: FormatOps) {
 
-  import FormatWriter._
-  import formatOps._
-  import formatOps.tokens._
+  import FormatWriter.*
+  import formatOps.*
+  import formatOps.tokens.*
 
   def mkString(state: State): String = {
     implicit val sb: StringBuilder =
@@ -331,7 +331,7 @@ class FormatWriter(formatOps: FormatOps) {
     }
 
   private def checkInsertBraces(locations: Array[FormatLocation]): Unit = {
-    import RewriteSettings.InsertBraces._
+    import RewriteSettings.InsertBraces.*
     def checkInfix(tree: Tree): Boolean = tree match {
       case ai: Term.ApplyInfix => isEnclosedWithinParens(ai) ||
         prevNonCommentSameLine(tokenJustBefore(ai.op)).noBreak &&
@@ -2248,6 +2248,6 @@ object FormatWriter {
   private def verifySpanInRange(
       all: Boolean,
   )(checks: SpanCheck*)(bLoc: FormatLocation, eLoc: FormatLocation): Boolean =
-    verifySpan(all)(checks: _*) { case (bw, f) => bw.satisfied(f(bLoc, eLoc)) }
+    verifySpan(all)(checks*) { case (bw, f) => bw.satisfied(f(bLoc, eLoc)) }
 
 }

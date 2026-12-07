@@ -1,11 +1,11 @@
 package org.scalafmt.cli
 
 import org.scalafmt.Error
-import org.scalafmt.sysops._
+import org.scalafmt.sysops.*
 
 import java.nio.file.Path
 
-import scala.concurrent._
+import scala.concurrent.*
 import scala.util.{Failure, Success, Try}
 
 trait ScalafmtRunner {
@@ -73,7 +73,7 @@ trait ScalafmtRunner {
     }
     val files = finder.findMatchingFiles(
       options.respectProjectFilters,
-      options.customFilesOpt.getOrElse(Seq.empty): _*,
+      options.customFilesOpt.getOrElse(Seq.empty)*,
     )
     val excludeRegexp = options.excludeFilterRegexp.pattern
     files.filter(f => !excludeRegexp.matcher(f.toString()).find())

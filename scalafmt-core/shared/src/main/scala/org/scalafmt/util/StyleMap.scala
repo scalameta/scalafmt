@@ -1,11 +1,11 @@
 package org.scalafmt.util
 
 import org.scalafmt.config.{BinPack, FilterMatcher, ScalafmtConfig}
-import org.scalafmt.internal._
+import org.scalafmt.internal.*
 
 import org.scalameta.{FileLine, logger}
-import scala.meta._
-import scala.meta.tokens.{Token => T}
+import scala.meta.*
+import scala.meta.tokens.Token as T
 
 import scala.annotation.tailrec
 import scala.collection.mutable
@@ -21,7 +21,7 @@ class StyleMap(
     transform: ScalafmtConfig => ScalafmtConfig,
 ) {
 
-  import StyleMap._
+  import StyleMap.*
   private val prefix = "\\s*scalafmt: ".r.pattern
   val forcedBinPack: mutable.Set[Tree] = mutable.Set.empty
   private val (starts: Array[Int], styles: Array[ScalafmtConfig]) = {

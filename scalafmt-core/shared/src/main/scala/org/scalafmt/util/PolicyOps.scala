@@ -1,11 +1,11 @@
 package org.scalafmt.util
 
 import org.scalafmt.config.ScalafmtConfig
-import org.scalafmt.internal._
+import org.scalafmt.internal.*
 
 import org.scalameta.FileLine
-import scala.meta.classifiers._
-import scala.meta.tokens.{Token => T}
+import scala.meta.classifiers.*
+import scala.meta.tokens.Token as T
 
 object PolicyOps {
 

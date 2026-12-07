@@ -1,11 +1,11 @@
 package org.scalafmt
 package rewrite
 
-import org.scalafmt.config._
-import org.scalafmt.util._
+import org.scalafmt.config.*
+import org.scalafmt.util.*
 
-import scala.meta._
-import scala.meta.tokens.{Token => T}
+import scala.meta.*
+import scala.meta.tokens.Token as T
 
 import java.util.regex.Pattern
 
@@ -13,7 +13,7 @@ import scala.annotation.tailrec
 import scala.collection.immutable.BitSet
 import scala.collection.mutable
 
-import metaconfig._
+import metaconfig.*
 
 object Imports extends RewriteFactory {
 
@@ -1069,7 +1069,7 @@ object Imports extends RewriteFactory {
           if (sb.nonEmpty) sb.appendNL
           // sort and add empty line in all groups
           sortGroup(entries).foreach { entry =>
-            import entry._, selectors._
+            import entry.*, selectors.*
             val commentsAfterBuilder = Seq.newBuilder[T]
             val appendTailComment: T => Unit = commentsAfterBuilder += _
             importees.foreach(processImporteeComments(appendTailComment))
@@ -1131,7 +1131,7 @@ object Imports extends RewriteFactory {
     private def processAllGroups(stats: Seq[Seq[ImportExportStat]]): Unit = {
       val tokenRanges = stats.map(getTokenRange)
       val importString = processImports(stats.flatten)
-      processTokenRanges(importString, tokenRanges: _*)
+      processTokenRanges(importString, tokenRanges*)
     }
 
     private def processTokenRanges(
@@ -1153,7 +1153,7 @@ object Imports extends RewriteFactory {
           .foreach(patchBuilder += TokenPatch.Remove(_))
         ctx.removeLFToAvoidEmptyLine(begIdx, endIdx)
       }
-      ctx.addPatchSet(patchBuilder.result(): _*)
+      ctx.addPatchSet(patchBuilder.result()*)
     }
 
   }
@@ -1360,8 +1360,7 @@ object Imports extends RewriteFactory {
       else {
         val parts = new mutable.ArrayBuffer[mutable.ListBuffer[Importee]]
         val givenUnit = clause.isGivenUnit
-        if (givenUnit) parts +=
-          mutable.ListBuffer(clause.filter(inGivenUnit): _*)
+        if (givenUnit) parts += mutable.ListBuffer(clause.filter(inGivenUnit)*)
         clause.foreach { x =>
           val member = getMember(x)
           if (!givenUnit || !inGivenUnit(x)) {
@@ -1392,7 +1391,7 @@ object Imports extends RewriteFactory {
       def place(item: Seq[Importee], selectors: Selectors): Unit = {
         val i = packed.indexWhere(!_.exists(x => item.exists(isConflict(x, _))))
         if (i < 0) {
-          packed += mutable.ArrayBuffer(item: _*); selectorsOf += selectors
+          packed += mutable.ArrayBuffer(item*); selectorsOf += selectors
         } else { packed(i) ++= item; selectorsOf(i) = null }
       }
       if (null ne sorting) items.map(getSelectors(_)).sortBy(_.raw)(sorting)
@@ -1440,7 +1439,7 @@ object Imports extends RewriteFactory {
         // remove all tokens except first
         tokens.foreach(patchBuilder += TokenPatch.Remove(_))
       }
-      ctx.addPatchSet(patchBuilder.result(): _*)
+      ctx.addPatchSet(patchBuilder.result()*)
     }
   }
 

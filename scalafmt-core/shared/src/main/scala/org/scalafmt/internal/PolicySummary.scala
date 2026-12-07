@@ -2,11 +2,11 @@ package org.scalafmt.internal
 
 import org.scalafmt.util.LoggerOps
 
-import scala.meta.classifiers._
-import scala.meta.tokens.{Token => T}
+import scala.meta.classifiers.*
+import scala.meta.tokens.Token as T
 
 class PolicySummary(policies: Array[Policy], val numPolicies: Int) {
-  import LoggerOps._
+  import LoggerOps.*
 
   @inline
   def noDequeue: Boolean = exists(_.noDequeue)

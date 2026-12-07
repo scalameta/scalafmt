@@ -2,11 +2,11 @@ package org.scalafmt
 package util
 
 import org.scalafmt.config.ScalafmtConfig
-import org.scalafmt.internal._
+import org.scalafmt.internal.*
 
-import scala.meta._
+import scala.meta.*
 import scala.meta.classifiers.Classifier
-import scala.meta.tokens.{Token => T, _}
+import scala.meta.tokens.{Token as T, *}
 import scala.meta.trees.Origin
 
 import scala.annotation.tailrec

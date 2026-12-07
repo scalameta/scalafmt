@@ -1,15 +1,15 @@
 package org.scalafmt.benchmarks
 
+import org.scalafmt.Scalafmt as CoreScalafmt
 import org.scalafmt.config.ScalafmtConfig
 import org.scalafmt.interfaces.{
-  Scalafmt => IScalafmt, ScalafmtSession, ScalafmtSessionFactory,
+  Scalafmt as IScalafmt, ScalafmtSession, ScalafmtSessionFactory,
 }
-import org.scalafmt.{Scalafmt => CoreScalafmt}
 
 import java.nio.file.{Files, Path, Paths}
 import java.util.concurrent.TimeUnit
 
-import org.openjdk.jmh.annotations._
+import org.openjdk.jmh.annotations.*
 
 /** Benchmarks `scalafmt-dynamic` overhead — the "stuff around formatting" paid
   * when `.scalafmt.conf` pins a version other than the running build's, so the
@@ -47,7 +47,7 @@ object DynamicBenchmark {
 @org.openjdk.jmh.annotations.State(Scope.Benchmark)
 @BenchmarkMode(Array(Mode.SingleShotTime)) @OutputTimeUnit(TimeUnit.MILLISECONDS)
 class DynamicBenchmark {
-  import DynamicBenchmark._
+  import DynamicBenchmark.*
 
   private var config: Path = _
 
@@ -75,7 +75,7 @@ class DynamicBenchmark {
 @Measurement(iterations = 5, time = 1, timeUnit = TimeUnit.SECONDS)
 @BenchmarkMode(Array(Mode.AverageTime)) @OutputTimeUnit(TimeUnit.MICROSECONDS)
 class DynamicWarmBenchmark {
-  import DynamicBenchmark._
+  import DynamicBenchmark.*
 
   private var session: ScalafmtSession = _
   private var cfg: ScalafmtConfig = _

@@ -1,8 +1,8 @@
 package org.scalafmt.config
 
-import scala.meta._
+import scala.meta.*
 
-import metaconfig._
+import metaconfig.*
 
 /** @param openParenCallSite
   *   If true AND bin-packing is true, then call-site arguments won't be aligned

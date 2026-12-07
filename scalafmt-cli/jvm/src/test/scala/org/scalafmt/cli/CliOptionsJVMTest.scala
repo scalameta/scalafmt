@@ -1,6 +1,6 @@
 package org.scalafmt.cli
 
-import FileTestOps._
+import FileTestOps.*
 import munit.FunSuite
 
 class CliOptionsJVMTest extends FunSuite {

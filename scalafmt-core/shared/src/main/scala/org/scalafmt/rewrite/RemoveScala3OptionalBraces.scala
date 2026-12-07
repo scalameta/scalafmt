@@ -1,12 +1,12 @@
 package org.scalafmt
 package rewrite
 
-import org.scalafmt.config._
-import org.scalafmt.internal._
-import org.scalafmt.util.TreeOps._
+import org.scalafmt.config.*
+import org.scalafmt.internal.*
+import org.scalafmt.util.TreeOps.*
 
-import scala.meta._
-import scala.meta.tokens.{Token => T, _}
+import scala.meta.*
+import scala.meta.tokens.{Token as T, *}
 
 import scala.annotation.tailrec
 import scala.reflect.ClassTag
@@ -29,7 +29,7 @@ object RemoveScala3OptionalBraces extends FormatTokensRewrite.RuleFactory {
 private class RemoveScala3OptionalBraces(implicit val ftoks: FormatTokens)
     extends FormatTokensRewrite.RuleWithAppend {
 
-  import FormatTokensRewrite._
+  import FormatTokensRewrite.*
   import RemoveScala3OptionalBraces.settings
 
   private def allowOldSyntax(implicit style: ScalafmtConfig): Boolean =

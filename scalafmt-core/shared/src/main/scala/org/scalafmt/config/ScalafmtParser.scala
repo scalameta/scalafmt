@@ -1,11 +1,11 @@
 package org.scalafmt.config
 
-import scala.meta._
+import scala.meta.*
 import scala.meta.parsers.{Parse, Parsed}
 
 import metaconfig.ConfCodecEx
 
-sealed class ScalafmtParser(val parse: Parse[_ <: Tree])
+sealed class ScalafmtParser(val parse: Parse[? <: Tree])
 
 object ScalafmtParser {
   case object Case extends ScalafmtParser(Parse.parseCase)

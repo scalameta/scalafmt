@@ -1,10 +1,10 @@
 package org.scalafmt.config
 
-import org.scalafmt.internal._
+import org.scalafmt.internal.*
 
 import scala.meta.tokens.Token
 
-import metaconfig._
+import metaconfig.*
 
 case class RedundantBracesSettings(
     @annotation.ExtraName("methodBodies")

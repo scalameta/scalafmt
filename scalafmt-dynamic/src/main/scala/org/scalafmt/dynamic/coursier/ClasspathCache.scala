@@ -1,6 +1,6 @@
 package org.scalafmt.dynamic.coursier
 
-import org.scalafmt.CompatCollections.JavaConverters._
+import org.scalafmt.CompatCollections.JavaConverters.*
 
 import java.io.File
 import java.nio.charset.StandardCharsets.UTF_8
@@ -9,7 +9,7 @@ import java.security.MessageDigest
 
 import scala.util.Try
 
-import _root_.coursier._
+import _root_.coursier.*
 
 /** Disk cache of resolved classpaths (scalafmt version -> jar files), so a
   * fresh `scalafmt` process skips coursier resolution when it has run that

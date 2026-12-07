@@ -1,13 +1,13 @@
 package org.scalafmt
 package config
 
-import org.scalafmt.sysops._
+import org.scalafmt.sysops.*
 
 import scala.meta.dialects
 
 class StandardProjectLayoutTest extends SharedFunSuiteBase {
 
-  import ProjectFiles.Layout.StandardConvention._
+  import ProjectFiles.Layout.StandardConvention.*
 
   Seq(
     "/prj/src/main/scalaX/src" -> "scalaX",

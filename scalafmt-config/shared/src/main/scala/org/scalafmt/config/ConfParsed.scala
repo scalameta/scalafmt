@@ -1,6 +1,6 @@
 package org.scalafmt.config
 
-import org.scalafmt.config.PlatformConfig._
+import org.scalafmt.config.PlatformConfig.*
 
 import java.nio.file.Path
 
@@ -8,14 +8,14 @@ import scala.io.Codec
 import scala.util.Try
 import scala.util.control.NonFatal
 
-import metaconfig._
+import metaconfig.*
 
 class ConfParsed(val conf: Configured[Conf]) extends AnyVal {
 
   def getHoconValueOpt[A](
       path: String*,
   )(implicit ev: ConfDecoderEx[A]): Option[Either[String, A]] = {
-    val res = conf.andThen(_.getNestedConf(path: _*)).andThen(ev.read(None, _))
+    val res = conf.andThen(_.getNestedConf(path*)).andThen(ev.read(None, _))
     res.fold[Option[Either[String, A]]](x =>
       if (x.isMissingField) None else Some(Left(x.msg)),
     )(x => Some(Right(x)))

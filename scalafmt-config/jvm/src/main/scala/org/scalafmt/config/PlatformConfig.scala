@@ -1,6 +1,6 @@
 package org.scalafmt.config
 
-import metaconfig._
+import metaconfig.*
 
 object PlatformConfig {
   implicit val parser: MetaconfigParser =

@@ -1,8 +1,8 @@
 package org.scalafmt
 
 import org.scalafmt.Error.PreciseIncomplete
-import org.scalafmt.config._
-import org.scalafmt.internal._
+import org.scalafmt.config.*
+import org.scalafmt.internal.*
 import org.scalafmt.rewrite.Rewrite
 import org.scalafmt.sysops.FileOps
 import org.scalafmt.util.{LoggerOps, MarkdownParser}
@@ -13,7 +13,7 @@ import scala.meta.{Input, dialects}
 
 import java.nio.file.Path
 
-import scala.util._
+import scala.util.*
 
 import metaconfig.Configured
 

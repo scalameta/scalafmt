@@ -1,7 +1,7 @@
 package org.scalafmt.dynamic
 
-import org.scalafmt.CompatCollections.JavaConverters._
-import org.scalafmt.dynamic.ScalafmtDynamicError._
+import org.scalafmt.CompatCollections.JavaConverters.*
+import org.scalafmt.dynamic.ScalafmtDynamicError.*
 import org.scalafmt.dynamic.utils.ReentrantCache
 import org.scalafmt.interfaces.RepositoryPackageDownloaderFactory
 import org.scalafmt.sysops.PlatformRunOps

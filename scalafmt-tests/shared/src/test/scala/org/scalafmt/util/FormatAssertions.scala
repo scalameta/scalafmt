@@ -5,7 +5,7 @@ import org.scalafmt.Scalafmt
 import org.scalafmt.config.RunnerSettings
 
 import org.scalameta.logger
-import scala.meta.internal.inputs._
+import scala.meta.internal.inputs.*
 import scala.meta.parsers.{Parse, ParseException}
 import scala.meta.testkit.StructurallyEqual
 import scala.meta.{Dialect, Tree}
@@ -31,7 +31,7 @@ trait FormatAssertions {
       original: String,
       obtained: String,
   )(implicit ev: Parse[T], dialect: Dialect): Unit = {
-    import scala.meta._
+    import scala.meta.*
     def toInput(code: String) = Scalafmt.toInput(code, filename)
     toInput(original).parse[T] match {
       case Parsed.Error(pos, message, _) =>
@@ -55,7 +55,7 @@ trait FormatAssertions {
   }
 
   def formatAst(ast: String): String = {
-    import scala.sys.process._
+    import scala.sys.process.*
     val input = new ByteArrayInputStream(ast.getBytes("UTF-8"))
     val command = List(
       "clang-format",

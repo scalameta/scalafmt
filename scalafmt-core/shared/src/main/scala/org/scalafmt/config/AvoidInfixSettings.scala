@@ -1,8 +1,8 @@
 package org.scalafmt.config
 
-import java.util.regex._
+import java.util.regex.*
 
-import metaconfig._
+import metaconfig.*
 
 case class AvoidInfixSettings(
     // partial match

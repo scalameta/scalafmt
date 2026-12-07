@@ -2,10 +2,10 @@ package org.scalafmt
 package internal
 
 import org.scalafmt.Error
-import org.scalafmt.util._
+import org.scalafmt.util.*
 
-import scala.meta.tokens.{Token => T}
-import scala.meta.{Token => _, _}
+import scala.meta.tokens.Token as T
+import scala.meta.{Token as _, *}
 
 import scala.collection.mutable
 import scala.reflect.ClassTag

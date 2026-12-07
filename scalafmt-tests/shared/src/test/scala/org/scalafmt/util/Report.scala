@@ -4,7 +4,7 @@ import org.scalafmt.config.ScalafmtConfig
 import org.scalafmt.stats.TestStats
 
 import scalatags.Text
-import scalatags.Text.all._
+import scalatags.Text.all.*
 
 object Report {
 
@@ -114,7 +114,7 @@ object Report {
   def mkHtml(output: Seq[FormatOutput]): String = {
     val sb = new StringBuilder()
     output.foreach { x =>
-      import scalatags.Text.all._
+      import scalatags.Text.all.*
       val redness = red(Math.abs(x.visits))
       val isRed = if (x.visits > 0) true else false
       val styleBackground =

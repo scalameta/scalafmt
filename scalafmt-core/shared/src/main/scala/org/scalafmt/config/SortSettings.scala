@@ -1,9 +1,9 @@
 package org.scalafmt.config
 
 import scala.meta.Mod
-import scala.meta.classifiers._
+import scala.meta.classifiers.*
 
-import metaconfig._
+import metaconfig.*
 import sourcecode.Text
 
 case class SortSettings(order: List[SortSettings.ModKey])
@@ -79,7 +79,7 @@ object SortSettings {
   )
 
   implicit val sortSettingsModKeyCodec: ConfCodecEx[ModKey] = ConfCodecEx
-    .oneOf[ModKey](defaultOrder.map(v => Text(v, v.name)): _*)
+    .oneOf[ModKey](defaultOrder.map(v => Text(v, v.name))*)
 
   implicit val surface: generic.Surface[SortSettings] = generic.deriveSurface
 

@@ -8,7 +8,7 @@ class FakeGitOps(root: AbsoluteFile) extends GitOps {
   override def rootDir: Option[AbsoluteFile] = Some(root)
   override def status(dir: AbsoluteFile*): Seq[AbsoluteFile] = lsTree(root)
   override def diff(branch: String, dir: AbsoluteFile*): Seq[AbsoluteFile] =
-    lsTree(dir: _*)
+    lsTree(dir*)
   override def getAutoCRLF: Option[String] = None
   override def upstreamBranch: Option[String] = None
   override def mergeBase(ref: String): Option[String] = Some(ref)

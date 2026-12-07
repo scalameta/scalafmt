@@ -3,8 +3,8 @@ package org.scalafmt
 import org.scalafmt.Error.{Incomplete, SearchStateExploded}
 import org.scalafmt.config.LineEndings
 import org.scalafmt.rewrite.FormatTokensRewrite
-import org.scalafmt.sysops._
-import org.scalafmt.util._
+import org.scalafmt.sysops.*
+import org.scalafmt.util.*
 
 import scala.meta.parsers.ParseException
 
@@ -15,7 +15,7 @@ import munit.diff.Diff
 class FormatTests
     extends SharedFunSuiteBase with CanRunTests with FormatAssertions {
 
-  import LoggerOps._
+  import LoggerOps.*
   lazy val onlyUnit = UnitTests.tests.exists(_.only.isDefined)
   lazy val onlyManual = !onlyUnit && ManualTests.tests.exists(_.only.isDefined)
   lazy val onlyOne = tests.exists(_.only.isDefined)

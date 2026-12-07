@@ -1,7 +1,7 @@
 package org.scalafmt.dynamic
 
-import org.scalafmt.dynamic.exceptions._
-import org.scalafmt.interfaces._
+import org.scalafmt.dynamic.exceptions.*
+import org.scalafmt.interfaces.*
 import org.scalafmt.sysops.{AbsoluteFile, BatchPathFinder, GitOps}
 
 import java.nio.file.Path
@@ -13,7 +13,7 @@ final case class ScalafmtDynamicSession(
     cfg: ScalafmtReflectConfig,
 ) extends ScalafmtSession {
 
-  import ScalafmtDynamicSession._
+  import ScalafmtDynamicSession.*
 
   override def format(file: Path, code: String): String = tryFormat(file, code)
     .getOrElse(code)
@@ -36,7 +36,7 @@ final case class ScalafmtDynamicSession(
     // no explicit paths: search under root itself
     val searchPaths = paths.map(AbsoluteFile.apply)
     val out = new java.util.ArrayList[Path]
-    finder.findMatchingFiles(true, searchPaths: _*).foreach(f => out.add(f.path))
+    finder.findMatchingFiles(true, searchPaths*).foreach(f => out.add(f.path))
     out
   }
 

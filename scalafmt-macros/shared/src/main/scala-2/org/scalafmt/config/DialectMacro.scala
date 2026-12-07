@@ -13,7 +13,7 @@ private[scalafmt] object DialectMacro {
   def dialectMap: MapType = macro dialectMap_impl
 
   def dialectMap_impl(c: blackbox.Context): c.Expr[MapType] = {
-    import c.universe._
+    import c.universe.*
     val methods = typeOf[Dialect].members.flatMap {
       case v: MethodSymbol => v.paramLists match {
           case (param :: Nil) :: Nil if v.isPublic => // single parameter

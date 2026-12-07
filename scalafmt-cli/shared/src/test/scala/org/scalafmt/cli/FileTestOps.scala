@@ -2,7 +2,7 @@ package org.scalafmt.cli
 
 import org.scalafmt.config.ScalafmtConfig
 import org.scalafmt.internal.RegexCompat
-import org.scalafmt.sysops._
+import org.scalafmt.sysops.*
 
 import java.io.{File, PrintStream}
 

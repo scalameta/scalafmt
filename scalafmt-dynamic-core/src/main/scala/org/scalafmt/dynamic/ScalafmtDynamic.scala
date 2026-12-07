@@ -1,7 +1,7 @@
 package org.scalafmt.dynamic
 
-import org.scalafmt.dynamic.ScalafmtDynamicError._
-import org.scalafmt.interfaces._
+import org.scalafmt.dynamic.ScalafmtDynamicError.*
+import org.scalafmt.interfaces.*
 
 import java.nio.file.Path
 import java.util.ServiceLoader

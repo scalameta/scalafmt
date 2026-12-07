@@ -1,8 +1,8 @@
 package org.scalafmt.community.common
 
-import org.scalafmt.config.RedundantBracesSettings._
-import org.scalafmt.config._
-import org.scalafmt.rewrite._
+import org.scalafmt.config.*
+import org.scalafmt.config.RedundantBracesSettings.*
+import org.scalafmt.rewrite.*
 
 import scala.collection.immutable.SortedMap
 
@@ -73,12 +73,12 @@ private[community] object TestStyles {
   val fold = baseFoldStyle
   val foldWithRewritesAndOverflow = baseFoldStyle.withRewrites(oneStatApply =
     OneStatApply(parensMaxSpan = 200, bracesMinSpan = 200),
-  ).withOverflow(Newlines.AvoidForSimpleOverflow.all.map(_.value): _*)
+  ).withOverflow(Newlines.AvoidForSimpleOverflow.all.map(_.value)*)
   val unfold = baseUnfoldStyle
   val unfoldWithRewritesAndOverflow = baseUnfoldStyle
     .withRewrites(oneStatApply =
       OneStatApply(parensMaxSpan = 100, bracesMinSpan = 100),
-    ).withOverflow(Newlines.AvoidForSimpleOverflow.all.map(_.value): _*)
+    ).withOverflow(Newlines.AvoidForSimpleOverflow.all.map(_.value)*)
 
   val stylesWithLabels = Seq[sourcecode.Text[ScalafmtConfig]](
     classic,
@@ -94,6 +94,6 @@ private[community] object TestStyles {
     unfoldWithRewritesAndOverflow,
   )
   val styles: Map[String, ScalafmtConfig] =
-    SortedMap(stylesWithLabels.map(x => x.source -> x.value): _*)
+    SortedMap(stylesWithLabels.map(x => x.source -> x.value)*)
 
 }

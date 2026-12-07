@@ -1,7 +1,7 @@
 package org.scalafmt.cli
 
-import org.scalafmt.CompatCollections.JavaConverters._
-import org.scalafmt.Versions.{stable => stableVersion}
+import org.scalafmt.CompatCollections.JavaConverters.*
+import org.scalafmt.Versions.stable as stableVersion
 import org.scalafmt.config.{ConfParsed, ScalafmtConfig}
 import org.scalafmt.sysops.{FileOps, PlatformFileOps, PlatformRunOps}
 
@@ -22,7 +22,7 @@ object Cli extends CliUtils {
     * threads, so let's make sure these threads exist.
     */
   def main(args: Array[String]): Unit = Future.unit.flatMap(_ =>
-    mainWithOptions(CliOptions.default, args: _*),
+    mainWithOptions(CliOptions.default, args*),
   )(PlatformRunOps.inputExecutionContext).onComplete {
     case Failure(ex) =>
       ex.printStackTrace()
@@ -31,7 +31,7 @@ object Cli extends CliUtils {
   }
 
   def mainWithOptions(options: CliOptions, args: String*): Future[ExitCode] =
-    getConfig(options, args: _*) match {
+    getConfig(options, args*) match {
       case Some(x) if x.writeModeOpt.contains(WriteMode.DiffConfig) =>
         diffConfig(options)
       case Some(x) => run(x)
@@ -39,7 +39,7 @@ object Cli extends CliUtils {
     }
 
   private def diffConfig(options: CliOptions): Future[ExitCode] = Future {
-    import options._
+    import options.*
     def printLines(c: Conf) = Conf.printHocon(c).split('\n').toList.asJava
     hoconOpt match {
       case Some(x: ConfParsed) => x.conf match {

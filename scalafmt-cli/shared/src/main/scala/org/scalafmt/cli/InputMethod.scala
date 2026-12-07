@@ -9,7 +9,7 @@ import java.nio.file.{Path, Paths}
 
 import scala.concurrent.Future
 
-import munit.{diff => difflib}
+import munit.diff as difflib
 
 sealed abstract class InputMethod {
   def readInput(options: CliOptions): Future[String]
@@ -92,7 +92,7 @@ object InputMethod {
   }
 
   def unifiedDiff(filename: String, original: String, revised: String): String = {
-    import org.scalafmt.CompatCollections.JavaConverters._
+    import org.scalafmt.CompatCollections.JavaConverters.*
     @inline
     def noEol(ch: Char) = ch != '\n' && ch != '\r'
     def jList(code: String, addEol: Boolean) = {

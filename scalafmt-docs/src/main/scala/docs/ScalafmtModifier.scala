@@ -10,7 +10,7 @@ import mdoc.{Reporter, StringModifier}
 
 class ScalafmtModifier extends StringModifier {
 
-  import ScalafmtModifier._
+  import ScalafmtModifier.*
 
   private final val separator = "---\n"
 

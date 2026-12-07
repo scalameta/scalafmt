@@ -3,7 +3,7 @@ package config
 
 class RewriteScala3SettingsTest extends SharedFunSuiteBase {
 
-  import RewriteScala3Settings._
+  import RewriteScala3Settings.*
 
   private def hocon(str: String): ScalafmtConfig = ScalafmtConfig
     .fromHoconString(str).get
