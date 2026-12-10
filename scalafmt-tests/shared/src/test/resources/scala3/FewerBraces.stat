@@ -3979,3 +3979,449 @@ object a:
 object a:
    foo:
       x
+<<< leading infix line with a trailing comment, a comment line after it
+object a {
+  xs.filter(s => s != c && s.p
+    && s.q // c1
+           // c2
+  )
+}
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,7 +1,7 @@
+ object a {
+   xs.filter(s =>
+     s != c && s.p
+-      && s.q // c1
++    && s.q // c1
+     // c2
+   )
+ }
+<<< leading infix line, a comment line after it, no trailing comment
+object a {
+  xs.filter(s => s != c && s.p
+    && s.q
+           // c2
+  )
+}
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,7 +1,7 @@
+ object a {
+   xs.filter(s =>
+     s != c && s.p
+-      && s.q
++    && s.q
+     // c2
+   )
+ }
+<<< try and finally bodies, a leading infix line and a comment line in each
+object a:
+  def f =
+    try
+      s != c && s.p
+      && s.q
+      // c2
+    finally
+      s != c && s.p
+      && s.q
+      // c2
+>>>
+object a:
+   def f =
+     try
+       s != c && s.p
+       && s.q
+       // c2
+     finally
+       s != c && s.p
+       && s.q
+       // c2
+<<< for-do body, a leading infix line and a comment line after it
+object a:
+  def f =
+    for x <- xs do
+      s != c && s.p
+      && s.q
+      // c2
+>>>
+object a:
+   def f =
+     for x <- xs do
+        s != c && s.p
+        && s.q
+        // c2
+<<< case guard on the line after if, a comment line after the infix
+object a:
+  x match
+    case 1 if
+        s != c && s.p
+        && s.q
+        // c2
+        => 1
+>>>
+object a:
+   x match
+      case 1
+          if s != c && s.p
+            && s.q
+          // c2
+          =>
+        1
+<<< aloneEnclosed: case, then and else bodies, a comment line after the infix
+indent.infix.exemptScope = aloneEnclosed
+===
+object a:
+  x match
+    case 1 =>
+      s != c && s.p
+      && s.q
+      // c2
+    case 2 =>
+      if y then
+        s != c && s.p
+        && s.q
+        // c2
+      else
+        s != c && s.p
+        && s.q
+        // c2
+>>>
+object a:
+   x match
+      case 1 =>
+        s != c && s.p
+        && s.q
+        // c2
+      case 2 =>
+        if y then
+           s != c && s.p
+           && s.q
+           // c2
+        else
+           s != c && s.p
+           && s.q
+           // c2
+<<< aloneArgOrBody: try and finally bodies, a comment line after the infix
+indent.infix.exemptScope = aloneArgOrBody
+===
+object a:
+  def f =
+    try
+      s != c && s.p
+      && s.q
+      // c2
+    finally
+      s != c && s.p
+      && s.q
+      // c2
+>>>
+object a:
+   def f =
+     try
+       s != c && s.p
+       && s.q
+       // c2
+     finally
+       s != c && s.p
+       && s.q
+       // c2
+<<< braced lambda, a comment line after the infix, rewritten to a colon lambda
+rewrite.scala3.removeOptionalBraces.enabled = true
+rewrite.scala3.removeOptionalBraces.oldSyntaxToo = true
+rewrite.scala3.removeOptionalBraces.fewerBraces.span.max = 100
+rewrite.scala3.removeOptionalBraces.fewerBraces.span.min = 0
+===
+object a {
+  xs.filter { s =>
+    s != c && s.p
+    && s.q
+    // c2
+  }
+}
+>>>
+object a:
+   xs.filter:
+      s =>
+         s != c && s.p
+         && s.q
+         // c2
+<<< val and var bodies on the next line, a comment line after each
+object a:
+  val x =
+    s != c && s.p
+    && s.q
+    // c2
+  var y =
+    s != c && s.p
+    && s.q
+    // c2
+>>>
+object a:
+   val x =
+     s != c && s.p
+     && s.q
+     // c2
+   var y =
+     s != c && s.p
+     && s.q
+     // c2
+<<< assignment with the right side on the next line, a comment line after it
+object a:
+  def f =
+    x =
+      s != c && s.p
+      && s.q
+      // c2
+>>>
+object a:
+   def f =
+     x = s != c && s.p
+       && s.q
+     // c2
+<<< for enumerators with the right side on the next line, a comment line after each
+object a:
+  def f =
+    for
+      x <-
+        s != c && s.p
+        && s.q
+        // c2
+      y =
+        s != c && s.p
+        && s.q
+        // c2
+      z <- zs
+    yield y
+>>>
+object a:
+   def f =
+     for
+        x <-
+          s != c && s.p
+            && s.q
+        // c2
+        y =
+          s != c && s.p
+            && s.q
+        // c2
+        z <- zs
+     yield y
+<<< for-yield body on the next line, a comment line after it
+object a:
+  def f =
+    for x <- xs
+    yield
+      s != c && s.p
+      && s.q
+      // c2
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,6 +1,6 @@
+ object a:
+    def f =
+      for x <- xs
+      yield s != c && s.p
+-     && s.q
++       && s.q
+      // c2
+<<< lambda body on the next line, a comment line after the infix
+object a {
+  xs.filter(s =>
+    s != c && s.p
+    && s.q
+    // c2
+  )
+}
+>>>
+object a {
+  xs.filter(s =>
+    s != c && s.p
+    && s.q
+    // c2
+  )
+}
+<<< trailing infix operator, lambda body on the arrow line, a comment line after it
+object a {
+  xs.filter(s => s != c && s.p &&
+    s.q
+    // c2
+  )
+}
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,7 +1,7 @@
+ object a {
+   xs.filter(s =>
+     s != c && s.p &&
+-      s.q
++    s.q
+     // c2
+   )
+ }
+<<< trailing infix operator, lambda body on the next line, a comment line after it
+object a {
+  xs.filter(s =>
+    s != c && s.p &&
+    s.q
+    // c2
+  )
+}
+>>>
+object a {
+  xs.filter(s =>
+    s != c && s.p &&
+    s.q
+    // c2
+  )
+}
+<<< leading infix line, a block comment line after it
+object a {
+  xs.filter(s => s != c && s.p
+    && s.q
+    /* c2 */
+  )
+}
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,7 +1,7 @@
+ object a {
+   xs.filter(s =>
+     s != c && s.p
+-      && s.q
++    && s.q
+     /* c2 */
+   )
+ }
+<<< colon lambda with the body on the next line, a comment line after the infix
+object a:
+  xs.filter: s =>
+    s != c && s.p
+    && s.q
+    // c2
+  foo
+>>>
+object a:
+   xs.filter:
+      s =>
+         s != c && s.p
+         && s.q
+         // c2
+   foo
+<<< braced lambda, a comment line after the infix
+object a {
+  xs.filter { s =>
+    s != c && s.p
+    && s.q
+    // c2
+  }
+}
+>>>
+object a {
+  xs.filter { s =>
+    s != c && s.p
+    && s.q
+    // c2
+  }
+}
+<<< fewer-braces argument with a leading infix line
+object a:
+  foo:
+    s != c && s.p
+    && s.q
+>>>
+object a:
+   foo:
+      s != c && s.p
+      && s.q
+<<< fewer-braces argument with a leading infix line, a comment line after it
+object a:
+  foo:
+    s != c && s.p
+    && s.q
+    // c2
+>>>
+object a:
+   foo:
+      s != c && s.p
+      && s.q
+      // c2
+<<< else body after a comment line before else, a leading infix line in it
+object a:
+  def f =
+    if y then
+      a
+    // c0
+    else
+      s != c && s.p
+      && s.q
+>>>
+object a:
+   def f =
+     if y then a
+     // c0
+     else
+        s != c && s.p
+        && s.q
+<<< finally body after a comment line before finally, a leading infix line in it
+object a:
+  def f =
+    try
+      a
+    // c0
+    finally
+      s != c && s.p
+      && s.q
+>>>
+object a:
+   def f =
+     try
+       a
+     // c0
+     finally
+       s != c && s.p
+         && s.q
+<<< aloneEnclosed: else body after a comment line before else, a leading infix line in it
+indent.infix.exemptScope = aloneEnclosed
+===
+object a:
+  def f =
+    if y then
+      a
+    // c0
+    else
+      s != c && s.p
+      && s.q
+>>>
+object a:
+   def f =
+     if y then a
+     // c0
+     else
+        s != c && s.p
+          && s.q
+<<< aloneArgOrBody: finally body after a comment line before finally, a leading infix line in it
+indent.infix.exemptScope = aloneArgOrBody
+===
+object a:
+  def f =
+    try
+      a
+    // c0
+    finally
+      s != c && s.p
+      && s.q
+>>>
+object a:
+   def f =
+     try
+       a
+     // c0
+     finally
+       s != c && s.p
+         && s.q
