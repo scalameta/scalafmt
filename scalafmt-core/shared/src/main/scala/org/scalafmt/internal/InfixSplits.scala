@@ -203,16 +203,17 @@ class InfixSplits(
     }
   }
 
+  private def isEnclosingBlock(b: Term.Block): Boolean =
+    headTokenOrNull(b) match {
+      case head: T.LeftBrace => ftoks.before(head).left eq head // not rewritten
+      case _ => b.parent.is[Member.ArgClause] // braceless block, fewer-braces
+    }
   @tailrec
   private def isOldTopLevelWithParent(tree: Tree)(p: Tree): Boolean = p match {
     case _: Term.If | _: Term.While | _: Source => true
-    case Term.Block(_ :: rest) => rest.nonEmpty ||
+    case p @ Term.Block(_ :: rest) => rest.nonEmpty ||
       (p.parent match {
-        case Some(pp) => headTokenOrNull(p) match { // check brace was not rewritten
-            case head: T.LeftBrace => (ftoks.before(head).left eq head) ||
-              isOldTopLevelWithParent(p)(pp)
-            case _ => true
-          }
+        case Some(pp) => isEnclosingBlock(p) || isOldTopLevelWithParent(p)(pp)
         case None => true
       })
     case p: Member.Function => isBlockFunction(p)
@@ -229,11 +230,7 @@ class InfixSplits(
     case p: Term.While => p.expr eq tree
     case p: Term.Do => p.expr eq tree
     case p: Term.Block => hasSingleElement(p, tree) &&
-      (headTokenOrNull(p) match {
-        case head: T.LeftBrace => // check brace was not rewritten
-          (ftoks.before(head).left eq head) || isAloneEnclosed(p)
-        case _ => true
-      })
+      (isEnclosingBlock(p) || isAloneEnclosed(p))
     case p: Member.Function => isBlockFunction(p)
     case p @ Member.ArgClause(`tree` :: Nil) => ftoks.isEnclosedInMatching(p)
     case Member.Tuple(`tree` :: Nil) => true
@@ -245,11 +242,7 @@ class InfixSplits(
     case _: Term.If | _: Term.While | _: Term.Do => true
     case _: Member.ArgClause => true
     case p: Term.Block => hasSingleElement(p, tree) &&
-      (headTokenOrNull(p) match {
-        case head: T.LeftBrace => // check brace was not rewritten
-          (ftoks.before(head).left eq head) || isAloneArgOrBody(p)
-        case _ => true
-      })
+      (isEnclosingBlock(p) || isAloneArgOrBody(p))
     case _: Init | _: Term.Super | _: Member.Tuple => true
     case p: Tree.WithBody => p.body eq tree
     case p: Term.Param => p.default.contains(tree)

@@ -3987,17 +3987,13 @@ object a {
   )
 }
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,7 +1,7 @@
- object a {
-   xs.filter(s =>
-     s != c && s.p
--      && s.q // c1
-+    && s.q // c1
-     // c2
-   )
- }
+object a {
+  xs.filter(s =>
+    s != c && s.p
+      && s.q // c1
+    // c2
+  )
+}
 <<< leading infix line, a comment line after it, no trailing comment
 object a {
   xs.filter(s => s != c && s.p
@@ -4006,17 +4002,13 @@ object a {
   )
 }
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,7 +1,7 @@
- object a {
-   xs.filter(s =>
-     s != c && s.p
--      && s.q
-+    && s.q
-     // c2
-   )
- }
+object a {
+  xs.filter(s =>
+    s != c && s.p
+      && s.q
+    // c2
+  )
+}
 <<< try and finally bodies, a leading infix line and a comment line in each
 object a:
   def f =
@@ -4033,11 +4025,11 @@ object a:
    def f =
      try
        s != c && s.p
-       && s.q
+         && s.q
        // c2
      finally
        s != c && s.p
-       && s.q
+         && s.q
        // c2
 <<< for-do body, a leading infix line and a comment line after it
 object a:
@@ -4051,7 +4043,7 @@ object a:
    def f =
      for x <- xs do
         s != c && s.p
-        && s.q
+          && s.q
         // c2
 <<< case guard on the line after if, a comment line after the infix
 object a:
@@ -4093,16 +4085,16 @@ object a:
    x match
       case 1 =>
         s != c && s.p
-        && s.q
+          && s.q
         // c2
       case 2 =>
         if y then
            s != c && s.p
-           && s.q
+             && s.q
            // c2
         else
            s != c && s.p
-           && s.q
+             && s.q
            // c2
 <<< aloneArgOrBody: try and finally bodies, a comment line after the infix
 indent.infix.exemptScope = aloneArgOrBody
@@ -4122,11 +4114,11 @@ object a:
    def f =
      try
        s != c && s.p
-       && s.q
+         && s.q
        // c2
      finally
        s != c && s.p
-       && s.q
+         && s.q
        // c2
 <<< braced lambda, a comment line after the infix, rewritten to a colon lambda
 rewrite.scala3.removeOptionalBraces.enabled = true
@@ -4146,7 +4138,7 @@ object a:
    xs.filter:
       s =>
          s != c && s.p
-         && s.q
+           && s.q
          // c2
 <<< val and var bodies on the next line, a comment line after each
 object a:
@@ -4162,11 +4154,11 @@ object a:
 object a:
    val x =
      s != c && s.p
-     && s.q
+       && s.q
      // c2
    var y =
      s != c && s.p
-     && s.q
+       && s.q
      // c2
 <<< assignment with the right side on the next line, a comment line after it
 object a:
@@ -4218,16 +4210,12 @@ object a:
       && s.q
       // c2
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,6 +1,6 @@
- object a:
-    def f =
-      for x <- xs
-      yield s != c && s.p
--     && s.q
-+       && s.q
-      // c2
+object a:
+   def f =
+     for x <- xs
+     yield s != c && s.p
+       && s.q
+     // c2
 <<< lambda body on the next line, a comment line after the infix
 object a {
   xs.filter(s =>
@@ -4240,7 +4228,7 @@ object a {
 object a {
   xs.filter(s =>
     s != c && s.p
-    && s.q
+      && s.q
     // c2
   )
 }
@@ -4252,17 +4240,13 @@ object a {
   )
 }
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,7 +1,7 @@
- object a {
-   xs.filter(s =>
-     s != c && s.p &&
--      s.q
-+    s.q
-     // c2
-   )
- }
+object a {
+  xs.filter(s =>
+    s != c && s.p &&
+      s.q
+    // c2
+  )
+}
 <<< trailing infix operator, lambda body on the next line, a comment line after it
 object a {
   xs.filter(s =>
@@ -4275,7 +4259,7 @@ object a {
 object a {
   xs.filter(s =>
     s != c && s.p &&
-    s.q
+      s.q
     // c2
   )
 }
@@ -4287,17 +4271,13 @@ object a {
   )
 }
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,7 +1,7 @@
- object a {
-   xs.filter(s =>
-     s != c && s.p
--      && s.q
-+    && s.q
-     /* c2 */
-   )
- }
+object a {
+  xs.filter(s =>
+    s != c && s.p
+      && s.q
+    /* c2 */
+  )
+}
 <<< colon lambda with the body on the next line, a comment line after the infix
 object a:
   xs.filter: s =>
@@ -4310,7 +4290,7 @@ object a:
    xs.filter:
       s =>
          s != c && s.p
-         && s.q
+           && s.q
          // c2
    foo
 <<< braced lambda, a comment line after the infix
