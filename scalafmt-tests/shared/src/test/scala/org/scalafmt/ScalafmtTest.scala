@@ -1,6 +1,6 @@
 package org.scalafmt
 
-import org.scalafmt.config.ScalafmtConfig
+import org.scalafmt.config.{FormatEvent, ScalafmtConfig}
 
 import org.scalameta.logger
 
@@ -53,5 +53,32 @@ class ScalafmtTest extends SharedFunSuiteBase {
        |""".stripMargin,
     config.ScalafmtConfig.default.copy(maxColumn = 40),
   )
+
+  test("formatCode with an event callback that throws") {
+    object Crash extends RuntimeException("crash")
+    val style = ScalafmtConfig.default
+    val runner = style.runner.copy(eventCallback = {
+      case _: FormatEvent.CreateFormatOps => throw Crash
+      case _ =>
+    })
+    def load() = Scalafmt.formatCode("object A", style.copy(runner = runner))
+    assertEquals(load().formatted, Formatted.Failure(Crash))
+  }
+
+  test("formatCode with a file override and an event callback that throws") {
+    object Crash extends RuntimeException("crash")
+    val style = ScalafmtConfig.fromHoconString(
+      """|fileOverride {
+         |  "glob:**/A.scala" { maxColumn = 40 }
+         |}""".stripMargin,
+    ).get
+    val runner = style.runner.copy(eventCallback = {
+      case _: FormatEvent.CreateFormatOps => throw Crash
+      case _ =>
+    })
+    def load() = Scalafmt
+      .formatCode("object A", style.copy(runner = runner), filename = "A.scala")
+    assertEquals(load().config.maxColumn, 80)
+  }
 
 }
