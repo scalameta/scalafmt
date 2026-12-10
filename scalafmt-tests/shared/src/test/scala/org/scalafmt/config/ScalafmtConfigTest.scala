@@ -208,4 +208,30 @@ class ScalafmtConfigTest extends SharedFunSuiteBase {
     ))
   }
 
+  test("runner.ignoreWarnings with an unknown value")(
+    ScalafmtConfig.fromHoconString("runner.ignoreWarnings = [foo]") match {
+      case x: Configured.NotOk =>
+        assert(clue(x.error.msg).contains("Type mismatch"))
+      case x => fail(s"expected an error: $x")
+    },
+  )
+
+  Seq("true", "yes").foreach(value =>
+    test(s"convert runner.ignoreWarnings = $value") {
+      val conf = ConfParsed.fromString(s"runner.ignoreWarnings = $value").conf
+      assertEquals(
+        conf.map(x => Conf.printHocon(ScalafmtConfig.decoder.convert(x))),
+        Configured.Ok("runner.ignoreWarnings = true"),
+      )
+    },
+  )
+
+  test("ConfParsed.ignoreWarnings with an unknown value")(
+    ConfParsed.fromString("runner.ignoreWarnings = [foo]")
+      .ignoreWarnings match {
+      case Some(Left(msg)) => assert(clue(msg).contains("Type mismatch"))
+      case x => fail(s"expected an error: $x")
+    },
+  )
+
 }

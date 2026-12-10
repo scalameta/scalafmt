@@ -3,7 +3,9 @@ package org.scalafmt.cli
 import org.scalafmt.Error.NoMatchingFiles
 import org.scalafmt.Versions.stable as stableVersion
 import org.scalafmt.cli.FileTestOps.*
-import org.scalafmt.config.{ProjectFiles, ScalafmtConfig}
+import org.scalafmt.config.{
+  ProjectFiles, ScalafmtConfig, ScalafmtConfigException,
+}
 import org.scalafmt.sysops.OsSpecific.*
 import org.scalafmt.sysops.PlatformRunOps.executionContext
 import org.scalafmt.sysops.{AbsoluteFile, PlatformCompat, PlatformFileOps}
@@ -670,24 +672,18 @@ trait CliTestBehavior {
 
     def unparseableAmongMisformatted(
         extraConf: String,
-    )(args: String*): Future[(ExitCode, String)] = {
-      val input =
-        s"""|/.scalafmt.conf
-            |version = "$version"
-            |$extraConf
-            |/bar.scala
-            |object   Bar { }
-            |/baz.scala
-            |object   Baz { }
-            |/broken.scala
-            |object Broken { val b =
-            |""".stripMargin
-      val dir = string2dir(input)
-      val out = new ByteArrayOutputStream()
-      val config = Cli
-        .getConfig(getMockOptions(dir, dir, new PrintStream(out)), args*).get
-      Cli.run(config).map((_, CliTest.stripCR(out.toString)))
-    }
+    )(args: String*): Future[(ExitCode, String)] = runOnDir(
+      s"""|/.scalafmt.conf
+          |version = "$version"
+          |$extraConf
+          |/bar.scala
+          |object   Bar { }
+          |/baz.scala
+          |object   Baz { }
+          |/broken.scala
+          |object Broken { val b =
+          |""".stripMargin,
+    )(args*)
 
     test(s"unparseable file among misformatted ones: $label")(
       unparseableAmongMisformatted("")("--test").map { case (exit, out) =>
@@ -717,6 +713,224 @@ trait CliTestBehavior {
           assertEquals(exit, ExitCode(3)) // TestError+ParseError
         },
     )
+
+    test(s"parse error, ignoreWarnings=true: $label") {
+      val input =
+        s"""|/.scalafmt.conf
+            |runner.ignoreWarnings = true
+            |version = "$version"
+            |/foo.scala
+            |object A {
+            |""".stripMargin
+      noArgTest(
+        string2dir(input),
+        input,
+        Seq(Array.empty[String]),
+        assertOut = out => assertNotContains(out, "error"),
+      )
+    }
+
+    test(
+      s"unparseable file among misformatted ones, ignoreWarnings=true: $label",
+    )(unparseableAmongMisformatted("runner.ignoreWarnings = true")().map {
+      case (exit, out) =>
+        assertNotContains(out, "broken.scala")
+        assertEquals(exit, ExitCode.Ok)
+    })
+
+    test(s"unparseable file among misformatted ones, ignoreWarnings=true, fatalWarnings: $label")(
+      unparseableAmongMisformatted(
+        "runner.ignoreWarnings = true\nrunner.fatalWarnings = true",
+      )("--test").map { case (exit, out) =>
+        assertNotContains(out, "broken.scala")
+        assertEquals(exit, ExitCode.TestError)
+      },
+    )
+
+    test(s"unparseable file among misformatted ones, ignoreWarnings=true, --test: $label")(
+      unparseableAmongMisformatted("runner.ignoreWarnings = true")("--test")
+        .map { case (exit, out) =>
+          assertContains(out, "+object Bar {}")
+          assertNotContains(out, "broken.scala")
+          assertEquals(exit, ExitCode.TestError)
+        },
+    )
+
+    def runOnDir(input: String)(args: String*): Future[(ExitCode, String)] = {
+      val dir = string2dir(input)
+      val out = new ByteArrayOutputStream()
+      val config = Cli
+        .getConfig(getMockOptions(dir, dir, new PrintStream(out)), args*).get
+      Cli.run(config).map((_, CliTest.stripCR(out.toString)))
+    }
+
+    def runOnFile(conf: String, code: String)(
+        args: String*,
+    ): Future[(ExitCode, String)] = runOnDir(
+      s"""|/.scalafmt.conf
+          |version = "$version"
+          |$conf
+          |/foo.scala
+          |$code
+          |""".stripMargin,
+    )(args*)
+
+    val parseError = "object A {"
+    val unclosedString = "val s = \"abc"
+    val formatError = "object   A { def f(a: Int, b: Int) = a + b }"
+    val maxStateVisits = "runner.maxStateVisits = 1"
+
+    test(s"unclosed string literal: $label")(runOnFile("", unclosedString)().map {
+      case (exit, out) =>
+        assertContains(out, s"foo.scala:1: error:$dialectError")
+        assertEquals(exit, ExitCode.ParseError)
+    })
+
+    test(s"formatter failure: $label")(
+      runOnFile(maxStateVisits, formatError)().map { case (exit, out) =>
+        assertContains(out, "FailedToFormat")
+        assertEquals(exit, ExitCode.UnexpectedError)
+      },
+    )
+
+    test(s"formatter failure, ignoreWarnings=true: $label")(
+      runOnFile(s"$maxStateVisits\nrunner.ignoreWarnings = true", formatError)()
+        .map { case (exit, out) =>
+          assertEquals(out, "")
+          assertEquals(exit, ExitCode.Ok)
+        },
+    )
+
+    if (!isCore) test(s"parse error, ignoreWarnings=[parse]: $label") {
+      def obtained = runOnFile("runner.ignoreWarnings = [parse]", parseError)()
+      intercept[ScalafmtConfigException](obtained)
+    }
+
+    if (isCore) {
+      test(s"parse error, ignoreWarnings=[parse]: $label")(
+        runOnFile("runner.ignoreWarnings = [parse]", parseError)()
+          .map { case (exit, out) =>
+            assertContains(out, "Type mismatch")
+            assertEquals(exit, ExitCode.UnexpectedError)
+          },
+      )
+
+      test(s"unclosed string literal, ignoreWarnings=[parse]: $label")(
+        runOnFile("runner.ignoreWarnings = [parse]", unclosedString)()
+          .map { case (exit, out) =>
+            assertContains(out, "Type mismatch")
+            assertEquals(exit, ExitCode.UnexpectedError)
+          },
+      )
+
+      test(s"formatter failure, ignoreWarnings=[parse]: $label")(
+        runOnFile(
+          s"$maxStateVisits\nrunner.ignoreWarnings = [parse]",
+          formatError,
+        )().map { case (exit, out) =>
+          assertContains(out, "Type mismatch")
+          assertEquals(exit, ExitCode.UnexpectedError)
+        },
+      )
+
+      test(s"parse error, ignoreWarnings=[format]: $label")(
+        runOnFile("runner.ignoreWarnings = [format]", parseError)()
+          .map { case (exit, out) =>
+            assertContains(out, "Type mismatch")
+            assertEquals(exit, ExitCode.UnexpectedError)
+          },
+      )
+
+      test(s"formatter failure, ignoreWarnings=[parse, format]: $label")(
+        runOnFile(
+          s"$maxStateVisits\nrunner.ignoreWarnings = [parse, format]",
+          formatError,
+        )().map { case (exit, out) =>
+          assertContains(out, "Type mismatch")
+          assertEquals(exit, ExitCode.UnexpectedError)
+        },
+      )
+
+      test(s"parse error, ignoreWarnings=[]: $label")(
+        runOnFile("runner.ignoreWarnings = []", parseError)()
+          .map { case (exit, out) =>
+            assertContains(out, "Type mismatch")
+            assertEquals(exit, ExitCode.UnexpectedError)
+          },
+      )
+
+      test(s"unparseable file among misformatted ones, ignoreWarnings=[parse]: $label")(
+        unparseableAmongMisformatted("runner.ignoreWarnings = [parse]")("--test")
+          .map { case (exit, out) =>
+            assertContains(out, "Type mismatch")
+            assertEquals(exit, ExitCode.UnexpectedError)
+          },
+      )
+
+      test(s"unparseable file among misformatted ones, ignoreWarnings=[parse], fatalWarnings: $label")(
+        unparseableAmongMisformatted(
+          "runner.ignoreWarnings = [parse]\nrunner.fatalWarnings = true",
+        )("--test").map { case (exit, out) =>
+          assertContains(out, "Type mismatch")
+          assertEquals(exit, ExitCode.UnexpectedError)
+        },
+      )
+
+      test(s"unparseable file among misformatted ones, ignoreWarnings=[parse], --check: $label")(
+        unparseableAmongMisformatted("runner.ignoreWarnings = [parse]")(
+          "--check",
+        ).map { case (exit, out) =>
+          assertContains(out, "Type mismatch")
+          assertEquals(exit, ExitCode.UnexpectedError)
+        },
+      )
+
+      test(s"parse error, ignoreWarnings=[parse], --stdout: $label")(
+        runOnFile("runner.ignoreWarnings = [parse]", parseError)("--stdout")
+          .map { case (exit, out) =>
+            assertContains(out, "Type mismatch")
+            assertEquals(exit, ExitCode.UnexpectedError)
+          },
+      )
+
+      test(s"parse errors, ignoreWarnings=[parse] in fileOverride: $label") {
+        runOnDir {
+          s"""|/.scalafmt.conf
+              |version = "$version"
+              |fileOverride {
+              |  "glob:**/ignored.scala" {
+              |    runner.ignoreWarnings = [parse]
+              |  }
+              |}
+              |/ignored.scala
+              |$parseError
+              |/reported.scala
+              |$parseError
+              |""".stripMargin
+        }().map { case (exit, out) =>
+          assertContains(out, "Type mismatch")
+          assertEquals(exit, ExitCode.UnexpectedError)
+        }
+      }
+
+      test(s"ignoreWarnings=[foo] in fileOverride: $label") {
+        runOnDir(
+          s"""|/.scalafmt.conf
+              |version = "$version"
+              |fileOverride {
+              |  "glob:**/foo.scala" {
+              |    runner.ignoreWarnings = [foo]
+              |  }
+              |}
+              |/foo.scala
+              |object A {}
+              |""".stripMargin,
+        )().map { case (exit, out) =>
+          assertContains(out, "Type mismatch")
+          assertEquals(exit, ExitCode.UnexpectedError)
+        }
+      }
+    }
 
     test(s"exception is thrown on invalid .scalafmt.conf: $label") {
       val input =
