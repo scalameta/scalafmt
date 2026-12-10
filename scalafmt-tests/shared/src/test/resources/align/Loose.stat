@@ -1,0 +1,1680 @@
+align.preset = more
+<<< align.loose = 1: aligned block
+align.loose = 1
+===
+object a {
+  val a    = 1
+  val bbbb = 2
+  val cc   = 3
+}
+>>>
+object a {
+  val a    = 1
+  val bbbb = 2
+  val cc   = 3
+}
+<<< align.loose = 1: block indented and aligned by tabs
+align.loose = 1
+===
+object a {
+	val a		= 1
+	val bbbb	= 2
+	val cc		= 3
+}
+>>>
+object a {
+  val a    = 1
+  val bbbb = 2
+  val cc   = 3
+}
+<<< align.loose = 1: equals signs past the names, at different columns
+align.loose = 1
+===
+object a {
+  val a      = 1
+  val bbbb     = 2
+  val cc       = 3
+}
+>>>
+object a {
+  val a    = 1
+  val bbbb = 2
+  val cc   = 3
+}
+<<< align.loose = 1: longer line with one space, in the middle
+align.loose = 1
+===
+object a {
+  val a    = 1
+  val bbbb = 2
+  val eeeeeeee = 5
+  val cc   = 3
+}
+>>>
+object a {
+  val a        = 1
+  val bbbb     = 2
+  val eeeeeeee = 5
+  val cc       = 3
+}
+<<< align.loose = 1: longer line with two spaces, in the middle
+align.loose = 1
+===
+object a {
+  val a    = 1
+  val bbbb = 2
+  val eeeeeeee  = 5
+  val cc   = 3
+}
+>>>
+object a {
+  val a        = 1
+  val bbbb     = 2
+  val eeeeeeee = 5
+  val cc       = 3
+}
+<<< align.loose = 1: longer line with one space, at the top
+align.loose = 1
+===
+object a {
+  val eeeeeeee = 5
+  val a    = 1
+  val bbbb = 2
+  val cc   = 3
+}
+>>>
+object a {
+  val eeeeeeee = 5
+  val a        = 1
+  val bbbb     = 2
+  val cc       = 3
+}
+<<< align.loose = 1: longer line with two spaces, at the bottom
+align.loose = 1
+===
+object a {
+  val a    = 1
+  val bbbb = 2
+  val cc   = 3
+  val eeeeeeee  = 5
+}
+>>>
+object a {
+  val a        = 1
+  val bbbb     = 2
+  val cc       = 3
+  val eeeeeeee = 5
+}
+<<< align.loose = 1: shorter line with one space
+align.loose = 1
+===
+object a {
+  val a    = 1
+  val d = 4
+  val bbbb = 2
+  val cc   = 3
+}
+>>>
+object a {
+  val a    = 1
+  val d    = 4
+  val bbbb = 2
+  val cc   = 3
+}
+<<< align.loose = 1: shorter line with two spaces
+align.loose = 1
+===
+object a {
+  val a    = 1
+  val d  = 4
+  val bbbb = 2
+  val cc   = 3
+}
+>>>
+object a {
+  val a    = 1
+  val d    = 4
+  val bbbb = 2
+  val cc   = 3
+}
+<<< align.loose = 1: case arrows, shorter line with one space
+align.loose = 1
+===
+x match {
+  case A    => 1
+  case Bbbb => 2
+  case Cc => 3
+}
+>>>
+x match {
+  case A    => 1
+  case Bbbb => 2
+  case Cc   => 3
+}
+<<< align.loose = 1: two lines aligned with extra spaces
+align.loose = 1
+===
+object a {
+  val a    = 1
+  val cc   = 3
+}
+>>>
+object a {
+  val a  = 1
+  val cc = 3
+}
+<<< align.loose = 1: longer line with one space between two aligned lines
+align.loose = 1
+===
+object a {
+  val a    = 1
+  val eeeeeeee = 5
+  val cc   = 3
+}
+>>>
+object a {
+  val a        = 1
+  val eeeeeeee = 5
+  val cc       = 3
+}
+<<< align.loose = 1: two lines with extra spaces, at different columns
+align.loose = 1
+===
+object a {
+  val a  = 1
+  val bbbbbb   = 2
+}
+>>>
+object a {
+  val a      = 1
+  val bbbbbb = 2
+}
+<<< align.loose = 1: types aligned by spaces
+align.loose = 1
+===
+object a {
+  val a:    Int    = 1
+  val bbbb: String = 2
+}
+>>>
+object a {
+  val a: Int       = 1
+  val bbbb: String = 2
+}
+<<< align.loose = 1: definitions with a space before the colon
+align.loose = 1
+===
+object a {
+  def f(x : Int) = 1
+  def gg(y : Int) = 2
+}
+>>>
+object a {
+  def f(x: Int)  = 1
+  def gg(y: Int) = 2
+}
+<<< align.loose = 1: two runs aligned at different columns, with a line between
+align.loose = 1
+===
+object a {
+  val a   = 1
+  val bbb = 2
+  val cc = 3
+  val dddd  = 4
+  val e     = 5
+}
+>>>
+object a {
+  val a    = 1
+  val bbb  = 2
+  val cc   = 3
+  val dddd = 4
+  val e    = 5
+}
+<<< align.loose = 1: sbt module IDs, two operators per line, the second aligned on two lines only
+align.loose = 1
+===
+libraryDependencies ++= Seq(
+  "org.scalacheck" %% "scalacheck" % "1.0",
+  "io.get-coursier" % "interface"  % "0.0.17",
+  "org.typelevel" %% "cats" % "2.0"
+)
+>>>
+libraryDependencies ++= Seq(
+  "org.scalacheck" %% "scalacheck" % "1.0",
+  "io.get-coursier" % "interface"  % "0.0.17",
+  "org.typelevel"  %% "cats"       % "2.0"
+)
+<<< align.loose = 1: sbt module IDs, operators of different widths aligned by their left ends
+align.loose = 1
+===
+Seq(
+  "org.foo" %% "bar",
+  "org.bz"  %  "baz"
+)
+>>>
+Seq(
+  "org.foo" %% "bar",
+  "org.bz"   % "baz"
+)
+<<< align.loose = 1: sbt module IDs, operators of different widths aligned by their right ends
+align.loose = 1
+===
+Seq(
+  "org.foo" %% "bar",
+  "org.b"    % "baz"
+)
+>>>
+Seq(
+  "org.foo" %% "bar",
+  "org.b"    % "baz"
+)
+<<< align.loose = 1: longer line that would push the others past maxColumn
+align.loose = 1
+maxColumn = 40
+===
+object a {
+  val a    = "some text 1"
+  val bbbb = "some text 2"
+  val eeeeeeeeeeeeeeeeeeee = 5
+  val cc   = "some text 3"
+}
+>>>
+object a {
+  val a    = "some text 1"
+  val bbbb = "some text 2"
+  val eeeeeeeeeeeeeeeeeeee = 5
+  val cc = "some text 3"
+}
+<<< align.loose = 1: trailing comments aligned by spaces, equals signs aligned on the first two lines only
+align.loose = 1
+===
+object a {
+  val a    = 100 // one
+  val bbbb = 2   // two
+  val cc = 3     // three
+}
+>>>
+object a {
+  val a    = 100 // one
+  val bbbb = 2   // two
+  val cc   = 3   // three
+}
+<<< align.loose = 1: trailing comments after infix without spaces
+align.loose = 1
+===
+object a {
+  val x = a+b    // one
+  val y = cc+dd  // two
+}
+>>>
+object a {
+  val x = a + b   // one
+  val y = cc + dd // two
+}
+<<< align.loose = 1: trailing comments after infix without spaces, longer name
+align.loose = 1
+===
+object a {
+  val x = a+b    // c1
+  val yy = cc+dd // c2
+}
+>>>
+object a {
+  val x  = a + b   // c1
+  val yy = cc + dd // c2
+}
+<<< align.loose = 1: trailing comments with two spaces before each
+align.loose = 1
+===
+object a {
+  val x = 1  // one
+  val yyy = 2  // two
+}
+>>>
+object a {
+  val x   = 1 // one
+  val yyy = 2 // two
+}
+<<< align.loose = 1: comment line inside an aligned block
+align.loose = 1
+===
+object a {
+  val a    = 1
+  val bbbb = 2
+  // note
+  val cc   = 3
+}
+>>>
+object a {
+  val a    = 1
+  val bbbb = 2
+  // note
+  val cc = 3
+}
+<<< align.loose = 1: comment line inside an aligned block, align.multiline = all
+align.loose = 1
+align.multiline = all
+===
+object a {
+  val a    = 1
+  val bbbb = 2
+  // note
+  val cc   = 3
+}
+>>>
+object a {
+  val a    = 1
+  val bbbb = 2
+  // note
+  val cc   = 3
+}
+<<< align.loose = 1: multiline string aligned by spaces with the lines before it, align.multiline = all
+align.loose = 1
+align.multiline = all
+assumeStandardLibraryStripMargin = true
+===
+object a {
+  val a    = 1
+  val bbbb = 2
+  val c    = """|x
+                |y""".stripMargin
+}
+>>>
+object a {
+  val a    = 1
+  val bbbb = 2
+  val c    = """|x
+                |y""".stripMargin
+}
+<<< align.loose = 1: multiline string with one space, after lines aligned by spaces, align.multiline = all
+align.loose = 1
+align.multiline = all
+assumeStandardLibraryStripMargin = true
+===
+object a {
+  val a    = 1
+  val bbbb = 2
+  val c = """|x
+             |y""".stripMargin
+}
+>>>
+object a {
+  val a    = 1
+  val bbbb = 2
+  val c    = """|x
+                |y""".stripMargin
+}
+<<< align.loose = 1: case objects aligned by spaces, then a case class with extends on its own line, newlines.source = fold
+align.loose = 1
+newlines.source = fold
+===
+object a {
+  case object A    extends T
+  case object Bbbb extends T
+  case class C(x: Int)
+      extends T
+}
+>>>
+object a {
+  case object A        extends T
+  case object Bbbb     extends T
+  case class C(x: Int) extends T
+}
+<<< align.loose = 1: line start aligned by spaces, one space on the first line
+align.loose = 1
+newlines.source = keep
+align.atLineStart = all
+===
+foo(
+  aa % b
+     % c
+)
+>>>
+foo(
+  aa % b
+     % c
+)
+<<< align.loose = 1: line start aligned by spaces, two spaces on the first line
+align.loose = 1
+newlines.source = keep
+align.atLineStart = all
+===
+foo(
+  aa  % b
+      % c
+)
+>>>
+foo(
+  aa % b
+     % c
+)
+<<< align.loose = 1: line start not lined up with the first line
+align.loose = 1
+newlines.source = keep
+align.atLineStart = all
+===
+foo(
+  aa % b
+    % c
+)
+>>>
+foo(
+  aa % b
+     % c
+)
+<<< align.loose = 1: line start not lined up, beside a hand-aligned pair
+align.loose = 1
+newlines.source = keep
+align.atLineStart = all
+===
+Seq(
+  a % b % c,
+  aa     % bb
+      % ddddddd % ee,
+  aaaaaa % bbbbb % cccc
+)
+>>>
+Seq(
+  a      % b       % c,
+  aa     % bb
+         % ddddddd % ee,
+  aaaaaa % bbbbb   % cccc
+)
+<<< align.loose = 1: line start aligned by spaces, under a new indent
+align.loose = 1
+newlines.source = keep
+align.atLineStart = all
+===
+object o {
+foo(
+  aa % b
+     % c
+)
+}
+>>>
+object o {
+  foo(
+    aa % b
+       % c
+  )
+}
+<<< align.loose = 1: line starts aligned by spaces, short left operands, indent.main = 4
+align.loose = 1
+newlines.source = keep
+align.atLineStart = all
+indent.main = 4
+===
+object a {
+    foo(
+      a % b
+        % c,
+      dd % e
+    )
+    val x = Seq(
+      id % "x"
+         % "y"
+    )
+}
+>>>
+object a {
+    foo(
+      a   % b
+          % c,
+      dd  % e
+    )
+    val x = Seq(
+      id  % "x"
+          % "y"
+    )
+}
+<<< align.loose = 1: line start typed 2 deeper, beside lines aligned by spaces
+align.loose = 1
+newlines.source = keep
+align.atLineStart = all
+===
+Seq(
+  a % b
+    % c,
+  bbbb  % d,
+  cccc  % e
+)
+>>>
+Seq(
+  a    % b
+       % c,
+  bbbb % d,
+  cccc % e
+)
+<<< align.loose = 1: line start lined up with another statement
+align.loose = 1
+newlines.source = keep
+align.atLineStart = all
+===
+val deps = Seq(
+  "aaaa"  % "b",
+  x % "d"
+      % "e",
+  "c" % "f"
+)
+>>>
+val deps = Seq(
+  "aaaa" % "b",
+  x      % "d"
+         % "e",
+  "c"    % "f"
+)
+<<< align.loose = 1: line start lined up with the last operator of its first line
+align.loose = 1
+newlines.source = keep
+align.atLineStart = all
+===
+libraryDependencies ++= Seq(
+  "org.typelevel" %% "cats-core" % "2.0"
+                                 % Test
+)
+>>>
+libraryDependencies ++= Seq(
+  "org.typelevel" %% "cats-core" % "2.0"
+                   % Test
+)
+<<< align.loose = 1: line start aligned by spaces, one space on the first line, indent.main = 4
+align.loose = 1
+newlines.source = keep
+align.atLineStart = all
+indent.main = 4
+===
+foo(
+  aa % b
+     % c
+)
+>>>
+foo(
+  aa  % b
+      % c
+)
+<<< align.loose = 1: line start aligned by spaces, two spaces on the first line, indent.main = 4
+align.loose = 1
+newlines.source = keep
+align.atLineStart = all
+indent.main = 4
+===
+foo(
+  aa  % b
+      % c
+)
+>>>
+foo(
+  aa  % b
+      % c
+)
+<<< align.loose = 1: line start not lined up with the first line, indent.main = 4
+align.loose = 1
+newlines.source = keep
+align.atLineStart = all
+indent.main = 4
+===
+foo(
+  aa % b
+    % c
+)
+>>>
+foo(
+  aa  % b
+      % c
+)
+<<< align.loose = 1: line start not lined up, beside a hand-aligned pair, indent.main = 4
+align.loose = 1
+newlines.source = keep
+align.atLineStart = all
+indent.main = 4
+===
+Seq(
+  a % b % c,
+  aa     % bb
+      % ddddddd % ee,
+  aaaaaa % bbbbb % cccc
+)
+>>>
+Seq(
+  a      % b       % c,
+  aa     % bb
+         % ddddddd % ee,
+  aaaaaa % bbbbb   % cccc
+)
+<<< align.loose = 1: line start aligned by spaces, under a new indent, indent.main = 4
+align.loose = 1
+newlines.source = keep
+align.atLineStart = all
+indent.main = 4
+===
+object o {
+foo(
+  aa % b
+     % c
+)
+}
+>>>
+object o {
+    foo(
+      aa  % b
+          % c
+    )
+}
+<<< align.loose = 1: line start typed 2 deeper, beside lines aligned by spaces, indent.main = 4
+align.loose = 1
+newlines.source = keep
+align.atLineStart = all
+indent.main = 4
+===
+Seq(
+  a % b
+    % c,
+  bbbb  % d,
+  cccc  % e
+)
+>>>
+Seq(
+  a    % b
+       % c,
+  bbbb % d,
+  cccc % e
+)
+<<< align.loose = 1: line start lined up with another statement, indent.main = 4
+align.loose = 1
+newlines.source = keep
+align.atLineStart = all
+indent.main = 4
+===
+val deps = Seq(
+  "aaaa"  % "b",
+  x % "d"
+      % "e",
+  "c" % "f"
+)
+>>>
+val deps = Seq(
+  "aaaa" % "b",
+  x      % "d"
+         % "e",
+  "c"    % "f"
+)
+<<< align.loose = 1: continuation typed 2 deeper, indent.main = 4
+align.loose = 1
+newlines.source = keep
+align.atLineStart = all
+indent.main = 4
+===
+Seq(
+  a % b
+    % c,
+  x % e
+)
+>>>
+Seq(
+  a   % b
+      % c,
+  x   % e
+)
+<<< align.loose = 1: continuations typed 4 deeper
+align.loose = 1
+newlines.source = keep
+align.atLineStart = all
+===
+Seq(
+  foo % b
+      % c,
+  ab % x
+      % y
+)
+>>>
+Seq(
+  foo % b
+      % c,
+  ab  % x
+      % y
+)
+<<< align.loose = 1: parameters with colons aligned by spaces before them
+align.loose = 1
+newlines.source = keep
+align.openParenDefnSite = true
+align.tokens."+" = [{ code = ":", owner = "Term.Param" }]
+===
+object a {
+  def f(a   : Int,
+        bbb : String,
+        cc : Long) = 1
+}
+>>>
+object a {
+  def f(a:   Int,
+        bbb: String,
+        cc:  Long
+  ) = 1
+}
+<<< align.loose = 1: parameters with types aligned by spaces after the colons
+align.loose = 1
+newlines.source = keep
+align.openParenDefnSite = true
+align.tokens."+" = [{ code = ":", owner = "Term.Param" }]
+===
+object a {
+  def f(a:   Int,
+        bbb: String,
+        cc:  Long
+  ) = 1
+}
+>>>
+object a {
+  def f(a:   Int,
+        bbb: String,
+        cc:  Long
+  ) = 1
+}
+<<< align.loose = 1: parameters with colons aligned by spaces, delayUntilSpace = false
+align.loose = 1
+newlines.source = keep
+align.openParenDefnSite = true
+align.tokens."+" = [{ code = ":", owner = "Term.Param" }]
+align.delayUntilSpace = false
+===
+object a {
+  def g(a  : Int,
+        bb : String) = 1
+}
+>>>
+object a {
+  def g(a : Int,
+        bb: String
+  ) = 1
+}
+<<< align.loose = 1: parameter names after annotations, aligned by their left ends
+align.loose = 1
+align.tokens."+" = [{ code = "", owners = [{ regex = "Term\\.Name", parents = ["Term.Param"] }] }]
+===
+case class UserCreateCommand(
+    @MinLength(3) username: String,
+    @Email        email: String,
+    @Min(0) age: Int
+)
+>>>
+case class UserCreateCommand(
+    @MinLength(3) username: String,
+    @Email        email: String,
+    @Min(0)       age: Int
+)
+<<< align.loose = 2: a run, a line with one space, and lines with two and four spaces
+align.loose = 2
+===
+object a {
+  val a   = 1
+  val bbb = 2
+  val cc = 3
+  val dddd  = 4
+  val eeeee    = 5
+}
+>>>
+object a {
+  val a     = 1
+  val bbb   = 2
+  val cc    = 3
+  val dddd  = 4
+  val eeeee = 5
+}
+<<< align.loose = 2: longer line with two spaces, in the middle
+align.loose = 2
+===
+object a {
+  val a    = 1
+  val bbbb = 2
+  val eeeeeeee  = 5
+  val cc   = 3
+}
+>>>
+object a {
+  val a        = 1
+  val bbbb     = 2
+  val eeeeeeee = 5
+  val cc       = 3
+}
+<<< align.loose = 2: longer line with two spaces, at the bottom
+align.loose = 2
+===
+object a {
+  val a    = 1
+  val bbbb = 2
+  val cc   = 3
+  val eeeeeeee  = 5
+}
+>>>
+object a {
+  val a        = 1
+  val bbbb     = 2
+  val cc       = 3
+  val eeeeeeee = 5
+}
+<<< align.loose = 2: shorter line with two spaces
+align.loose = 2
+===
+object a {
+  val a    = 1
+  val d  = 4
+  val bbbb = 2
+  val cc   = 3
+}
+>>>
+object a {
+  val a    = 1
+  val d    = 4
+  val bbbb = 2
+  val cc   = 3
+}
+<<< align.loose = 2: two lines with extra spaces, at different columns
+align.loose = 2
+===
+object a {
+  val a  = 1
+  val bbbbbb   = 2
+}
+>>>
+object a {
+  val a      = 1
+  val bbbbbb = 2
+}
+<<< align.loose = 2: two runs aligned at different columns, with a line between
+align.loose = 2
+===
+object a {
+  val a   = 1
+  val bbb = 2
+  val cc = 3
+  val dddd  = 4
+  val e     = 5
+}
+>>>
+object a {
+  val a    = 1
+  val bbb  = 2
+  val cc   = 3
+  val dddd = 4
+  val e    = 5
+}
+<<< align.loose = 2: trailing comments with two spaces before each
+align.loose = 2
+===
+object a {
+  val x = 1  // one
+  val yyy = 2  // two
+}
+>>>
+object a {
+  val x   = 1 // one
+  val yyy = 2 // two
+}
+<<< align.loose = 1: trailing comments, a removed comma before the one with one space
+align.loose = 1
+===
+def method(
+    a: String,    // one
+    bbbb: String, // two
+    cc: String, // three
+) = ???
+>>>
+def method(
+    a: String,    // one
+    bbbb: String, // two
+    cc: String    // three
+) = ???
+<<< align.loose = 1: trailing comments with one space, after removed semicolons
+align.loose = 1
+rewrite.rules = [RemoveSemicolons]
+===
+object a {
+  val a = 1; // one
+  val bbb = 2; // two
+}
+>>>
+object a {
+  val a   = 1 // one
+  val bbb = 2 // two
+}
+<<< align.loose = 1: trailing comments with one space, after removed parens
+align.loose = 1
+rewrite.rules = [RedundantParens]
+===
+object a {
+  val a = (b + c) // one
+  val bbb = (c + d) // two
+}
+>>>
+object a {
+  val a   = b + c // one
+  val bbb = c + d // two
+}
+<<< align.loose = 2: trailing comments with one space in one column, a removed comma
+align.loose = 2
+===
+def method(
+    a: String, // one
+    b: String, // two
+) = ???
+>>>
+def method(
+    a: String, // one
+    b: String  // two
+) = ???
+<<< align.loose = 1: trailing comments with one space, after removed parens and semicolons
+align.loose = 1
+rewrite.rules = [RedundantParens, RemoveSemicolons]
+===
+object a {
+  val a = (b + c); // one
+  val bbb = (c + d); // two
+}
+>>>
+object a {
+  val a   = b + c // one
+  val bbb = c + d // two
+}
+<<< align.loose = 1: trailing comments aligned by spaces, after removed semicolons
+align.loose = 1
+rewrite.rules = [RemoveSemicolons]
+===
+object a {
+  val a = 1;    // one
+  val bbbb = 2; // two
+}
+>>>
+object a {
+  val a    = 1 // one
+  val bbbb = 2 // two
+}
+<<< align.loose = 1: case arrows with one space, after removed parens
+align.loose = 1
+rewrite.rules = [RedundantParens]
+===
+x match {
+  case (A) => 1
+  case (Bbbb) => 2
+}
+>>>
+x match {
+  case A    => 1
+  case Bbbb => 2
+}
+<<< align.loose = 2: trailing comments with one space, after removed braces
+align.loose = 2
+rewrite.rules = [RedundantBraces]
+===
+object a {
+  val a = { 1 } // one
+  val bbb = { 222 } // two
+}
+>>>
+object a {
+  val a   = 1   // one
+  val bbb = 222 // two
+}
+<<< align.loose = 1: types in parens, spaces after the colons, removed parens
+align.loose = 1
+align.tokens."+" = [":"]
+rewrite.rules = [RedundantParens]
+===
+def f(
+    a:    (Int),
+    bbbb: (String),
+    ccc: (Long)
+) = 1
+>>>
+def f(
+    a:    Int,
+    bbbb: String,
+    ccc:  Long
+) = 1
+<<< align.loose = 1: types aligned by spaces after the colons, one in removed parens
+align.loose = 1
+align.tokens."+" = [":"]
+rewrite.rules = [RedundantParens]
+===
+def f(
+    a:    (Int),
+    bbbb: String
+) = 1
+>>>
+def f(
+    a:    Int,
+    bbbb: String
+) = 1
+<<< align.loose = 1: a type in the column of the text in removed parens
+align.loose = 1
+align.tokens."+" = [":"]
+rewrite.rules = [RedundantParens]
+===
+def f(
+    a:     Int,
+    bbbb: (A | B)
+) = 1
+>>>
+def f(
+    a:    Int,
+    bbbb: A | B
+) = 1
+<<< align.loose = 1: arguments in parens, spaces after the commas, removed parens
+align.loose = 1
+align.tokens."+" = [{ code = ",", owner = ".*" }]
+rewrite.rules = [RedundantParens]
+===
+object a {
+  foo(a,    (1))
+  foo(bbbb, (2))
+}
+>>>
+object a {
+  foo(a,    1)
+  foo(bbbb, 2)
+}
+<<< align.loose = 1: case arrows, one space before a closing paren
+align.loose = 1
+===
+x match {
+  case (A ) => 1
+  case (Bb) => 2
+}
+>>>
+x match {
+  case (A)  => 1
+  case (Bb) => 2
+}
+<<< align.loose = 1: case arrows, spaces before a closing paren, removed parens
+align.loose = 1
+rewrite.rules = [RedundantParens]
+===
+x match {
+  case (A   ) => 1
+  case (Bbbb) => 2
+}
+>>>
+x match {
+  case A    => 1
+  case Bbbb => 2
+}
+<<< align.loose = 1: case arrows, one or two spaces before a closing paren, spaces.inParentheses
+align.loose = 1
+spaces.inParentheses = true
+===
+object a {
+  x match {
+    case ( A  ) => 1
+    case ( Bb ) => 2
+  }
+  y match {
+    case ( A ) => 1
+    case Bbbbb => 2
+  }
+}
+>>>
+object a {
+  x match {
+    case ( A )  => 1
+    case ( Bb ) => 2
+  }
+  y match {
+    case ( A ) => 1
+    case Bbbbb => 2
+  }
+}
+<<< align.loose = 1: trailing comments in one column by coincidence, spaces inside the parens
+align.loose = 1
+===
+object a {
+  foo( a ) // one
+  foo(bbb) // two
+}
+>>>
+object a {
+  foo(a)   // one
+  foo(bbb) // two
+}
+<<< align.loose = 1: trailing comments, spaces before a closing brace, removed braces
+align.loose = 1
+rewrite.rules = [RedundantBraces]
+===
+object a {
+  def a    = { 1   } // one
+  def bbbb = { 222 } // two
+}
+>>>
+object a {
+  def a    = 1   // one
+  def bbbb = 222 // two
+}
+<<< align.loose = 1: trailing comments, one space before a closing brace
+align.loose = 1
+===
+object a {
+  def a = { 1 } // one
+  def b = {222} // two
+}
+>>>
+object a {
+  def a = { 1 }   // one
+  def b = { 222 } // two
+}
+<<< align.loose = 1: trailing comments, one space before several closing parens, removed semicolons
+align.loose = 1
+rewrite.rules = [RemoveSemicolons]
+===
+object a {
+  foo(bar(a )); // one
+  foo(bar(bb)); // two
+}
+>>>
+object a {
+  foo(bar(a))  // one
+  foo(bar(bb)) // two
+}
+<<< align.loose = 1: trailing comments, removed braces in an argument
+align.loose = 1
+rewrite.rules = [RedundantBraces]
+===
+object a {
+  foo(x => { bar })   // one
+  foooo(x => bar(yy)) // two
+}
+>>>
+object a {
+  foo(x => bar)       // one
+  foooo(x => bar(yy)) // two
+}
+<<< align.loose = 1: trailing comments, a written `then`
+align.loose = 1
+runner.dialect = scala3
+rewrite.scala3.convertToNewSyntax = true
+===
+object a {
+  if (a)  // one
+    foo() // two
+}
+>>>
+object a {
+  if a then // one
+    foo()   // two
+}
+<<< align.loose = 1: spaces before the equals signs, inserted braces
+align.loose = 1
+runner.dialect = scala3
+align.multiline = all
+align.tokens = [{ code = "{", owner = ".*" }]
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+object a {
+  def a    =
+    foo(b)
+    bar(b)
+  def bbbb =
+    foo(b)
+    bar(c)
+}
+>>>
+object a {
+  def a =    {
+    foo(b)
+    bar(b)
+  }
+  def bbbb = {
+    foo(b)
+    bar(c)
+  }
+}
+<<< align.loose = 1: trailing comments, AvoidInfix changes one of the lines
+align.loose = 1
+rewrite.rules = [AvoidInfix]
+===
+object a {
+  val a    = x max y    // one
+  val bbbb = zz.max(yy) // two
+
+  val a    = x max y    // three
+  val bbbb = zz.max(yy) // four
+  val cc   = 3          // five
+}
+>>>
+object a {
+  val a    = x.max(y)   // one
+  val bbbb = zz.max(yy) // two
+
+  val a    = x.max(y)   // three
+  val bbbb = zz.max(yy) // four
+  val cc   = 3          // five
+}
+<<< align.loose = 1: trailing comments, AvoidInfix changes every line
+align.loose = 1
+rewrite.rules = [AvoidInfix]
+===
+object a {
+  val a    = x max y   // one
+  val bbbb = zz max yy // two
+}
+>>>
+object a {
+  val a    = x.max(y)   // one
+  val bbbb = zz.max(yy) // two
+}
+<<< align.loose = 1: trailing comments, AvoidInfix moves one into the column of the other
+align.loose = 1
+rewrite.rules = [AvoidInfix]
+===
+object a {
+  val a = x max y // one
+  val b = 3333333    // two
+}
+>>>
+object a {
+  val a = x.max(y) // one
+  val b = 3333333  // two
+}
+<<< align.loose = 1: braces aligned by spaces, AvoidInfix
+align.loose = 1
+align.tokens."+" = [{ code = "{", owner = ".*" }]
+rewrite.rules = [AvoidInfix]
+===
+object a {
+  xs map     { x => f(x) }
+  ys flatMap { x => g(x) }
+}
+>>>
+object a {
+  xs.map     { x => f(x) }
+  ys.flatMap { x => g(x) }
+}
+<<< align.loose = 1: trailing comments, ProcedureSyntax changes one of the lines
+align.loose = 1
+rewrite.rules = [ProcedureSyntax]
+===
+trait a {
+  def a()        // one
+  def bb(): Unit // two
+
+  def a()    // three
+  def bbbb() // four
+}
+>>>
+trait a {
+  def a(): Unit  // one
+  def bb(): Unit // two
+
+  def a(): Unit    // three
+  def bbbb(): Unit // four
+}
+<<< align.loose = 1: equals signs, one of them written by ProcedureSyntax
+align.loose = 1
+rewrite.rules = [ProcedureSyntax]
+===
+object a {
+  def a() { foo }
+  def abcdef()  = 1
+}
+>>>
+object a {
+  def a(): Unit = { foo }
+  def abcdef()  = 1
+}
+<<< align.loose = 1: equals signs and trailing comments, SortModifiers
+align.loose = 1
+rewrite.rules = [SortModifiers]
+===
+object a {
+  private final val a = 1 // one
+  final val bbbbb     = 2 // two
+}
+>>>
+object a {
+  final private val a = 1 // one
+  final val bbbbb     = 2 // two
+}
+<<< align.loose = 1: comments after imports of each shape, SortImports
+align.loose = 1
+rewrite.rules = [SortImports]
+===
+object a {
+  import a.b, c.d         // one
+  import a.{b=>c, d}      // two
+  import a.{b => _, _}    // three
+  import a._              // four
+  import a.{e}            // five
+  import a.{c,b}          // six
+  import aa.bbbbb.ccccc   // seven
+}
+>>>
+object a {
+  import a.b, c.d       // one
+  import a.{b => c, d}  // two
+  import a.{b => _, _}  // three
+  import a._            // four
+  import a.e            // five
+  import a.{b, c}       // six
+  import aa.bbbbb.ccccc // seven
+}
+<<< align.loose = 1: comments after imports of each shape, rewrite.imports.groups, spaces.inImportCurlyBraces
+align.loose = 1
+rewrite.rules = [Imports]
+rewrite.imports.groups = [[".*"]]
+spaces.inImportCurlyBraces = true
+===
+object a {
+  import a.b, c.d         // one
+  import a.{b=>c, d}      // two
+  import a.{b => c}       // three
+  import a.{b => _, _}    // four
+  import a._              // five
+  import a.{e}            // six
+  import a.{c,b}          // seven
+  import aa.bbbbb.ccccc   // eight
+}
+>>>
+object a {
+  import a.b
+  import c.d             // one
+  import a.{ b => c, d } // two
+  import a.{ b => c }    // three
+  import a.{ b => _, _ } // four
+  import a._             // five
+  import a.e             // six
+  import a.{ c, b }      // seven
+  import aa.bbbbb.ccccc  // eight
+}
+<<< align.loose = 1: imports with one path, rewrite.imports.sort, spaces.inImportCurlyBraces
+align.loose = 1
+rewrite.rules = [Imports]
+rewrite.imports.sort = ascii
+rewrite.imports.groups = [[".*"]]
+spaces.inImportCurlyBraces = true
+===
+object a {
+  import a.{b, c}
+  import a.{b, cc}
+  import b.{b => c}
+  import b.{b => c, d}
+  import c.{b, d}
+  import c.{
+    b,
+    c // one
+  }
+}
+>>>
+object a {
+  import a.{ b, cc }
+  import a.{ b, c }
+  import b.{ b => c, d }
+  import b.{ b => c }
+  import c.{
+    b,
+    c // one
+  }
+  import c.{ b, d }
+}
+<<< align.loose = 1: imports with one path, one with a comment between selectors, rewrite.imports.sort
+align.loose = 1
+rewrite.rules = [Imports]
+rewrite.imports.sort = ascii
+rewrite.imports.groups = [[".*"]]
+===
+object a {
+  import a.{b, d}
+  import a.{
+    b,
+    c // one
+  }
+}
+>>>
+object a {
+  import a.{
+    b,
+    c // one
+  }
+  import a.{b, d}
+}
+<<< align.loose = 1: two renames of one member, rewrite.imports.selectors = fold, spaces.inImportCurlyBraces
+align.loose = 1
+rewrite.rules = [Imports]
+rewrite.imports.sort = ascii
+rewrite.imports.groups = [[".*"]]
+rewrite.imports.selectors = fold
+spaces.inImportCurlyBraces = true
+===
+object a {
+  import a.{c => d}
+  import a.{c => dd}
+  import a.{e => f}
+}
+>>>
+object a {
+  import a.{ c => dd, e => f }
+  import a.{ c => d }
+}
+<<< align.loose = 1: comments after imports, no space before one of them, rewrite.imports.groups
+align.loose = 1
+rewrite.rules = [Imports]
+rewrite.imports.groups = [[".*"]]
+===
+object a {
+  import a.b// one
+  import a.cc      // two
+  import aa.bbbbbb // three
+}
+>>>
+object a {
+  import a.b       // one
+  import a.cc      // two
+  import aa.bbbbbb // three
+}
+<<< align.loose = 1: comments after scala 3 imports and exports, rewrite.imports.groups
+align.loose = 1
+runner.dialect = scala3
+rewrite.rules = [Imports]
+rewrite.imports.groups = [[".*"]]
+===
+object a {
+  import a.b as c         // one
+  import a.{b as c, d}    // two
+  import a.{given B, c}   // three
+  import a.given          // four
+  export a.{c, b}         // five
+  export aa.bbbbb.cccccc  // six
+}
+>>>
+object a {
+  import a.b as c        // one
+  import a.{b as c, d}   // two
+  import a.{c, given B}  // three
+  import a.given         // four
+  export a.{c, b}        // five
+  export aa.bbbbb.cccccc // six
+}
+<<< align.loose = 1: comments after imports, one of them repeated, rewrite.imports.groups
+align.loose = 1
+rewrite.rules = [Imports]
+rewrite.imports.groups = [[".*"]]
+===
+object a {
+  import a.{c, b}   // one
+  import a.{c, b}     // two
+  import aa.bbbbbb  // three
+}
+>>>
+object a {
+  import a.{c, b}  // one
+  import aa.bbbbbb // three
+}
+<<< align.loose = 1: comments after imports, tabs, rewrite.imports.groups
+align.loose = 1
+rewrite.rules = [Imports]
+rewrite.imports.groups = [[".*"]]
+===
+object a {
+  import a.{c, b}		// one
+  import aa.bbbbbb	// two
+}
+>>>
+object a {
+  import a.{c, b}  // one
+  import aa.bbbbbb // two
+}
+<<< align.loose = 1: comments after imports, one space before one of them, SortImports
+align.loose = 1
+rewrite.rules = [SortImports]
+===
+object a {
+  import a.{c,b}  // one
+  import aa.bbbbb // two
+  import ab.{e,d} // three
+}
+>>>
+object a {
+  import a.{b, c}  // one
+  import aa.bbbbb  // two
+  import ab.{d, e} // three
+}
+<<< align.loose = 1: comments after imports, align.loose set in the file only
+rewrite.rules = [Imports]
+rewrite.imports.groups = [[".*"]]
+===
+object a {
+  // scalafmt: { align.loose = 1 }
+  import a.b       // one
+  import aa.bbbbbb // two
+}
+>>>
+object a {
+  // scalafmt: { align.loose = 1 }
+  import a.b       // one
+  import aa.bbbbbb // two
+}
+<<< align.loose = 1: comments after imports, one or two spaces before a closing brace
+align.loose = 1
+===
+object a {
+  import a.{b, c } // one
+  import a.{b, cc} // two
+
+  import a.{b, c  } // three
+  import a.{b, ccc} // four
+}
+>>>
+object a {
+  import a.{b, c}  // one
+  import a.{b, cc} // two
+
+  import a.{b, c}   // three
+  import a.{b, ccc} // four
+}
+<<< align.loose = 1: comments between selectors, SortImports
+align.loose = 1
+rewrite.rules = [SortImports]
+===
+import a.{
+  bb,   // one
+  cccc  // two
+}
+>>>
+import a.{
+  bb,  // one
+  cccc // two
+}
+<<< align.loose = 1: comments between three selectors, one space, SortImports
+align.loose = 1
+rewrite.rules = [SortImports]
+===
+import a.{
+  bb, // one
+  cccc, // two
+  d // three
+}
+>>>
+import a.{
+  bb,   // one
+  cccc, // two
+  d     // three
+}
+<<< align.loose = 1: comments after imports, merged selectors
+align.loose = 1
+rewrite.rules = [Imports]
+rewrite.imports.selectors = fold
+===
+object a {
+  import a.b       // one
+  import a.cccccc  // two
+  import b.{c, d}  // three
+  import bb.eeee   // four
+}
+>>>
+object a {
+  import a.{
+    b,     // one
+    cccccc // two
+  }
+  import b.{c, d} // three
+  import bb.eeee  // four
+}
+<<< align.loose = 1: comments between selectors, ExpandImportSelectors
+align.loose = 1
+rewrite.rules = [ExpandImportSelectors]
+===
+object a {
+  import a.{
+    b,     // one
+    cccccc // two
+  }
+
+  import a.{
+    d,       // three
+    eeeeee   // four
+  }
+}
+>>>
+object a {
+  import a.b      // one
+  import a.cccccc // two
+
+  import a.d      // three
+  import a.eeeeee // four
+}
+<<< align.loose = 1: comments after imports, one of them longer than maxColumn, two lines
+align.loose = 1
+rewrite.rules = [SortImports]
+maxColumn = 30
+===
+object a {
+  import a.{cccccccc, b}   // one
+  import aa.bbbbbb  // two
+}
+>>>
+object a {
+  import a.{
+    b,
+    cccccccc
+  }                // one
+  import aa.bbbbbb // two
+}
+
+<<< align.loose = 1: comments after imports, one of them longer than maxColumn, three lines
+align.loose = 1
+rewrite.rules = [Imports]
+rewrite.imports.groups = [[".*"]]
+maxColumn = 30
+===
+object a {
+  import a.{cccccccc, b}   // one
+  import aa.bbbbbb  // two
+  import aa.b  // three
+}
+>>>
+object a {
+  import a.{
+    cccccccc,
+    b
+  }                // one
+  import aa.bbbbbb // two
+  import aa.b      // three
+}

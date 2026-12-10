@@ -1783,6 +1783,37 @@ Seq(
 )
 ```
 
+### `align.loose`
+
+> Since v3.12.0.
+
+This parameter further restricts when alignment is applied. With `align.loose = N`
+(with positive `N`), a token is aligned only if the input had more than `N` spaces
+(before alignment padding is applied), or the next non-space token was pre-aligned
+with another line. If a token is thus excluded from alignment, it does not affect
+lines before or after, so non-consecutive lines might be output aligned.
+
+Code-patching [rewrite rules](#rewrite-rules), such as `AvoidInfix` or `Imports`,
+might change the code and can then prevent the alignment rule from determining the
+original spacing and thus producing correct alignment.
+
+```scala mdoc:defaults
+align.loose
+```
+
+```scala mdoc:scalafmt
+align.preset = more
+align.loose = 2
+---
+object a {
+  val a   = 1
+  val bbb = 2
+  val cc = 3
+  val dddd  = 4
+  val eeeee    = 5
+}
+```
+
 ### `align.allowOverflow`
 
 If this flag is set, as long as unaligned lines did not overflow, we will not check
@@ -3542,9 +3573,19 @@ prior to v3.8.4, this parameter was called `poorMansTrailingCommasInConfigStyle`
 To enable a rewrite rule, add it to the config like this
 `rewrite.rules = [Imports]`.
 
+There are several [stages](#advanced-formatting-process) when rewrite rules are applied:
+
+- before parsing: these rules patch code directly (to be precise, they are applied to
+  parsed code but if anything is modified, the patched code is reparsed a second time)
+- after parsing: these rules patch tokens
+- during output: these rules are applied when the final result is assembled
+
+The code-patching rules might prevent formatting from accessing original positions
+of tokens if necessary.
+
 ### `AvoidInfix`
 
-This rule replaces infix expressions `a op b` with proper method calls `a.op(b)`.
+This code-patching rule replaces infix expressions `a op b` with proper method calls `a.op(b)`.
 
 > NB: The rule currently does not support right-associative operators (i.e.,
 > those which end in `:`) which would have had to be rewritten as `b.op(a)`.
@@ -3606,6 +3647,9 @@ _ baz _.qux // cannot be rewritten, not the same as previous line
 ```
 
 ### `RedundantBraces`
+
+This token-patching rule allows removing redundant braces or, in some cases,
+swapping them with parentheses.
 
 > Warning. This rewrite can cause non-idempotent formatting, see
 > [#1055](https://github.com/scalameta/scalafmt/issues/1055).
@@ -3932,6 +3976,8 @@ Here are some limitations:
 
 ### `RedundantParens`
 
+This token-patching rule allows removing redundant parentheses.
+
 ```scala mdoc:scalafmt
 rewrite.rules = [RedundantParens]
 ---
@@ -4018,7 +4064,7 @@ foo || (bar && baz) // low precedence infix
 
 ### `SortModifiers`
 
-Modifiers are sorted based on the given order. Affects modifiers of the
+This code-patching rule will sort modifiers based on the given order. Affects modifiers of the
 following definitions: trait, class, object, type, and val+var, both as fields
 and class parameters.
 
@@ -4103,7 +4149,7 @@ The following modifiers are recognized currently:
 
 ### `PreferCurlyFors`
 
-Replaces parentheses into curly braces in for comprehensions that contain
+This token-patching rule replaces parentheses with curly braces in for-comprehensions that contain
 multiple enumerator generators.
 
 ```scala mdoc:scalafmt
@@ -4128,7 +4174,7 @@ rewrite.preferCurlyFors
 
 ### `Imports`
 
-This rule applies to `import` or, in Scala 3, also `export` statements found
+This code-patching rule applies to `import` or, in Scala 3, also `export` statements found
 at the top level (source, package or class/object/trait level).
 
 The logic also moves comments attached to each import statement
@@ -4431,7 +4477,7 @@ import statements only).
 
 Regardless of the setting, trailing commas are always removed if the closing
 delimiter is not dangling (i.e., follows the final argument without a line
-break).
+break), in an initial token-patching pass.
 
 > This logic is not triggered via the `rewrite.rules` parameter, but by setting
 > parameters within the `rewrite.trailingCommas` section (since v3.0.5; prior to that
@@ -4628,7 +4674,7 @@ for {
 
 > Since v3.10.1.
 
-This rule removes semicolons unless required by the Scala syntax (such
+This token-patching rule removes semicolons unless required by the Scala syntax (such
 as those used in for-clause enumerators enclosed in parentheses).
 See also [PreferCurlyFors](#prefercurlyfors).
 
@@ -4636,7 +4682,7 @@ See also [PreferCurlyFors](#prefercurlyfors).
 
 > Since v3.10.3.
 
-This rule rewrites numeric literals potentially modifying representation style.
+This token-patching rule rewrites numeric literals potentially modifying representation style.
 It's an extension of single-character replacement rules grouped under [`literals`](#literals).
 
 #### `literals.floatingPoint.filter`
@@ -4864,7 +4910,7 @@ literals.floatingPoint {
 
 ### `ProcedureSyntax`
 
-If the dialect still supports procedure syntax, this rule would replace it with
+If the dialect still supports procedure syntax, this code-patching rule would replace it with
 a `Unit` method.
 
 ```scala mdoc:scalafmt
@@ -4878,6 +4924,7 @@ def foo() {}
 
 This section describes rules which are applied if the appropriate dialect (e.g.,
 `runner.dialect = scala3`) is selected.
+Unless otherwise specified, these are token-patching or output rules.
 
 > This logic is not triggered via the `rewrite.rules` parameter, but by setting
 > parameters under `rewrite.scala3` subsection.
