@@ -86,6 +86,16 @@ import metaconfig.*
   * With significant indentation, a token is aligned only if its line is
   * indented further than the line its statement begins on.
   *
+  * @param loose
+  *   A value `N` above 0 limits which tokens align. The formatter aligns a
+  *   token only if one of these holds for the spaces of the input where the
+  *   formatter pads the token:
+  *   - there are more than `N` spaces
+  *   - the text after them lines up with text on another line
+  *
+  * The tokens that the formatter aligns in one column of an alignment block
+  * line up together, even if the input has them in two groups.
+  *
   * @param stripMargin
   *   If set, indent lines with a strip-margin character in a multiline string
   *   constant relative to the opening quotes (or the strip-margin character if
@@ -97,6 +107,7 @@ case class Align(
     delayUntilSpace: Boolean = true,
     multiline: Align.Multiline = Align.Multiline.adjacent,
     atLineStart: Align.AtLineStart = Align.AtLineStart.none,
+    loose: Int = 0,
     stripMargin: Boolean = true,
     closeParenSite: Boolean = false,
     private val openBracketCallSite: Option[Boolean] = None,
