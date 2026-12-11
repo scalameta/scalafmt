@@ -78,7 +78,7 @@ class ScalafmtTest extends SharedFunSuiteBase {
     })
     def load() = Scalafmt
       .formatCode("object A", style.copy(runner = runner), filename = "A.scala")
-    assertEquals(load().config.maxColumn, 80)
+    assertEquals(load().config.maxColumn, 40)
   }
 
 }
