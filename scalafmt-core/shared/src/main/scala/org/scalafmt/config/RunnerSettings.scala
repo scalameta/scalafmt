@@ -24,7 +24,7 @@ case class RunnerSettings(
     maxStateVisits: Option[Int] = None,
     private[config] val dialect: NamedDialect = NamedDialect.default,
     private val dialectOverride: Conf.Obj = Conf.Obj.empty,
-    ignoreWarnings: Boolean = false,
+    ignoreWarnings: Seq[FailureKind] = Nil,
     fatalWarnings: Boolean = false,
     dialectFeatures: Seq[RunnerSettings.DialectFeature] = Nil,
 ) {

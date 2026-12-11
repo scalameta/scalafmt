@@ -3,9 +3,7 @@ package org.scalafmt.cli
 import org.scalafmt.Error.NoMatchingFiles
 import org.scalafmt.Versions.stable as stableVersion
 import org.scalafmt.cli.FileTestOps.*
-import org.scalafmt.config.{
-  ProjectFiles, ScalafmtConfig, ScalafmtConfigException,
-}
+import org.scalafmt.config.{ProjectFiles, ScalafmtConfig}
 import org.scalafmt.sysops.OsSpecific.*
 import org.scalafmt.sysops.PlatformRunOps.executionContext
 import org.scalafmt.sysops.{AbsoluteFile, PlatformCompat, PlatformFileOps}
@@ -803,23 +801,26 @@ trait CliTestBehavior {
 
     if (!isCore) test(s"parse error, ignoreWarnings=[parse]: $label") {
       def obtained = runOnFile("runner.ignoreWarnings = [parse]", parseError)()
-      intercept[ScalafmtConfigException](obtained)
+      obtained.map { case (exit, out) =>
+        assertEquals(out, "")
+        assertEquals(exit, ExitCode.Ok)
+      }
     }
 
     if (isCore) {
       test(s"parse error, ignoreWarnings=[parse]: $label")(
         runOnFile("runner.ignoreWarnings = [parse]", parseError)()
           .map { case (exit, out) =>
-            assertContains(out, "Type mismatch")
-            assertEquals(exit, ExitCode.UnexpectedError)
+            assertEquals(out, "")
+            assertEquals(exit, ExitCode.Ok)
           },
       )
 
       test(s"unclosed string literal, ignoreWarnings=[parse]: $label")(
         runOnFile("runner.ignoreWarnings = [parse]", unclosedString)()
           .map { case (exit, out) =>
-            assertContains(out, "Type mismatch")
-            assertEquals(exit, ExitCode.UnexpectedError)
+            assertEquals(out, "")
+            assertEquals(exit, ExitCode.Ok)
           },
       )
 
@@ -828,16 +829,16 @@ trait CliTestBehavior {
           s"$maxStateVisits\nrunner.ignoreWarnings = [parse]",
           formatError,
         )().map { case (exit, out) =>
-          assertContains(out, "Type mismatch")
-          assertEquals(exit, ExitCode.UnexpectedError)
+          assertEquals(out, "")
+          assertEquals(exit, ExitCode.Ok)
         },
       )
 
       test(s"parse error, ignoreWarnings=[format]: $label")(
         runOnFile("runner.ignoreWarnings = [format]", parseError)()
           .map { case (exit, out) =>
-            assertContains(out, "Type mismatch")
-            assertEquals(exit, ExitCode.UnexpectedError)
+            assertEquals(out, "")
+            assertEquals(exit, ExitCode.Ok)
           },
       )
 
@@ -846,24 +847,26 @@ trait CliTestBehavior {
           s"$maxStateVisits\nrunner.ignoreWarnings = [parse, format]",
           formatError,
         )().map { case (exit, out) =>
-          assertContains(out, "Type mismatch")
-          assertEquals(exit, ExitCode.UnexpectedError)
+          assertEquals(out, "")
+          assertEquals(exit, ExitCode.Ok)
         },
       )
 
       test(s"parse error, ignoreWarnings=[]: $label")(
         runOnFile("runner.ignoreWarnings = []", parseError)()
           .map { case (exit, out) =>
-            assertContains(out, "Type mismatch")
-            assertEquals(exit, ExitCode.UnexpectedError)
+            assertContains(out, s"foo.scala:2: error:$dialectError")
+            assertEquals(exit, ExitCode.ParseError)
           },
       )
 
       test(s"unparseable file among misformatted ones, ignoreWarnings=[parse]: $label")(
         unparseableAmongMisformatted("runner.ignoreWarnings = [parse]")("--test")
           .map { case (exit, out) =>
-            assertContains(out, "Type mismatch")
-            assertEquals(exit, ExitCode.UnexpectedError)
+            assertContains(out, "+object Bar {}")
+            assertContains(out, "+object Baz {}")
+            assertNotContains(out, "broken.scala")
+            assertEquals(exit, ExitCode.TestError)
           },
       )
 
@@ -871,8 +874,8 @@ trait CliTestBehavior {
         unparseableAmongMisformatted(
           "runner.ignoreWarnings = [parse]\nrunner.fatalWarnings = true",
         )("--test").map { case (exit, out) =>
-          assertContains(out, "Type mismatch")
-          assertEquals(exit, ExitCode.UnexpectedError)
+          assertNotContains(out, "broken.scala")
+          assertEquals(exit, ExitCode.TestError)
         },
       )
 
@@ -880,16 +883,17 @@ trait CliTestBehavior {
         unparseableAmongMisformatted("runner.ignoreWarnings = [parse]")(
           "--check",
         ).map { case (exit, out) =>
-          assertContains(out, "Type mismatch")
-          assertEquals(exit, ExitCode.UnexpectedError)
+          assertEquals(CliTest.countDiffs(out), 1)
+          assertNotContains(out, "broken.scala")
+          assertEquals(exit, ExitCode.TestError)
         },
       )
 
       test(s"parse error, ignoreWarnings=[parse], --stdout: $label")(
         runOnFile("runner.ignoreWarnings = [parse]", parseError)("--stdout")
           .map { case (exit, out) =>
-            assertContains(out, "Type mismatch")
-            assertEquals(exit, ExitCode.UnexpectedError)
+            assertEquals(out, "")
+            assertEquals(exit, ExitCode.Ok)
           },
       )
 
@@ -908,8 +912,9 @@ trait CliTestBehavior {
               |$parseError
               |""".stripMargin
         }().map { case (exit, out) =>
-          assertContains(out, "Type mismatch")
-          assertEquals(exit, ExitCode.UnexpectedError)
+          assertNotContains(out, "ignored.scala")
+          assertContains(out, s"reported.scala:2: error:$dialectError")
+          assertEquals(exit, ExitCode.ParseError)
         }
       }
 
@@ -926,7 +931,7 @@ trait CliTestBehavior {
               |object A {}
               |""".stripMargin,
         )().map { case (exit, out) =>
-          assertContains(out, "Type mismatch")
+          assertContains(out, "Invalid 'foo'")
           assertEquals(exit, ExitCode.UnexpectedError)
         }
       }

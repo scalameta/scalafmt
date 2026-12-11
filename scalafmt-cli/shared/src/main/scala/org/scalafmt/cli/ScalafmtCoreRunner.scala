@@ -68,7 +68,7 @@ object ScalafmtCoreRunner extends ScalafmtRunner {
     res.formatted match {
       case x: Formatted.Success => Right(x.formattedCode)
       case x: Formatted.Failure => Left(
-          if (res.config.runner.ignoreWarnings) ExitCode.Ok // do nothing
+          if (res.config.runner.ignoreWarnings.nonEmpty) ExitCode.Ok // do nothing
           else handleError(x.e),
         )
     }

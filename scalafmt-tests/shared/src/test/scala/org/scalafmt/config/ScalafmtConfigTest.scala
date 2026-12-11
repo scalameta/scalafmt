@@ -208,10 +208,33 @@ class ScalafmtConfigTest extends SharedFunSuiteBase {
     ))
   }
 
+  Seq(
+    "" -> Nil,
+    "runner.ignoreWarnings = false" -> Nil,
+    "runner.ignoreWarnings = no" -> Nil,
+    "runner.ignoreWarnings = off" -> Nil,
+    "runner.ignoreWarnings = \"false\"" -> Nil,
+    "runner.ignoreWarnings = []" -> Nil,
+    "runner.ignoreWarnings = true" -> Seq(FailureKind.parse, FailureKind.format),
+    "runner.ignoreWarnings = yes" -> Seq(FailureKind.parse, FailureKind.format),
+    "runner.ignoreWarnings = on" -> Seq(FailureKind.parse, FailureKind.format),
+    "runner.ignoreWarnings = \"true\"" ->
+      Seq(FailureKind.parse, FailureKind.format),
+    "runner.ignoreWarnings = [parse]" -> Seq(FailureKind.parse),
+    "runner.ignoreWarnings = [parse, format]" ->
+      Seq(FailureKind.parse, FailureKind.format),
+    "runner.ignoreWarnings = all" -> Seq(FailureKind.parse, FailureKind.format),
+  ).foreach { case (conf, expected) =>
+    test(s"runner.ignoreWarnings decoded: $conf")(assertEquals(
+      ScalafmtConfig.fromHoconString(conf).get.runner.ignoreWarnings,
+      expected,
+    ))
+  }
+
   test("runner.ignoreWarnings with an unknown value")(
     ScalafmtConfig.fromHoconString("runner.ignoreWarnings = [foo]") match {
       case x: Configured.NotOk =>
-        assert(clue(x.error.msg).contains("Type mismatch"))
+        assert(clue(x.error.msg).contains("Invalid 'foo'"))
       case x => fail(s"expected an error: $x")
     },
   )
@@ -221,17 +244,63 @@ class ScalafmtConfigTest extends SharedFunSuiteBase {
       val conf = ConfParsed.fromString(s"runner.ignoreWarnings = $value").conf
       assertEquals(
         conf.map(x => Conf.printHocon(ScalafmtConfig.decoder.convert(x))),
-        Configured.Ok("runner.ignoreWarnings = true"),
+        Configured.Ok(
+          """|runner.ignoreWarnings = [
+             |  parse
+             |  format
+             |]""".stripMargin,
+        ),
       )
     },
   )
 
+  Seq(
+    "runner.ignoreWarnings = true" ->
+      Some(Right(Seq(FailureKind.parse, FailureKind.format))),
+    "runner.ignoreWarnings = [parse]" -> Some(Right(Seq(FailureKind.parse))),
+    "runner.ignoreWarnings = all" ->
+      Some(Right(Seq(FailureKind.parse, FailureKind.format))),
+    "" -> None,
+  ).foreach { case (conf, expected) =>
+    test(s"ConfParsed.ignoreWarnings: $conf")(
+      assertEquals(ConfParsed.fromString(conf).ignoreWarnings, expected),
+    )
+  }
+
   test("ConfParsed.ignoreWarnings with an unknown value")(
     ConfParsed.fromString("runner.ignoreWarnings = [foo]")
       .ignoreWarnings match {
-      case Some(Left(msg)) => assert(clue(msg).contains("Type mismatch"))
+      case Some(Left(msg)) => assert(clue(msg).contains("Invalid 'foo'"))
       case x => fail(s"expected an error: $x")
     },
   )
+
+  Seq(Seq(FailureKind.parse) -> Conf.Lst(Conf.Str("parse")), Nil -> Conf.Lst(Nil))
+    .foreach { case (value, expected) =>
+      test(s"runner.ignoreWarnings encoded: $value") {
+        val runner = RunnerSettings.default.copy(ignoreWarnings = value)
+        RunnerSettings.encoder.write(runner) match {
+          case x: Conf.Obj =>
+            assertEquals(x.field("ignoreWarnings"), Some(expected))
+          case x => fail(s"expected an object: $x")
+        }
+      }
+    }
+
+  test("runner.ignoreWarnings in fileOverride") {
+    val config = ScalafmtConfig.fromHoconString(
+      """|fileOverride {
+         |  "glob:**/x.scala" {
+         |    runner.ignoreWarnings = [parse]
+         |  }
+         |}
+         |""".stripMargin,
+    ).get
+    assertEquals(config.runner.ignoreWarnings, Nil)
+    assertEquals(
+      config.getConfigFor("/a/x.scala").get.runner.ignoreWarnings,
+      Seq(FailureKind.parse),
+    )
+  }
 
 }

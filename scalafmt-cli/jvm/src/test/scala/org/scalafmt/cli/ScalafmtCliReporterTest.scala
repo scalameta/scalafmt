@@ -1,6 +1,5 @@
 package org.scalafmt.cli
 
-import org.scalafmt.config.ScalafmtConfigException
 import org.scalafmt.dynamic.exceptions.{PositionExceptionImpl, RangePosition}
 
 import java.io.{ByteArrayOutputStream, PrintStream}
@@ -64,12 +63,12 @@ class ScalafmtCliReporterTest extends FunSuite {
 
   test("ignoreWarnings = [parse]") {
     def obtained = outcomes("runner.ignoreWarnings = [parse]")
-    intercept[ScalafmtConfigException](obtained)
+    check(obtained)(ExitCode.Ok, ExitCode.Ok, ExitCode.Ok, ExitCode.Ok)
   }
 
   test("ignoreWarnings = [format]") {
     def obtained = outcomes("runner.ignoreWarnings = [format]")
-    intercept[ScalafmtConfigException](obtained)
+    check(obtained)(ExitCode.Ok, ExitCode.Ok, ExitCode.Ok, ExitCode.Ok)
   }
 
 }
