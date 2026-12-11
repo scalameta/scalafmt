@@ -1,5 +1,6 @@
 package org.scalafmt.cli
 
+import org.scalafmt.config.FailureKind
 import org.scalafmt.interfaces.*
 
 import java.io.{OutputStreamWriter, PrintWriter}
@@ -24,28 +25,33 @@ class ScalafmtCliReporter(options: CliOptions) extends ScalafmtReporter {
   }
 
   override def error(file: Path, message: String): Unit =
-    if (options.ignoreWarnings.isEmpty) {
+    if (!options.ignoreWarnings.contains(FailureKind.format)) {
       options.common.err.println(s"$message: $file")
       updateExitCode(ExitCode.UnexpectedError, file)
     }
   override final def error(file: Path, e: Throwable): Unit =
     updateExitCode(fail(e)(file), file)
   private[cli] final def fail(e: Throwable)(file: Path): ExitCode = {
+    val ignored = options.ignoreWarnings
     @tailrec
     def iter(e: Throwable): ExitCode = e match {
       case _: PositionException =>
-        options.common.err.println(s"${e.toString}: $file")
-        ExitCode.ParseError
+        if (ignored.contains(FailureKind.parse)) ExitCode.Ok
+        else {
+          options.common.err.println(s"${e.toString}: $file")
+          ExitCode.ParseError
+        }
       case _ =>
         val cause = e.getCause
         if (cause ne null) iter(cause)
+        else if (ignored.contains(FailureKind.format)) ExitCode.Ok
         else {
           new FailedToFormat(file.toString, e)
             .printStackTrace(options.common.err)
           ExitCode.UnexpectedError
         }
     }
-    if (options.ignoreWarnings.nonEmpty) ExitCode.Ok else iter(e)
+    iter(e)
   }
 
   override def excluded(file: Path): Unit = options.common.debug
