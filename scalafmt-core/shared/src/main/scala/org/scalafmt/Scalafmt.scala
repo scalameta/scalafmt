@@ -69,13 +69,14 @@ object Scalafmt {
         else sbtStyle.withDialect(dialects.Sbt, "sbt")
       } else style
     }
-    val styleTry =
-      if (filename == defaultFilename) Success(baseStyle)
-      else baseStyle.getConfigFor(filename).map(getStyleByFile)
-    styleTry.fold(
-      Formatted.Result(_, baseStyle),
-      x => Formatted.Result(doFormat(code, x, filename, range), x),
-    )
+    def formatWithStyle(style: ScalafmtConfig): Formatted.Result =
+      try Formatted.Result(doFormat(code, style, filename, range), style)
+      catch { case control.NonFatal(e) => Formatted.Result(e, style) }
+    if (filename == defaultFilename) formatWithStyle(baseStyle)
+    else baseStyle.getConfigFor(filename) match {
+      case Success(style) => formatWithStyle(getStyleByFile(style))
+      case Failure(e) => Formatted.Result(e, baseStyle)
+    }
   }
 
   private def doFormat(
