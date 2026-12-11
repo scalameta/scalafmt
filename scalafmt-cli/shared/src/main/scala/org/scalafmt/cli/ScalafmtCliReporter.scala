@@ -24,7 +24,7 @@ class ScalafmtCliReporter(options: CliOptions) extends ScalafmtReporter {
   }
 
   override def error(file: Path, message: String): Unit =
-    if (!options.ignoreWarnings) {
+    if (options.ignoreWarnings.isEmpty) {
       options.common.err.println(s"$message: $file")
       updateExitCode(ExitCode.UnexpectedError, file)
     }
@@ -45,7 +45,7 @@ class ScalafmtCliReporter(options: CliOptions) extends ScalafmtReporter {
           ExitCode.UnexpectedError
         }
     }
-    if (options.ignoreWarnings) ExitCode.Ok else iter(e)
+    if (options.ignoreWarnings.nonEmpty) ExitCode.Ok else iter(e)
   }
 
   override def excluded(file: Path): Unit = options.common.debug

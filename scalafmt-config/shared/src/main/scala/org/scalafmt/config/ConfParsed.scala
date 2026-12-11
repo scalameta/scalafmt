@@ -27,8 +27,8 @@ class ConfParsed(val conf: Configured[Conf]) extends AnyVal {
   def fatalWarnings: Option[Either[String, Boolean]] =
     getHoconValueOpt[Boolean]("runner", "fatalWarnings")
 
-  def ignoreWarnings: Option[Either[String, Boolean]] =
-    getHoconValueOpt[Boolean]("runner", "ignoreWarnings")
+  def ignoreWarnings: Option[Either[String, Seq[FailureKind]]] =
+    getHoconValueOpt[Seq[FailureKind]]("runner", "ignoreWarnings")
 
   def onTestFailure: Option[Either[String, String]] =
     getHoconValueOpt[String]("onTestFailure")

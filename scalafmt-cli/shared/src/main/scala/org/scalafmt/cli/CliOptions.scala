@@ -195,7 +195,7 @@ case class CliOptions(
   private[cli] def fatalWarnings: Boolean =
     getHoconValue(baseConfig.runner.fatalWarnings, _.fatalWarnings)
 
-  private[cli] def ignoreWarnings: Boolean =
+  private[cli] def ignoreWarnings: Seq[FailureKind] =
     getHoconValue(baseConfig.runner.ignoreWarnings, _.ignoreWarnings)
 
   private[cli] def onTestFailure: Option[String] =
