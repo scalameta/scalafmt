@@ -362,7 +362,7 @@ object Newlines {
         "afterInfixMaxCountPerExprForSome",
         "infix.termSite.maxCountPerExprForSome",
       ),
-      // deprecated since v3.11.6
+      // deprecated since v3.12.0
       SectionRename { case Conf.Str("unfold") => Conf.Str("unfoldMultiline") }(
         "beforeMultiline",
         "beforeBody",

@@ -802,8 +802,8 @@ trait CliTestBehavior {
     if (!isCore) test(s"parse error, ignoreWarnings=[parse]: $label") {
       def obtained = runOnFile("runner.ignoreWarnings = [parse]", parseError)()
       obtained.map { case (exit, out) =>
-        assertEquals(out, "")
-        assertEquals(exit, ExitCode.Ok)
+        assertContains(out, ".scalafmt.conf")
+        assertEquals(exit, ExitCode.UnexpectedError)
       }
     }
 
@@ -829,16 +829,16 @@ trait CliTestBehavior {
           s"$maxStateVisits\nrunner.ignoreWarnings = [parse]",
           formatError,
         )().map { case (exit, out) =>
-          assertEquals(out, "")
-          assertEquals(exit, ExitCode.Ok)
+          assertContains(out, "Search state exploded")
+          assertEquals(exit, ExitCode.UnexpectedError)
         },
       )
 
       test(s"parse error, ignoreWarnings=[format]: $label")(
         runOnFile("runner.ignoreWarnings = [format]", parseError)()
           .map { case (exit, out) =>
-            assertEquals(out, "")
-            assertEquals(exit, ExitCode.Ok)
+            assertContains(out, s"foo.scala:2: error:$dialectError")
+            assertEquals(exit, ExitCode.ParseError)
           },
       )
 

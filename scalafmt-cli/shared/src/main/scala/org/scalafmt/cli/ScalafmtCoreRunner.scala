@@ -55,22 +55,26 @@ object ScalafmtCoreRunner extends ScalafmtRunner {
       scalafmtConfig: ScalafmtConfig,
   ): Either[ExitCode, String] = {
     @tailrec
-    def handleError(e: Throwable): ExitCode = e match {
-      case Error.WithCode(e, _) => handleError(e)
+    def handleError(e: Throwable, ignored: Seq[FailureKind]): ExitCode = e match {
+      case Error.WithCode(e, _) => handleError(e, ignored)
       case _: ParseException | _: TokenizeException =>
-        options.common.err.println(e.toString)
-        ExitCode.ParseError
+        if (ignored.contains(FailureKind.parse)) ExitCode.Ok
+        else {
+          options.common.err.println(e.toString)
+          ExitCode.ParseError
+        }
       case e =>
-        new FailedToFormat(path, e).printStackTrace(options.common.err)
-        ExitCode.UnexpectedError
+        if (ignored.contains(FailureKind.format)) ExitCode.Ok
+        else {
+          new FailedToFormat(path, e).printStackTrace(options.common.err)
+          ExitCode.UnexpectedError
+        }
     }
     val res = Scalafmt.formatCode(code, scalafmtConfig, options.range, path)
     res.formatted match {
       case x: Formatted.Success => Right(x.formattedCode)
-      case x: Formatted.Failure => Left(
-          if (res.config.runner.ignoreWarnings.nonEmpty) ExitCode.Ok // do nothing
-          else handleError(x.e),
-        )
+      case x: Formatted.Failure =>
+        Left(handleError(x.e, res.config.runner.ignoreWarnings))
     }
   }
 

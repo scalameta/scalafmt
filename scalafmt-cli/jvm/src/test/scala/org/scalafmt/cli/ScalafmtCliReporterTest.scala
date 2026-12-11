@@ -63,12 +63,22 @@ class ScalafmtCliReporterTest extends FunSuite {
 
   test("ignoreWarnings = [parse]") {
     def obtained = outcomes("runner.ignoreWarnings = [parse]")
-    check(obtained)(ExitCode.Ok, ExitCode.Ok, ExitCode.Ok, ExitCode.Ok)
+    check(obtained)(
+      ExitCode.Ok,
+      ExitCode.Ok,
+      ExitCode.UnexpectedError,
+      ExitCode.UnexpectedError,
+    )
   }
 
   test("ignoreWarnings = [format]") {
     def obtained = outcomes("runner.ignoreWarnings = [format]")
-    check(obtained)(ExitCode.Ok, ExitCode.Ok, ExitCode.Ok, ExitCode.Ok)
+    check(obtained)(
+      ExitCode.ParseError,
+      ExitCode.ParseError,
+      ExitCode.Ok,
+      ExitCode.Ok,
+    )
   }
 
 }

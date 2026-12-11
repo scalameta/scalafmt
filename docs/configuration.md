@@ -1584,12 +1584,12 @@ was disabled since the parameter's introduction in v2.5.0.
 This flag controls whether to include multiline statements in the search for
 tokens to align, with the following values:
 
-- (since v3.11.6) `adjacent`: align tokens only on adjacent lines (was: `false`)
-- (since v3.11.6) `all`: align consecutive statements even if tokens to align are not on adjacent lines (was: `true`)
-- (since v3.11.6) `none`: a multiline statement contributes no token to align
+- (since v3.12.0) `adjacent`: align tokens only on adjacent lines (was: `false`)
+- (since v3.12.0) `all`: align consecutive statements even if tokens to align are not on adjacent lines (was: `true`)
+- (since v3.12.0) `none`: a multiline statement contributes no token to align
   by, and a line left with none interrupts the alignment block; this was
   roughly the behaviour before v3.9.7
-- (since v3.11.6) `skip`: the same, except the block runs on to the next blank
+- (since v3.12.0) `skip`: the same, except the block runs on to the next blank
   line, so the lines on either side still align with each other
 
 > Since v2.5.0.
@@ -1674,7 +1674,7 @@ trait A {
 
 This parameter controls if and when to consider for alignment tokens at the start of a line.
 
-> Since v3.11.6.
+> Since v3.12.0.
 
 It takes the following values:
 
@@ -2238,7 +2238,7 @@ package core {
 
 ### `newlines.beforeBody`
 
-> Since v3.11.6
+> Since v3.12.0
 
 This parameter controls whether to force a new line before the body of
 `case/if/else/while/for/try/catch/finally/def/val` and how to format it if the
@@ -2437,7 +2437,7 @@ same values as [`newlines.source`](#newlinessource).
 
 ### `newlines.keywordAfterCurly`
 
-> Since v3.11.6
+> Since v3.12.0
 
 This parameter controls whether to break between a closing curly brace and a
 keyword which continues the same statement: `then` and `else` in `if`,
@@ -4841,7 +4841,7 @@ The following [presets](#presets) are available for the `rewrite.scala3` section
 
 - `preset = common`: intends to approximate the
   [common style recommendation](https://contributors.scala-lang.org/t/towards-a-common-scala-style-recommendation/7383)
-  - as of v3.11.6, it includes:
+  - as of v3.12.0, it includes:
     - `rewrite.scala3.convertToNewSyntax = true`
     - `rewrite.scala3.newSyntax.deprecated = false`
     - `rewrite.scala3.endMarker.remove.blankGaps.min = 1`
@@ -4917,7 +4917,7 @@ The section contains the following settings (available since v3.8.1):
     - an [interval](#rewritescala3-interval-checks) parameter,
       applied to the number of blank-line gaps within the region
     - `remove.maxBlankGaps` was used earlier for `remove.blankGaps.max`
-  - (since v3.11.6) `insert.includeOwners`, `insert.excludeOwners`
+  - (since v3.12.0) `insert.includeOwners`, `insert.excludeOwners`
     - list of owners to match on (see [`align.tokens`](#aligntokens)), if non-empty
     - an owner refers to a tree which owns the region, such as `Term.If`,
       `Term.Match`, `Defn.Def`, or `Case`
@@ -4937,7 +4937,7 @@ The section contains the following settings (available since v3.8.1):
     - an [interval](#rewritescala3-interval-checks) parameter,
       applied to the number of blank-line gaps between the braces
     - before v3.11.2, `remove.maxBlankGaps` was used instead of `remove.blankGaps.max`
-  - (since v3.11.6) `remove.includeOwners`, `remove.excludeOwners`
+  - (since v3.12.0) `remove.includeOwners`, `remove.excludeOwners`
     - see `insert.includeOwners` and `insert.excludeOwners` above
   - if `preferInsert = true`, these values will be decreased, if necessary,
     to be less than those in `insert` section
@@ -5052,7 +5052,7 @@ Separation between parameter groups are indented by two spaces less than
 > maxColumn value in width or if the number of arguments to the method exceeds
 > the [`verticalMultiline.arityThreshold`](#verticalmultilinearitythreshold).
 
-> Since v3.11.6, it skips the parameters of an anonymous function which
+> Since v3.12.0, it skips the parameters of an anonymous function which
 > declare no types, as they read as a tuple rather than a parameter list.
 
 ```scala mdoc:scalafmt
@@ -5635,6 +5635,60 @@ no change will be applied.
 
 Currently, supports scala binary versions 2.10-2.13 as well as 3; also, if the version
 is major scala 2 (i.e., `scala-2`), will select the scala 2.13 dialect.
+
+### `runner.fatalWarnings`
+
+> CLI-only parameter
+
+```scala mdoc:defaults
+runner.fatalWarnings
+```
+
+This parameter controls whether scalafmt CLI will exit with a non-zero code
+if it emits a warning on failure. Currently, this only applies to test runs
+(those with `--test` or `--check`), and only to parsing failures.
+
+If [`runner.ignoreWarnings`](#runnerignorewarnings) lists `parse`, this setting
+has no effect.
+
+### `runner.ignoreWarnings`
+
+> CLI-only parameter
+
+```scala mdoc:defaults
+runner.ignoreWarnings
+```
+
+This setting controls whether scalafmt emits or suppresses failures it
+encounters during processing of a file.
+
+This setting is used only by the CLI, not the formatter engine, therefore:
+
+- it might be ignored outside of the CLI, and
+- the options it supports depend on the versions of both the CLI and the
+  formatter engine that `version` selects.
+
+#### `runner.ignoreWarnings`: since v3.12.0
+
+Accepts a list of possible modes of file-processing failure:
+
+- `parse`: ignores when scalameta fails to tokenize or parse
+- `format`: any other failure to format the file, such as
+  [`Search state exploded`](#search-state-exploded)
+
+Instead of a list, `runner.ignoreWarnings = all` selects all of them.
+
+For example, if a project might be using experimental scala syntax that
+scalameta is not yet aware of (or the dialect setting is wrong for it),
+use this to skip such files silently:
+
+```conf
+runner.ignoreWarnings = [parse]
+```
+
+#### `runner.ignoreWarnings`: since v0.6.0
+
+The parameter took a boolean value, with `true` meaning to ignore all warnings.
 
 ### `fileOverride`
 

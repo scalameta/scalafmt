@@ -389,7 +389,7 @@ class DynamicSuite extends FunSuite {
           wrappedLiteral.replaceAll("  +", " ").trim + "\n",
           path,
         )
-        // since scalameta v4.17.4 (in v3.11.6), literal types parse in every dialect
+        // since scalameta v4.17.4 (in v3.12.0), literal types parse in every dialect
         val okWrappedLiteral = ver.major >= 2 &&
           (ver.cmp(3, 11, 5) > 0 || !isSbt && scalaVersion >= "213")
         if (okWrappedLiteral) assertIsWrappedLiteralSuccess()
