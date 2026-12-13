@@ -480,7 +480,13 @@ object OptionalBraces {
       case t: Tree.WithEnumeratorsBlock if isSeqMulti(t.enums) =>
         val x = t.enumsBlock
         if (WithStats.skip(nft, x.enums.head)) null
-        else new WithStats(x.enums.last, t, nlOnly = false)
+        else {
+          val last = ftoks.getLast(x)
+          /* a comment line at the end belongs to the enumerators' region, as the
+           * parser reads it */
+          val body = if (last.left.is[T.Comment]) x else x.enums.last
+          new WithStats(body, t, nlOnly = false)
+        }
       case _ => null
     }
   }
