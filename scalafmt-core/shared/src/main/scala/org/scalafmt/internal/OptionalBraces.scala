@@ -832,7 +832,7 @@ object OptionalBraces {
   )(implicit ftoks: FormatTokens): Boolean = {
     import ftoks.*
     val thenp = tree.thenp
-    val before = tokenJustBefore(thenp)
+    val before = tokenJustBeforeWithBraces(thenp)
     prevNonComment(before).left match {
       case _: T.KwThen => true
       case _: T.LeftBrace => false
@@ -849,7 +849,7 @@ object OptionalBraces {
       tree: Term.If,
   )(implicit ftoks: FormatTokens): Boolean = {
     val elsep = tree.elsep
-    !ftoks.getHead(elsep).left.is[T.LeftBrace] &&
+    !ftoks.tokenJustBeforeWithBraces(elsep).right.is[T.LeftBrace] &&
     (elsep match {
       case t: Term.If => isThenPWithOptionalBraces(t) ||
         !ifWithoutElse(t) && isElsePWithOptionalBraces(t)

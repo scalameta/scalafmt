@@ -260,10 +260,12 @@ class InfixSplits(
       case t: Pat => getFullPat(t)
       case t => t
     }
+    // alone in inserted braces, as in a braced block of a single statement
+    def isInBraces = ftoks.getLeftIfInInsertedBlock(full) ne null
     def allowNoIndent(cfg: IndentOperator) = cfg.exemptScope.forall {
-      case Exempt.oldTopLevel => isOldTopLevel(full)
-      case Exempt.aloneEnclosed => isAloneEnclosed(full)
-      case Exempt.aloneArgOrBody => isAloneArgOrBody(full)
+      case Exempt.oldTopLevel => isOldTopLevel(full) || isInBraces
+      case Exempt.aloneEnclosed => isAloneEnclosed(full) || isInBraces
+      case Exempt.aloneArgOrBody => isAloneArgOrBody(full) || isInBraces
       case Exempt.notAssign => isAfterOp && !isAssignmentOp
       case Exempt.notWithinAssign => !isAssignmentOp &&
         // fullInfix itself is never an assignment

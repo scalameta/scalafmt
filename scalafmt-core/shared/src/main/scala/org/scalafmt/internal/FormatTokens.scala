@@ -248,17 +248,57 @@ class FormatTokens(leftTok2tok: FormatTokens.TokenToIndexMap)(val arr: Array[FT]
     case _ => Right(curr)
   }
 
+  // stop before inserted braces; see getLeftIfInInsertedBlock
   @tailrec
   final def getOnOrBeforeOwned(ft: FT, tree: Tree): FT = {
     val prevFt = prevNonCommentBefore(ft)
     if (prevFt == ft || prevFt.meta.leftOwner != tree) ft
+    else if (prevFt.left.is[T.LeftBrace] && (null ne asNonBlockTerm(tree))) ft
     else getOnOrBeforeOwned(prevFt, tree)
+  }
+
+  private def asNonBlockTerm(tree: Tree): Term = tree match {
+    case _: Tree.Block => null
+    case t: Term => t
+    case _ => null
+  }
+
+  private def getLeftIfInInsertedBlock(tree: Term): FT = {
+    val head = getRawHead(tree)
+    if (head eq null) null else getInsertedLeftBraceBefore(head, tree)
+  }
+
+  def getLeftIfInInsertedBlock(tree: Tree): FT = {
+    val term = asNonBlockTerm(tree) // block would own the braces
+    if (null eq term) null else getLeftIfInInsertedBlock(term)
+  }
+
+  def isBlockOrInInsertedBlock(tree: Tree): Boolean = tree match {
+    case _: Tree.Block => true
+    case t: Term => getLeftIfInInsertedBlock(t) ne null
+    case _ => false
+  }
+
+  @tailrec
+  private def getInsertedLeftBraceBefore(ft: FT, tree: Tree): FT = {
+    val prevFt = prevNonCommentBefore(ft)
+    // assume that only an inserted brace can be owned by tree yet come before it
+    if ((prevFt eq ft) || (prevFt.leftOwner ne tree)) null
+    else if (prevFt.left.is[T.LeftBrace]) prevFt
+    else getInsertedLeftBraceBefore(prevFt, tree)
+  }
+
+  def isRightIfInInsertedBlock(ft: FT, tree: Tree): Boolean = {
+    val lb = getLeftIfInInsertedBlock(tree)
+    (lb ne null) && (matchingLeftOrNull(ft) eq lb)
   }
 
   /** Whether `ft.left` belongs to `tree` in the formatted output. */
   private def isLeftWithin(ft: FT, tree: Tree): Boolean = {
     val owner = ft.leftOwner
-    (owner eq tree) || ft.left.is[T.RightBrace] && {
+    if (owner eq tree)
+      !(ft.left.is[T.RightBrace] && isRightIfInInsertedBlock(ft, tree))
+    else ft.left.is[T.RightBrace] && {
       val last = findLastVisibleTokenOrNull(owner)
       @tailrec
       def iter(t: Tree): Boolean = t.parent match {
@@ -345,6 +385,20 @@ class FormatTokens(leftTok2tok: FormatTokens.TokenToIndexMap)(val arr: Array[FT]
   }
   def tokenJustBefore(trees: Seq[Tree]): FT =
     if (trees.isEmpty) null else tokenJustBefore(trees.head)
+
+  /** `tokenJustBefore(tree)`, or the token before the braces inserted around
+    * `tree`
+    */
+  def tokenJustBeforeWithBraces(tree: Tree): FT = {
+    val head = getHead(tree)
+    if (head eq null) null
+    else prev {
+      val lb =
+        if (null eq asNonBlockTerm(tree)) null
+        else getInsertedLeftBraceBefore(head, tree)
+      if (lb eq null) head else lb
+    }
+  }
 
   def isTokenHeadOf(tok: T, tree: Tree): Boolean = {
     val head = getHead(tree)
