@@ -1530,6 +1530,28 @@ class a(vi: Int, vs: String):
       this(vi, "")
       foo
    end this
+<<< end marker after a `def` whose body ends with one-arg braces to parens
+maxColumn = 21
+rewrite.rules = [RedundantBraces]
+rewrite.redundantBraces.oneStatApply.parensMaxSpan = 500
+rewrite.scala3.insertEndMarkerMinLines = 2
+===
+object a:
+  def f =
+    val x = 1
+    g {
+      h(aaaa, bbbb)
+    }
+  def h = 2
+>>>
+object a:
+   def f =
+      val x = 1
+      g(
+        h(aaaa, bbbb)
+      )
+   end f
+   def h = 2
 <<< rewrite to new syntax with nested if-else
 runner.parser = source
 rewrite.scala3.insertEndMarkerMinLines = 6
@@ -3671,6 +3693,53 @@ object a {
     finally {
       a
     }
+  }
+}
+<<< insert braces around a for-do body, enumerators in parens with `)` on its own line
+maxColumn = 17
+rewrite.insertBraces.minLines = 3
+rewrite.insertBraces.allBlocks = true
+rewrite.scala3.convertToNewSyntax = true
+rewrite.scala3.removeOptionalBraces = no
+indent.significant = null
+===
+object a {
+  for (
+    x <- xs;
+    y <- ys
+  )
+    g(aaaa, bbbb)
+}
+>>>
+object a {
+  for
+    x <- xs;
+    y <- ys
+  do {
+    g(aaaa, bbbb)
+  }
+}
+<<< insert braces around a for-do body, enumerators in parens with `)` after the last
+maxColumn = 17
+rewrite.insertBraces.minLines = 3
+rewrite.insertBraces.allBlocks = true
+rewrite.scala3.convertToNewSyntax = true
+rewrite.scala3.removeOptionalBraces = no
+indent.significant = null
+===
+object a {
+  for (
+    x <- xs;
+    y <- ys)
+    g(aaaa, bbbb)
+}
+>>>
+object a {
+  for
+    x <- xs;
+    y <- ys
+  do {
+    g(aaaa, bbbb)
   }
 }
 <<< #2019 function
@@ -18231,4 +18300,424 @@ object a {
         h(x) // c
       }
     }
+}
+<<< for-yield, `=` last with the value on the next line, a comment line after the value
+object a:
+  def f =
+    for
+      x <- xs
+      y =
+        s != c
+        // c
+    yield y
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,8 +1,8 @@
+ object a:
+    def f =
+      for
+         x <- xs
+         y =
+           s != c
+-        // c
++     // c
+      yield y
+<<< for-do, `<-` last with the value on the next line, a comment line after the value
+object a:
+  def f =
+    for
+      x <- xs
+      y <-
+        ys
+        // c
+    do g(y)
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,8 +1,8 @@
+ object a:
+    def f =
+      for
+         x <- xs
+         y <-
+           ys
+-        // c
++     // c
+      do g(y)
+<<< for-yield, last enumerator on one line, a comment line at the enumerator indent
+object a:
+  def f =
+    for
+      x <- xs
+      y <- ys
+      // c
+    yield y
+>>>
+object a:
+   def f =
+     for
+        x <- xs
+        y <- ys
+     // c
+     yield y
+<<< for-yield, last enumerator on one line, a comment line at the indent of `for`
+object a:
+  def f =
+    for
+      x <- xs
+      y <- ys
+    // c
+    yield y
+>>>
+object a:
+   def f =
+     for
+        x <- xs
+        y <- ys
+     // c
+     yield y
+<<< for-yield after `def f = for`, a guard last, a comment line at the enumerator indent
+object a:
+  def f = for
+    x <- xs
+    if p(x)
+    // c
+  yield x
+>>>
+object a:
+   def f = for
+      x <- xs
+      if p(x)
+   // c
+   yield x
+<<< for-yield after `def f = for`, a guard last, a comment line at the indent of `yield`
+object a:
+  def f = for
+    x <- xs
+    if p(x)
+  // c
+  yield x
+>>>
+object a:
+   def f = for
+      x <- xs
+      if p(x)
+   // c
+   yield x
+<<< for-yield, `=` in the middle with the value on the next line, a comment line after the value
+object a:
+  def f =
+    for
+      x <- xs
+      y =
+        s != c
+        // c
+      z <- zs
+    yield y
+>>>
+object a:
+   def f =
+     for
+        x <- xs
+        y =
+          s != c
+        // c
+        z <- zs
+     yield y
+<<< for-yield, `=` last with the value on the next line
+object a:
+  def f =
+    for
+      x <- xs
+      y =
+        s != c
+    yield y
+>>>
+object a:
+   def f =
+     for
+        x <- xs
+        y =
+          s != c
+     yield y
+<<< for-yield, last enumerator on one line with a comment after it
+object a:
+  def f =
+    for
+      x <- xs
+      y <- ys // c
+    yield y
+>>>
+object a:
+   def f =
+     for
+        x <- xs
+        y <- ys // c
+     yield y
+<<< for-yield in braces, a comment line before `}`, removing optional braces
+rewrite.scala3.removeOptionalBraces = yes
+===
+object a:
+  def f =
+    for {
+      x <- xs
+      y <- ys
+      // c
+    } yield y
+>>>
+object a:
+   def f =
+     for
+        x <- xs
+        y <- ys
+     // c
+     yield y
+<<< for-yield in braces, a comment line at column 0 before `}`, removing optional braces
+rewrite.scala3.removeOptionalBraces = yes
+===
+object a:
+  def f =
+    for {
+      x <- xs
+      y <- ys
+//      z <- zs
+    } yield y
+>>>
+object a:
+   def f =
+     for
+        x <- xs
+        y <- ys
+//      z <- zs
+     yield y
+<<< for-yield in braces, a comment line at the indent of `for` before `}`, removing optional braces
+rewrite.scala3.removeOptionalBraces = yes
+===
+object a:
+  def f =
+    for {
+      x <- xs
+      y <- ys
+    // z <- zs
+    } yield y
+>>>
+object a:
+   def f =
+     for
+        x <- xs
+        y <- ys
+     // z <- zs
+     yield y
+<<< for-yield in parens, a comment line before `)`, converting to new syntax
+rewrite.scala3.convertToNewSyntax = true
+===
+object a:
+  def f =
+    for (
+      x <- xs;
+      y <- ys
+      // c
+    ) yield y
+>>>
+object a:
+   def f =
+     for
+        x <- xs;
+        y <- ys
+     // c
+     yield y
+<<< for-do in braces, a comment line before `}`, converting to new syntax and removing optional braces
+rewrite.scala3.convertToNewSyntax = true
+rewrite.scala3.removeOptionalBraces = yes
+===
+object a:
+  def f =
+    for {
+      x <- xs
+      y <- ys
+      // c
+    } g(y)
+>>>
+object a:
+   def f =
+     for
+        x <- xs
+        y <- ys
+     // c
+     do g(y)
+<<< for-do in braces, a comment line at column 0 before `}`, converting to new syntax and removing optional braces
+rewrite.scala3.convertToNewSyntax = true
+rewrite.scala3.removeOptionalBraces = yes
+===
+object a:
+  def f =
+    for {
+      x <- xs
+      y <- ys
+//      z <- zs
+    } g(y)
+>>>
+object a:
+   def f =
+     for
+        x <- xs
+        y <- ys
+//      z <- zs
+     do g(y)
+<<< for-do in braces, a comment line at the indent of `for` before `}`, converting to new syntax and removing optional braces
+rewrite.scala3.convertToNewSyntax = true
+rewrite.scala3.removeOptionalBraces = yes
+===
+object a:
+  def f =
+    for {
+      x <- xs
+      y <- ys
+    // z <- zs
+    } g(y)
+>>>
+object a:
+   def f =
+     for
+        x <- xs
+        y <- ys
+     // z <- zs
+     do g(y)
+<<< for-do in parens, a comment line before `)`, converting to new syntax and removing optional braces
+rewrite.scala3.convertToNewSyntax = true
+rewrite.scala3.removeOptionalBraces = yes
+===
+object a:
+  def f =
+    for (
+      x <- xs;
+      y <- ys
+      // c
+    ) g(y)
+>>>
+object a:
+   def f =
+     for
+        x <- xs;
+        y <- ys
+     // c
+     do g(y)
+<<< for-do in parens with `{` right after `)`, converting to new syntax and removing optional braces
+rewrite.scala3.convertToNewSyntax = true
+rewrite.scala3.removeOptionalBraces = yes
+===
+object a:
+  def f =
+    for (x <- xs){
+      g(x)
+      h(x)
+    }
+>>>
+object a:
+   def f =
+     for x <- xs do
+        g(x)
+        h(x)
+<<< for-do in parens with `{` right after `)`, a comment line before `)`, converting to new syntax and removing optional braces
+rewrite.scala3.convertToNewSyntax = true
+rewrite.scala3.removeOptionalBraces = yes
+===
+object a:
+  def f =
+    for (
+      x <- xs;
+      y <- ys
+      // c
+    ){
+      g(y)
+      h(y)
+    }
+>>>
+object a:
+   def f =
+     for
+        x <- xs;
+        y <- ys
+     // c
+     do
+        g(y)
+        h(y)
+<<< for-do in braces, converting to new syntax and removing optional braces
+rewrite.scala3.convertToNewSyntax = true
+rewrite.scala3.removeOptionalBraces = yes
+===
+object a:
+  def f =
+    for {
+      x <- xs
+      y <- ys
+    } g(y)
+>>>
+object a:
+   def f =
+     for
+        x <- xs
+        y <- ys
+     do g(y)
+<<< for-do in braces, the last enumerator with a comment after it, converting to new syntax and removing optional braces
+rewrite.scala3.convertToNewSyntax = true
+rewrite.scala3.removeOptionalBraces = yes
+===
+object a:
+  def f =
+    for {
+      x <- xs
+      y <- ys // c
+    } g(y)
+>>>
+object a:
+   def f =
+     for
+        x <- xs
+        y <- ys // c
+     do g(y)
+<<< for-yield with a blank line among the enumerators, a comment line after the last, inserting braces
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
+===
+object a:
+  def f =
+    for
+      x <- xs
+
+      y <- ys
+      // c
+    yield y
+>>>
+object a {
+  def f =
+    for {
+      x <- xs
+
+      y <- ys
+    }
+    // c
+    yield y
+}
+<<< for-yield with a blank line among the enumerators, the last with a comment after it, inserting braces
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
+===
+object a:
+  def f =
+    for
+      x <- xs
+
+      y <- ys // c
+    yield y
+>>>
+object a {
+  def f =
+    for {
+      x <- xs
+
+      y <- ys // c
+    }
+    yield y
 }

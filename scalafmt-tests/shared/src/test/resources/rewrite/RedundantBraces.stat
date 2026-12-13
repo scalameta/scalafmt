@@ -391,6 +391,39 @@ object a {
     e + f
   )
 }
+<<< one-arg braces to parens, a `val` whose argument does not fit
+maxColumn = 20
+rewrite.redundantBraces.oneStatApply.parensMaxSpan = 500
+===
+object a {
+  val a = f { g(aaaa, bbbb) }
+}
+>>>
+object a {
+  val a = f(
+    g(aaaa, bbbb)
+  )
+}
+<<< one-arg braces to parens, the right side of an infix
+rewrite.redundantBraces.oneStatApply.parensMaxSpan = 500
+===
+object a {
+  val a = b + f { x }
+}
+>>>
+object a {
+  val a = b + f(x)
+}
+<<< one-arg braces to parens, inside parens
+rewrite.redundantBraces.oneStatApply.parensMaxSpan = 500
+===
+object a {
+  g((f { x }), y)
+}
+>>>
+object a {
+  g((f(x)), y)
+}
 <<< #1027 3.1: with align
 align.preset = more
 ===
@@ -1512,6 +1545,19 @@ class a(vi: Int, vs: String) {
 
   def this(vi: Int) =
     this(vi, "")
+}
+<<< procedure-style secondary ctor, the call does not fit after `=`
+maxColumn = 30
+newlines.beforeOpenParenDefnSite = unfold
+rewrite.redundantBraces.defnBodies = all
+===
+class a(vi: Int, vs: String) {
+  def this(a: Int) { this(a, bbbb, cccc) }
+}
+>>>
+class a(vi: Int, vs: String) {
+  def this(a: Int) =
+    this(a, bbbb, cccc)
 }
 <<< procedure-style method
 class a(vi: Int, vs: String) {
