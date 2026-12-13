@@ -658,11 +658,35 @@ object Imports extends RewriteFactory {
       " " * (comment.start - prev.end)
     }
 
+    /** Returns the indentation of the line that holds the token. */
+    protected final def getIndent(tok: T): String = {
+      @tailrec
+      def iter(off: Int, nonWs: T): String =
+        if (off == 0) ""
+        else {
+          val nextOff = off - 1
+          ctx.tokens(nextOff) match {
+            case t: T.AtEOL => t.input.text.substring(t.end, nonWs.start)
+            case _: T.Whitespace => iter(nextOff, nonWs)
+            case t => iter(nextOff, t)
+          }
+        }
+      iter(ctx.tokenTraverser.getIndex(tok), tok)
+    }
+
     private val eol = LineEndings
       .eol(ctx.style.lineEndings.contains(LineEndings.windows))
 
     protected implicit class ImplicitStringBuilder(private val sb: StringBuilder) {
       def appendNL: StringBuilder = sb.append(eol)
+
+      /** Appends the comment as a line at the indentation; a column-0 comment
+        * keeps column 0. The source provides the indentation of the first line.
+        */
+      def appendCommentLine(comment: T, indent: String): StringBuilder = {
+        if (sb.nonEmpty && comment.pos.startColumn != 0) sb.append(indent)
+        sb.append(comment.text).appendNL
+      }
     }
 
   }
@@ -981,21 +1005,7 @@ object Imports extends RewriteFactory {
     }
 
     private def processImports(stats: Iterable[ImportExportStat]): String = {
-      val indent = {
-        @tailrec
-        def iter(off: Int, nonWs: T): String =
-          if (off == 0) ""
-          else {
-            val nextOff = off - 1
-            ctx.tokens(nextOff) match {
-              case t: T.AtEOL => t.input.text.substring(t.end, nonWs.start)
-              case _: T.Whitespace => iter(nextOff, nonWs)
-              case t => iter(nextOff, t)
-            }
-          }
-        val head = TreeOps.headTokenOrNull(stats.head)
-        iter(ctx.tokenTraverser.getIndex(head), head)
-      }
+      val indent = getIndent(TreeOps.headTokenOrNull(stats.head))
       val folding = settings.removeRedundantSelectors ||
         (ctx.style.importSelectorsRewrite eq Newlines.fold)
       val foldMap = mutable.LinkedHashMap
@@ -1027,10 +1037,7 @@ object Imports extends RewriteFactory {
       val sb = new StringBuilder()
       @inline
       def appendIndent(): Unit = if (sb.nonEmpty) sb.append(indent)
-      def appendComment(token: T) = {
-        if (token.pos.startColumn != 0) appendIndent()
-        sb.append(token.text).appendNL
-      }
+      def appendComment(token: T) = sb.appendCommentLine(token, indent)
       def processImporteeComments(
           appendTailComment: T => Unit,
       )(tree: Importee): Unit = tree.parent match {
