@@ -938,14 +938,13 @@ object OptionalBraces {
     import ftoks.*
     if (!style.dialect.allowSignificantIndentation) return null
 
-    val head = headTokenOrNull(tree)
-    val hft = after(head)
-    if (hft.left.eq(head) && tree.is[Term.Block] && !split.isNL) return null
-
-    val beg = getOnOrBeforeOwned(hft, tree)
+    val beg = getHead(tree)
+    if (tree.is[Term.Block] && !isWithoutBraces(tree, beg) && !split.isNL)
+      return null
     val end = getLastNonTrivial(tree)
+
     val close = getClosingIfWithinParens(end)(beg)
-    val kw = next(if (close eq null) end else next(close))
+    val kw = nextAfterNonComment(if (close eq null) end else next(close))
     if (!kw.left.is[A]) return null
 
     val indent = style.indent.ctrlSite.getOrElse(style.indent.getSignificant)

@@ -17602,7 +17602,7 @@ object a:
 object a:
    def f(sym: Symbol)(using Context) =
      if sym.isAllOf(PrivateParamAccessor, butNot = Mutable) &&
-     !sym.info.isInstanceOf[ExprType] // call-by name
+        !sym.info.isInstanceOf[ExprType] // call-by name
      then forwardParamAccessor(sym)
      else sym
 <<< if-then, infix line in cond, comment lines before then
@@ -17618,8 +17618,8 @@ object a:
 object a:
    def f(idx: Int, hole: Int) =
      if isDense || index(eidx - (hole + 2)) > index(idx - (hole + 2))
-     // entry `e` at `idx` can move unless `index(hash(e))` is in
-     // the (ring-)interval [hole + 2 .. idx]
+        // entry `e` at `idx` can move unless `index(hash(e))` is in
+        // the (ring-)interval [hole + 2 .. idx]
      then move(idx, hole)
 <<< else-if-then, infix line in cond, trailing comment before then
 object a:
@@ -17634,7 +17634,7 @@ object a:
    def f(sym: Symbol)(using Context) =
      if sym.isTerm then checkTerm(sym)
      else if sym.isType && sym.owner.isClass && !sym.owner.isAnonymousClass &&
-     !sym.isOpaqueAlias // opaque aliases are checked elsewhere
+        !sym.isOpaqueAlias // opaque aliases are checked elsewhere
      then checkType(sym)
      else skip(sym)
 <<< if-then, infix lines in cond, trailing comment with continuation before then
@@ -17650,8 +17650,8 @@ object a:
 object a:
    def f(body1: Tree, pt: Type)(using Context) =
      if isWildcardStarArg(body1) || pt == defn.ImplicitScrutineeTypeRef ||
-     body1.tpe <:< pt // a strange interaction with gadt matching
-     // and implicit scopes
+        body1.tpe <:< pt // a strange interaction with gadt matching
+        // and implicit scopes
      then body1.tpe
      else pt
 <<< while-do, infix line in cond, comment before do
@@ -17671,11 +17671,11 @@ object a:
    def f(i0: Int) =
       var i = i0
       while i < elems.length && elems(i).isDefined && !elems(i).get.isEmpty &&
-      seen.add(elems(i).get) // skip the ones seen before
+         seen.add(elems(i).get) // skip the ones seen before
       do i += 1
       while i < elems.length && elems(i).isDefined && !elems(i).get.isEmpty &&
-      seen.add(elems(i).get)
-      // skip the ones seen before
+         seen.add(elems(i).get)
+         // skip the ones seen before
       do i += 1
       i
 <<< for-do, one enumerator on two lines, comment before do
@@ -17692,11 +17692,11 @@ object a:
 object a:
    def f(xs: List[Symbol], ys: List[Symbol]) =
       for x <- xs.filter(_.isTerm).map(_.owner) ++ ys.filter(_.isType)
-        .map(_.owner) // owners of both kinds
+           .map(_.owner) // owners of both kinds
       do check(x)
       for x <- xs.filter(_.isTerm).map(_.owner) ++ ys.filter(_.isType)
-        .map(_.owner)
-      // owners of both kinds
+           .map(_.owner)
+         // owners of both kinds
       do check(x)
 <<< for-yield, one enumerator on two lines, comment before yield
 object a:
@@ -17714,12 +17714,12 @@ object a:
    def f(xs: List[Symbol], ys: List[Symbol]) =
       val a =
         for x <- xs.filter(_.isTerm).map(_.owner) ++ ys.filter(_.isType)
-          .map(_.owner) // owners of both kinds
+             .map(_.owner) // owners of both kinds
         yield check(x)
       val b =
         for x <- xs.filter(_.isTerm).map(_.owner) ++ ys.filter(_.isType)
-          .map(_.owner)
-        // owners of both kinds
+             .map(_.owner)
+           // owners of both kinds
         yield check(x)
       a ++ b
 <<< if-then, infix line in cond, comment after then
@@ -17837,17 +17837,17 @@ object a:
 object a:
    def f(sym: Symbol)(using Context) =
      if (
-       sym.isAllOf(PrivateParamAccessor, butNot = Mutable) &&
-       !sym.info.isInstanceOf[ExprType]
-     ) // call-by name
+          sym.isAllOf(PrivateParamAccessor, butNot = Mutable) &&
+          !sym.info.isInstanceOf[ExprType]
+        ) // call-by name
      then forwardParamAccessor(sym)
      else sym
    def g(i0: Int) =
       var i = i0
       while (
-        i < elems.length && elems(i).isDefined && !elems(i).get.isEmpty &&
-        seen.add(elems(i).get)
-      ) // skip the ones seen before
+           i < elems.length && elems(i).isDefined && !elems(i).get.isEmpty &&
+           seen.add(elems(i).get)
+         ) // skip the ones seen before
       do i += 1
       i
 <<< if-then, comment lines between infix lines in cond
@@ -17864,10 +17864,10 @@ object a:
 object a:
    def f(methodType: MethodType, argTyped: Tree) =
      if methodType.looksParamDependent
-     // need to handle also false dependencies since we generate TypeTrees
-     // from formal parameters in makeVarArg
-     && typeOfArg(argTyped).exists
-     // `typeOfArg(arg)` could be missing because of type errors
+        // need to handle also false dependencies since we generate TypeTrees
+        // from formal parameters in makeVarArg
+        && typeOfArg(argTyped).exists
+        // `typeOfArg(arg)` could be missing because of type errors
      then formals1.mapconserve(safeSubstParam(_, methodType.paramRefs(n)))
      else formals1
 <<< if-then, infix lines at if column in cond, trailing comments
@@ -17882,7 +17882,7 @@ object a:
 object a:
    def f(sup: Suppression) =
      if !sup.used && !suppressions.exists(s => s.ne(sup) && s.used) // duplicate
-     && sup.filters != List(MessageFilter.None) // invalid suppression
+        && sup.filters != List(MessageFilter.None) // invalid suppression
      then report(sup)
 <<< if-then, colon lambda in cond, trailing comment before then
 object a:
@@ -17896,8 +17896,8 @@ object a:
 object a:
    def f(rawType: Type, xparam: Symbol)(using Context) =
      if rawType.denot.hasAltWith: alt =>
-        alt.symbol.is(ExtensionMethod)
-     && alt.symbol.extensionParam.span == xparam.span // forces alt.symbol
+           alt.symbol.is(ExtensionMethod)
+        && alt.symbol.extensionParam.span == xparam.span // forces alt.symbol
      then found(rawType)
 <<< if-then, one-line cond, trailing comment with continuation before then
 object a:
@@ -17910,7 +17910,7 @@ object a:
 object a:
    def f(sym: Symbol)(using Context) =
      if !sym.is(Case) // we don't check so far binders in patterns since they
-     // have inferred universal types
+        // have inferred universal types
      then checkHidden(sym)
 <<< if and while alone on line, cond below, trailing comment on cond
 object a:
@@ -17928,13 +17928,13 @@ object a:
 object a:
    def f(sym: Symbol)(using Context): List[Symbol] =
      if !sym.owner.isClass &&
-     sym.allOverriddenSymbols.toList.exists(_ != NoSymbol) // c
+        sym.allOverriddenSymbols.toList.exists(_ != NoSymbol) // c
      then sym.allOverriddenSymbols.toList
      else Nil
    def g(sym: Symbol, i0: Int)(using Context) =
       var i = i0
       while !sym.owner.isClass &&
-      sym.allOverriddenSymbols.toList.exists(_ != NoSymbol) // c
+         sym.allOverriddenSymbols.toList.exists(_ != NoSymbol) // c
       do i += 1
 <<< if-then, one-line cond, trailing comment before then
 object a:
@@ -17959,8 +17959,8 @@ object a:
 object a:
    def f(sym: Symbol)(using Context): List[Symbol] =
      if !sym.owner.isClass &&
-     sym.allOverriddenSymbols.toList.exists(_ != NoSymbol)
-     // c
+        sym.allOverriddenSymbols.toList.exists(_ != NoSymbol)
+        // c
      then sym.allOverriddenSymbols.toList
      else Nil
 <<< while alone on line, cond below, comment line before do
@@ -17976,8 +17976,8 @@ object a:
    def f(sym: Symbol, i0: Int)(using Context) =
       var i = i0
       while !sym.owner.isClass &&
-      sym.allOverriddenSymbols.toList.exists(_ != NoSymbol)
-      // c
+         sym.allOverriddenSymbols.toList.exists(_ != NoSymbol)
+         // c
       do i += 1
 <<< ctrl sites with cond in braces
 object a:
