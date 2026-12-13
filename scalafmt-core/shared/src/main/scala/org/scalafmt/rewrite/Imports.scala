@@ -159,16 +159,12 @@ object Imports extends RewriteFactory {
     lazy val labels = ref.split('.') :+ selectors.raw
   }
 
-  class Selector(val tree: Importee, val text: String) {
-    def this(tree: Importee) = this(tree, tree.text)
-  }
+  class Selector(val tree: Importee, val text: String)
 
   sealed abstract class Sort {
     def sortGrouping(buf: Seq[GroupingEntry]): Iterable[GroupingEntry]
     def sortGroupingTail(buf: Seq[GroupingEntry]): Iterable[GroupingEntry]
-    def sortSelector(buf: Seq[Importee]): Iterable[Selector]
-
-    protected final def toSelector(tree: Importee): Selector = new Selector(tree)
+    def sortSelector(buf: Seq[Selector]): Iterable[Selector]
   }
 
   private[scalafmt] object Sort {
@@ -179,8 +175,8 @@ object Imports extends RewriteFactory {
     abstract class ByPosition extends Sort {
 
       /** Returns the named importees, then the others, each in source order. */
-      override final def sortSelector(buf: Seq[Importee]): Iterable[Selector] =
-        buf.sorted(NamedFirstOrdering).map(toSelector)
+      override final def sortSelector(buf: Seq[Selector]): Iterable[Selector] =
+        buf.sortBy(_.tree)(NamedFirstOrdering)
 
       def sortGrouping(buf: Seq[GroupingEntry]): Iterable[GroupingEntry] = buf
       def sortGroupingTail(buf: Seq[GroupingEntry]): Iterable[GroupingEntry] =
@@ -246,19 +242,19 @@ object Imports extends RewriteFactory {
         iter(0)
       }
 
-      def sortSelector(buf: Seq[Importee]): Iterable[Selector] = {
+      def sortSelector(buf: Seq[Selector]): Iterable[Selector] = {
         // https://docs.scala-lang.org/scala3/reference/contextual/given-imports.html
         val others = new mutable.ListBuffer[Selector]
         val givens = new mutable.ListBuffer[Selector]
         val givenAlls = new mutable.ListBuffer[Selector]
         val wildcards = new mutable.ListBuffer[Selector]
         buf.foreach(x =>
-          (x match {
+          (x.tree match {
             case _: Importee.Given => givens
             case _: Importee.GivenAll => givenAlls
             case _: Importee.Wildcard => wildcards
             case _ => others
-          }) += toSelector(x),
+          }) += x,
         )
         def sorted(obj: mutable.ListBuffer[Selector]) = obj.result()
           .sortBy(_.text)(selectorOrdering)
@@ -522,7 +518,7 @@ object Imports extends RewriteFactory {
         selector: Importee,
         needRaw: Boolean = true,
     ): Selectors = {
-      val selectorString = selector.text
+      val selectorString = getText(selector)
       val (commentsBefore, commentAfter) = getCommentsAround(selector)
       if (mustUseBraces(selector)) {
         val sb = new StringBuilder
@@ -556,7 +552,7 @@ object Imports extends RewriteFactory {
       val selectorCount = selectors.length
       if (selectorCount == 1) getSelector(selectors.head, needRaw = needRaw)
       else {
-        val tuples = settings.sort.sortSelector(selectors)
+        val tuples = settings.sort.sortSelector(selectors.map(toSelector))
         val sb = new StringBuilder
         sb.append(openBrace)
         var index = 0
@@ -612,6 +608,11 @@ object Imports extends RewriteFactory {
 
     protected final def filterImportees(importer: Importer): Seq[Importee] =
       filterWithImporteesToKeep(getImporteesToKeep(importer))(importer.importees)
+
+    private def getText(importee: Importee): String = importee.text
+
+    private def toSelector(importee: Importee): Selector =
+      new Selector(importee, getText(importee))
 
     private final def mustUseBraces(tree: Importee): Boolean = {
       val name = getRenamedMemberName(tree)
