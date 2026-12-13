@@ -14,8 +14,9 @@ import scala.meta.{Token as T, *}
 
 import java.nio.CharBuffer
 import java.util.regex.Pattern
+import java.util as ju
 
-import scala.annotation.tailrec
+import scala.annotation.{switch, tailrec}
 import scala.collection.{AbstractIterator, mutable}
 
 /** Produces formatted output from sequence of splits.
@@ -1279,8 +1280,10 @@ class FormatWriter(formatOps: FormatOps) {
           ): Unit = {
             val (container, depth) = getAlignContainer(isSlc)
             def appendCandidate() = columnCandidates += {
-              val col = state.getColumn(getAlignColumnState(floc, alignKind))
-              new AlignStop(col, depth, floc, getAlignHashKey(floc), isSlc)
+              val isLeft = isLeftAlign(floc, alignKind)
+              val col = state.getColumn(getAlignColumnState(floc, isLeft))
+              val hashKey = getAlignHashKey(floc)
+              new AlignStop(col, depth, floc, hashKey, isSlc, isLeft)
             }
             if (state.alignContainer eq null) state.alignContainer = container
             else if (state.alignContainer ne container)
@@ -1439,6 +1442,8 @@ class FormatWriter(formatOps: FormatOps) {
     private def flushMultiEntryAlignBlock(
         block: AlignBlock,
     )(implicit builder: mutable.Builder[(Int, Int), Map[Int, Int]]): Unit = {
+      val loose = block.lines.head.style.align.loose
+      if (loose > 0) keepLooseAlignStops(block, loose)
       val endIndex = locations.length - 1
       block.foreach { x =>
         if (x.style.align.multiline.spansBlock) {
@@ -1463,6 +1468,154 @@ class FormatWriter(formatOps: FormatOps) {
           }
         }
       }
+    }
+
+    /** Limits each column of the block to the stops that the input aligns, as
+      * `align.loose` specifies; every other stop keeps its unaligned column.
+      */
+    private def keepLooseAlignStops(block: AlignBlock, loose: Int): Unit = {
+      val lines = block.lines
+      /* For each line, the index of its next stop. The active stops of a line
+       * come first, in the order of `refStops`. */
+      val nextStops = new Array[Int](lines.length)
+      val stops = new mutable.ArrayBuffer[LooseAlignStop](lines.length)
+      /* In a column, the input lines up the stops that have the same edge. They
+       * align if one has more than `loose` spaces, or if there are at least two
+       * and one is padded. */
+      val edges = new ju.BitSet
+      val padded = new ju.BitSet
+      val aligned = new ju.BitSet
+      var refStopIdx = 0
+      while (refStopIdx < block.refStops.length) {
+        val ref = block.refStops(refStopIdx)
+        refStopIdx += 1
+        val column = ref.shiftedColumn
+        stops.clear()
+        edges.clear()
+        padded.clear()
+        aligned.clear()
+
+        var lineIdx = 0
+        while (lineIdx < lines.length) {
+          val lineStops = lines(lineIdx).stops
+          val idx = nextStops(lineIdx)
+          if (idx < lineStops.length && lineStops(idx).shiftedColumn.eq(column)) {
+            nextStops(lineIdx) = idx + 1
+            val stop = lineStops(idx)
+            // aligning the previous stop moved the rest of the line
+            val shift = if (idx > 0) lineStops(idx - 1).shift else 0
+            // take the stop out of `column` until we know that it aligns
+            stop.shiftedColumn = new AlignStopColumn(stop.column + shift)
+            val x = new LooseAlignStop(stop, getLooseAlignAnchor(stop, stops))
+            stops += x
+            val edge = x.edge
+            if (x.canAlign && !aligned.get(edge)) {
+              val isPadded = padded.get(edge) || {
+                val ok = x.isPadded
+                if (ok) padded.set(edge)
+                ok
+              }
+              if (x.spaces > loose || isPadded && edges.get(edge)) aligned
+                .set(edge)
+              edges.set(edge)
+            }
+          }
+          lineIdx += 1
+        }
+
+        // one output column, the tightest, for all edges that align
+        column.reset()
+        var stopIdx = 0
+        while (stopIdx < stops.length) {
+          val x = stops(stopIdx)
+          if (x.canAlign && aligned.get(x.edge)) {
+            column.column = column.column.max(x.stop.shifted)
+            x.stop.shiftedColumn = column
+          }
+          stopIdx += 1
+        }
+      }
+    }
+
+    /** The stop of the same column on the earlier line where the statement of
+      * the given stop begins; null if there is none, or if the given stop does
+      * not start its line.
+      */
+    private def getLooseAlignAnchor(
+        stop: AlignStop,
+        prevStops: mutable.ArrayBuffer[LooseAlignStop],
+    ): LooseAlignStop = {
+      if (!stop.floc.hasBreakAfter) return null
+      val head = getRawHead(getAlignStatement(stop.ft.rightOwner))
+      if (head eq null) return null
+      val lineId = locations(head.idx).leftLineId
+      // an earlier line has a higher id
+      val last = prevStops.findLastOrNull(_.lineId >= lineId)
+      if ((null ne last) && last.lineId == lineId) last else null
+    }
+
+    /** A stop of a column, with the input around it.
+      *
+      * @param anchor
+      *   if the stop starts its line, the stop that it must line up with in the
+      *   input to align; null if there is none
+      */
+    private class LooseAlignStop(val stop: AlignStop, anchor: LooseAlignStop) {
+      private val padFloc =
+        if (!stop.floc.style.align.delayUntilSpace) stop.floc
+        else getAlignPadLocation(stop.ft.idx)
+      private val padFt = padFloc.formatToken
+      private def isDelayed: Boolean = padFloc ne stop.floc
+
+      /** The width of the input whitespace that alignment pads; -1 if the
+        * whitespace has a line break.
+        */
+      val spaces: Int =
+        if (!padFt.noBreak) -1
+        else if (isDelayed) { // a rule can remove the next token, such as `(`
+          val beg = padFt.left.end
+          padFt.left.input.text.indexWhere(State.nonSpace, beg) - beg
+        } else padFt.between.foldLeft(0)(_ + _.len)
+
+      /** The input column of the point that alignment lines up. */
+      val edge: Int =
+        if (isDelayed)
+          if (spaces < 0) padFt.right.pos.startColumn
+          else padFt.left.pos.endColumn + spaces
+        else if (stop.isLeft) stop.ft.right.pos.startColumn
+        else stop.ft.right.pos.endColumn
+
+      /** Whether the stop can align: at the start of a line, it can line up
+        * with another statement by coincidence, so only its anchor counts.
+        */
+      def canAlign: Boolean =
+        !stop.floc.hasBreakAfter || (anchor ne null) && anchor.edge == edge
+
+      /** Whether the unaligned output has fewer spaces before the stop than the
+        * input or, at the start of a line, does not line it up with its anchor.
+        * Extra spaces before a closing delimiter count for the stop after it:
+        * `{ 1   } // one`. Call this method before the column is aligned.
+        */
+      def isPadded: Boolean =
+        if (spaces < 0) (anchor ne null) && anchor.stop.shifted != stop.shifted
+        else if (spaces > (if (padFloc.state.mod eq NoSplit) 0 else 1)) true
+        else !isDelayed && {
+          val right = stop.ft.right
+          val minSpaces = if (stop.floc.style.spaces.inParentheses) 2 else 1
+          hasAlignSpacesBeforeClose(right.input.text, right.start, minSpaces)
+        }
+
+      def lineId: Int = locations(stop.ft.idx + 1).leftLineId
+
+    }
+
+    /** The location whose whitespace receives a delayed alignment. */
+    @tailrec
+    private def getAlignPadLocation(idx: Int): FormatLocation = {
+      val floc = locations(idx)
+      val next = idx + 1
+      if (floc.state.mod.ne(NoSplit) || next == locations.length) floc
+      else getAlignPadLocation(next)
     }
 
     private def shiftStateColumnIndent(startIdx: Int, offset: Int): Unit =
@@ -1878,6 +2031,7 @@ object FormatWriter {
       val floc: FormatLocation,
       val hashKey: Int,
       val isSlc: Boolean,
+      val isLeft: Boolean,
   ) {
     var shiftedColumn: AlignStopColumn = new AlignStopColumn
     @inline
@@ -2033,7 +2187,7 @@ object FormatWriter {
         (line.style.align.allowOverflow || // check overflow
           line.noOverflow(curShift) && buffer.forall(bl =>
             bl.style.align.allowOverflow ||
-              bl.stops.reverseIterator.findOrNull(_.isActive).orHas { bs =>
+              bl.stops.findLastOrNull(_.isActive).orHas { bs =>
                 val shiftedColumn = bs.shifted
                 val idx = newStops.lastIndexWhere(ns =>
                   ns.isActive && ns.shifted <= shiftedColumn,
@@ -2058,6 +2212,8 @@ object FormatWriter {
       refStops = IndexedSeq.empty
     }
 
+    @inline
+    def lines: collection.IndexedSeq[AlignLine] = buffer
     @inline
     def isEmpty: Boolean = buffer.isEmpty
     @inline
@@ -2085,11 +2241,12 @@ object FormatWriter {
     * )
     * ```
     */
-  def getAlignColumnState(floc: FormatLocation, alignKind: AlignKind): State = {
+  def getAlignColumnState(floc: FormatLocation, isLeft: Boolean): State =
+    if (isLeft) floc.state.prev else floc.state
+
+  def isLeftAlign(floc: FormatLocation, alignKind: AlignKind): Boolean =
     // if we didn't care about align token lengths, we'd always "useLeft"
-    val left = alignKind == AlignKind.LT || floc.formatToken.right.is[T.Comment]
-    if (left) floc.state.prev else floc.state
-  }
+    alignKind == AlignKind.LT || floc.formatToken.right.is[T.Comment]
 
   /** The statement a token to align by belongs to. An infix operator belongs to
     * the whole chain, not to the application it heads: in `aa % bb % cc`, both
@@ -2132,6 +2289,36 @@ object FormatWriter {
         AlignKind.LT
       case _ => AlignKind.No
     }
+  }
+
+  /** Whether the text before `end` finishes with closing delimiters, and one of
+    * them has extra spaces before it on its line. A comma or a semicolon can
+    * follow a delimiter.
+    *
+    * @param minBeforeParen
+    *   the number of spaces before a `)` that counts as extra
+    */
+  private def hasAlignSpacesBeforeClose(
+      text: String,
+      end: Int,
+      minBeforeParen: Int,
+  ): Boolean = {
+    @tailrec
+    def iter(pos: Int, minSpaces: Int): Boolean = {
+      val idx = text.lastIndexWhere(_ != ' ', pos - 1)
+      idx >= 0 && {
+        val ch = text.charAt(idx)
+        val spaces = pos - idx - 1
+        spaces >= minSpaces && State.nonSpace(ch) ||
+        ((ch: @switch) match {
+          case ')' => iter(idx, minBeforeParen)
+          case '}' => iter(idx, 2) // one space is usual
+          case ',' | ';' => iter(idx, Int.MaxValue)
+          case _ => false
+        })
+      }
+    }
+    iter(end, Int.MaxValue)
   }
 
   // cache indentations to some level

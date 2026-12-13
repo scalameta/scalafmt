@@ -27,6 +27,29 @@ package object scalafmt {
     def findOrNull(pred: T => Boolean): T = obj.iterator.findOrNull(pred)
   }
 
+  private[scalafmt] implicit class ImplicitIndexedSeq[T >: Null <: AnyRef](
+      private val obj: collection.IndexedSeq[T],
+  ) extends AnyVal {
+    def findOrNull(pred: T => Boolean): T = {
+      var idx = 0
+      while (idx < obj.length) {
+        val a = obj(idx)
+        if (pred(a)) return a
+        idx += 1
+      }
+      null
+    }
+    def findLastOrNull(pred: T => Boolean): T = {
+      var idx = obj.length - 1
+      while (idx >= 0) {
+        val a = obj(idx)
+        if (pred(a)) return a
+        idx -= 1
+      }
+      null
+    }
+  }
+
   // receiver bound `<: AnyRef` (not just `>: Null`) so a value-type receiver
   // (e.g. a Boolean) can't box to `Any` and silently misbehave -- these are
   // reference-only. (`B` stays `>: Null` so side-effecting `?&&`/`&&&` whose

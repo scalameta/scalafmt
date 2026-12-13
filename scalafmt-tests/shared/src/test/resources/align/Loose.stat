@@ -23,9 +23,9 @@ object a {
 }
 >>>
 object a {
-  val a    = 1
+  val a  = 1
   val bbbb = 2
-  val cc   = 3
+  val cc = 3
 }
 <<< align.loose = 1: equals signs past the names, at different columns
 align.loose = 1
@@ -52,10 +52,10 @@ object a {
 }
 >>>
 object a {
-  val a        = 1
-  val bbbb     = 2
+  val a    = 1
+  val bbbb = 2
   val eeeeeeee = 5
-  val cc       = 3
+  val cc   = 3
 }
 <<< align.loose = 1: longer line with two spaces, in the middle
 align.loose = 1
@@ -85,9 +85,9 @@ object a {
 >>>
 object a {
   val eeeeeeee = 5
-  val a        = 1
-  val bbbb     = 2
-  val cc       = 3
+  val a    = 1
+  val bbbb = 2
+  val cc   = 3
 }
 <<< align.loose = 1: longer line with two spaces, at the bottom
 align.loose = 1
@@ -117,7 +117,7 @@ object a {
 >>>
 object a {
   val a    = 1
-  val d    = 4
+  val d = 4
   val bbbb = 2
   val cc   = 3
 }
@@ -149,7 +149,7 @@ x match {
 x match {
   case A    => 1
   case Bbbb => 2
-  case Cc   => 3
+  case Cc => 3
 }
 <<< align.loose = 1: two lines aligned with extra spaces
 align.loose = 1
@@ -173,9 +173,9 @@ object a {
 }
 >>>
 object a {
-  val a        = 1
+  val a  = 1
   val eeeeeeee = 5
-  val cc       = 3
+  val cc = 3
 }
 <<< align.loose = 1: two lines with extra spaces, at different columns
 align.loose = 1
@@ -210,7 +210,7 @@ object a {
 }
 >>>
 object a {
-  def f(x: Int)  = 1
+  def f(x: Int) = 1
   def gg(y: Int) = 2
 }
 <<< align.loose = 1: two runs aligned at different columns, with a line between
@@ -227,7 +227,7 @@ object a {
 object a {
   val a    = 1
   val bbb  = 2
-  val cc   = 3
+  val cc = 3
   val dddd = 4
   val e    = 5
 }
@@ -243,7 +243,7 @@ libraryDependencies ++= Seq(
 libraryDependencies ++= Seq(
   "org.scalacheck" %% "scalacheck" % "1.0",
   "io.get-coursier" % "interface"  % "0.0.17",
-  "org.typelevel"  %% "cats"       % "2.0"
+  "org.typelevel" %% "cats" % "2.0"
 )
 <<< align.loose = 1: sbt module IDs, operators of different widths aligned by their left ends
 align.loose = 1
@@ -255,7 +255,7 @@ Seq(
 >>>
 Seq(
   "org.foo" %% "bar",
-  "org.bz"   % "baz"
+  "org.bz" % "baz"
 )
 <<< align.loose = 1: sbt module IDs, operators of different widths aligned by their right ends
 align.loose = 1
@@ -298,7 +298,7 @@ object a {
 object a {
   val a    = 100 // one
   val bbbb = 2   // two
-  val cc   = 3   // three
+  val cc = 3     // three
 }
 <<< align.loose = 1: trailing comments after infix without spaces
 align.loose = 1
@@ -321,7 +321,7 @@ object a {
 }
 >>>
 object a {
-  val x  = a + b   // c1
+  val x = a + b    // c1
   val yy = cc + dd // c2
 }
 <<< align.loose = 1: trailing comments with two spaces before each
@@ -333,7 +333,7 @@ object a {
 }
 >>>
 object a {
-  val x   = 1 // one
+  val x = 1   // one
   val yyy = 2 // two
 }
 <<< align.loose = 1: comment line inside an aligned block
@@ -402,8 +402,8 @@ object a {
 object a {
   val a    = 1
   val bbbb = 2
-  val c    = """|x
-                |y""".stripMargin
+  val c = """|x
+             |y""".stripMargin
 }
 <<< align.loose = 1: case objects aligned by spaces, then a case class with extends on its own line, newlines.source = fold
 align.loose = 1
@@ -417,8 +417,8 @@ object a {
 }
 >>>
 object a {
-  case object A        extends T
-  case object Bbbb     extends T
+  case object A    extends T
+  case object Bbbb extends T
   case class C(x: Int) extends T
 }
 <<< align.loose = 1: line start aligned by spaces, one space on the first line
@@ -461,7 +461,7 @@ foo(
 >>>
 foo(
   aa % b
-     % c
+    % c
 )
 <<< align.loose = 1: line start not lined up, beside a hand-aligned pair
 align.loose = 1
@@ -476,10 +476,10 @@ Seq(
 )
 >>>
 Seq(
-  a      % b       % c,
+  a % b % c,
   aa     % bb
-         % ddddddd % ee,
-  aaaaaa % bbbbb   % cccc
+    % ddddddd % ee,
+  aaaaaa % bbbbb % cccc
 )
 <<< align.loose = 1: line start aligned by spaces, under a new indent
 align.loose = 1
@@ -521,7 +521,7 @@ object a {
     foo(
       a   % b
           % c,
-      dd  % e
+      dd % e
     )
     val x = Seq(
       id  % "x"
@@ -541,8 +541,8 @@ Seq(
 )
 >>>
 Seq(
-  a    % b
-       % c,
+  a % b
+    % c,
   bbbb % d,
   cccc % e
 )
@@ -560,9 +560,9 @@ val deps = Seq(
 >>>
 val deps = Seq(
   "aaaa" % "b",
-  x      % "d"
-         % "e",
-  "c"    % "f"
+  x % "d"
+    % "e",
+  "c" % "f"
 )
 <<< align.loose = 1: line start lined up with the last operator of its first line
 align.loose = 1
@@ -576,7 +576,7 @@ libraryDependencies ++= Seq(
 >>>
 libraryDependencies ++= Seq(
   "org.typelevel" %% "cats-core" % "2.0"
-                   % Test
+    % Test
 )
 <<< align.loose = 1: line start aligned by spaces, one space on the first line, indent.main = 4
 align.loose = 1
@@ -620,7 +620,7 @@ foo(
 )
 >>>
 foo(
-  aa  % b
+  aa % b
       % c
 )
 <<< align.loose = 1: line start not lined up, beside a hand-aligned pair, indent.main = 4
@@ -637,10 +637,10 @@ Seq(
 )
 >>>
 Seq(
-  a      % b       % c,
+  a % b % c,
   aa     % bb
-         % ddddddd % ee,
-  aaaaaa % bbbbb   % cccc
+      % ddddddd % ee,
+  aaaaaa % bbbbb % cccc
 )
 <<< align.loose = 1: line start aligned by spaces, under a new indent, indent.main = 4
 align.loose = 1
@@ -695,9 +695,9 @@ val deps = Seq(
 >>>
 val deps = Seq(
   "aaaa" % "b",
-  x      % "d"
-         % "e",
-  "c"    % "f"
+  x % "d"
+      % "e",
+  "c" % "f"
 )
 <<< align.loose = 1: continuation typed 2 deeper, indent.main = 4
 align.loose = 1
@@ -731,8 +731,8 @@ Seq(
 Seq(
   foo % b
       % c,
-  ab  % x
-      % y
+  ab % x
+    % y
 )
 <<< align.loose = 1: parameters with colons aligned by spaces before them
 align.loose = 1
@@ -747,9 +747,9 @@ object a {
 }
 >>>
 object a {
-  def f(a:   Int,
+  def f(a: Int,
         bbb: String,
-        cc:  Long
+        cc: Long
   ) = 1
 }
 <<< align.loose = 1: parameters with types aligned by spaces after the colons
@@ -801,7 +801,7 @@ case class UserCreateCommand(
 case class UserCreateCommand(
     @MinLength(3) username: String,
     @Email        email: String,
-    @Min(0)       age: Int
+    @Min(0) age: Int
 )
 <<< align.loose = 2: a run, a line with one space, and lines with two and four spaces
 align.loose = 2
@@ -817,8 +817,8 @@ object a {
 object a {
   val a     = 1
   val bbb   = 2
-  val cc    = 3
-  val dddd  = 4
+  val cc = 3
+  val dddd = 4
   val eeeee = 5
 }
 <<< align.loose = 2: longer line with two spaces, in the middle
@@ -832,10 +832,10 @@ object a {
 }
 >>>
 object a {
-  val a        = 1
-  val bbbb     = 2
+  val a    = 1
+  val bbbb = 2
   val eeeeeeee = 5
-  val cc       = 3
+  val cc   = 3
 }
 <<< align.loose = 2: longer line with two spaces, at the bottom
 align.loose = 2
@@ -848,9 +848,9 @@ object a {
 }
 >>>
 object a {
-  val a        = 1
-  val bbbb     = 2
-  val cc       = 3
+  val a    = 1
+  val bbbb = 2
+  val cc   = 3
   val eeeeeeee = 5
 }
 <<< align.loose = 2: shorter line with two spaces
@@ -865,7 +865,7 @@ object a {
 >>>
 object a {
   val a    = 1
-  val d    = 4
+  val d = 4
   val bbbb = 2
   val cc   = 3
 }
@@ -878,7 +878,7 @@ object a {
 }
 >>>
 object a {
-  val a      = 1
+  val a = 1
   val bbbbbb = 2
 }
 <<< align.loose = 2: two runs aligned at different columns, with a line between
@@ -895,7 +895,7 @@ object a {
 object a {
   val a    = 1
   val bbb  = 2
-  val cc   = 3
+  val cc = 3
   val dddd = 4
   val e    = 5
 }
@@ -908,7 +908,7 @@ object a {
 }
 >>>
 object a {
-  val x   = 1 // one
+  val x = 1 // one
   val yyy = 2 // two
 }
 <<< align.loose = 1: trailing comments, a removed comma before the one with one space
@@ -923,7 +923,7 @@ def method(
 def method(
     a: String,    // one
     bbbb: String, // two
-    cc: String    // three
+    cc: String // three
 ) = ???
 <<< align.loose = 1: trailing comments with one space, after removed semicolons
 align.loose = 1
@@ -935,7 +935,7 @@ object a {
 }
 >>>
 object a {
-  val a   = 1 // one
+  val a = 1 // one
   val bbb = 2 // two
 }
 <<< align.loose = 1: trailing comments with one space, after removed parens
@@ -948,7 +948,7 @@ object a {
 }
 >>>
 object a {
-  val a   = b + c // one
+  val a = b + c // one
   val bbb = c + d // two
 }
 <<< align.loose = 2: trailing comments with one space in one column, a removed comma
@@ -961,7 +961,7 @@ def method(
 >>>
 def method(
     a: String, // one
-    b: String  // two
+    b: String // two
 ) = ???
 <<< align.loose = 1: trailing comments with one space, after removed parens and semicolons
 align.loose = 1
@@ -973,7 +973,7 @@ object a {
 }
 >>>
 object a {
-  val a   = b + c // one
+  val a = b + c // one
   val bbb = c + d // two
 }
 <<< align.loose = 1: trailing comments aligned by spaces, after removed semicolons
@@ -986,7 +986,7 @@ object a {
 }
 >>>
 object a {
-  val a    = 1 // one
+  val a = 1    // one
   val bbbb = 2 // two
 }
 <<< align.loose = 1: case arrows with one space, after removed parens
@@ -999,7 +999,7 @@ x match {
 }
 >>>
 x match {
-  case A    => 1
+  case A => 1
   case Bbbb => 2
 }
 <<< align.loose = 2: trailing comments with one space, after removed braces
@@ -1012,7 +1012,7 @@ object a {
 }
 >>>
 object a {
-  val a   = 1   // one
+  val a = 1 // one
   val bbb = 222 // two
 }
 <<< align.loose = 1: types in parens, spaces after the colons, removed parens
@@ -1029,7 +1029,7 @@ def f(
 def f(
     a:    Int,
     bbbb: String,
-    ccc:  Long
+    ccc: Long
 ) = 1
 <<< align.loose = 1: types aligned by spaces after the colons, one in removed parens
 align.loose = 1
@@ -1056,7 +1056,7 @@ def f(
 ) = 1
 >>>
 def f(
-    a:    Int,
+    a: Int,
     bbbb: A | B
 ) = 1
 <<< align.loose = 1: arguments in parens, spaces after the commas, removed parens
@@ -1157,7 +1157,7 @@ object a {
 }
 >>>
 object a {
-  def a = { 1 }   // one
+  def a = { 1 } // one
   def b = { 222 } // two
 }
 <<< align.loose = 1: trailing comments, one space before several closing parens, removed semicolons
@@ -1218,7 +1218,7 @@ object a {
 }
 >>>
 object a {
-  def a =    {
+  def a = {
     foo(b)
     bar(b)
   }
@@ -1241,7 +1241,7 @@ object a {
 }
 >>>
 object a {
-  val a    = x.max(y)   // one
+  val a    = x.max(y) // one
   val bbbb = zz.max(yy) // two
 
   val a    = x.max(y)   // three
@@ -1285,7 +1285,7 @@ object a {
 }
 >>>
 object a {
-  xs.map     { x => f(x) }
+  xs.map { x => f(x) }
   ys.flatMap { x => g(x) }
 }
 <<< align.loose = 1: trailing comments, ProcedureSyntax changes one of the lines
@@ -1301,7 +1301,7 @@ trait a {
 }
 >>>
 trait a {
-  def a(): Unit  // one
+  def a(): Unit // one
   def bb(): Unit // two
 
   def a(): Unit    // three
@@ -1465,7 +1465,7 @@ object a {
 }
 >>>
 object a {
-  import a.b       // one
+  import a.b // one
   import a.cc      // two
   import aa.bbbbbb // three
 }
@@ -1533,7 +1533,7 @@ object a {
 >>>
 object a {
   import a.{b, c}  // one
-  import aa.bbbbb  // two
+  import aa.bbbbb // two
   import ab.{d, e} // three
 }
 <<< align.loose = 1: comments after imports, align.loose set in the file only
@@ -1563,7 +1563,7 @@ object a {
 }
 >>>
 object a {
-  import a.{b, c}  // one
+  import a.{b, c} // one
   import a.{b, cc} // two
 
   import a.{b, c}   // three
@@ -1579,7 +1579,7 @@ import a.{
 }
 >>>
 import a.{
-  bb,  // one
+  bb, // one
   cccc // two
 }
 <<< align.loose = 1: comments between three selectors, one space, SortImports
@@ -1593,9 +1593,9 @@ import a.{
 }
 >>>
 import a.{
-  bb,   // one
+  bb, // one
   cccc, // two
-  d     // three
+  d // three
 }
 <<< align.loose = 1: comments after imports, merged selectors
 align.loose = 1
@@ -1611,7 +1611,7 @@ object a {
 >>>
 object a {
   import a.{
-    b,     // one
+    b, // one
     cccccc // two
   }
   import b.{c, d} // three
@@ -1634,7 +1634,7 @@ object a {
 }
 >>>
 object a {
-  import a.b      // one
+  import a.b // one
   import a.cccccc // two
 
   import a.d      // three
@@ -1650,13 +1650,17 @@ object a {
   import aa.bbbbbb  // two
 }
 >>>
-object a {
-  import a.{
-    b,
-    cccccccc
-  }                // one
-  import aa.bbbbbb // two
-}
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,7 +1,7 @@
+ object a {
+   import a.{
+     b,
+     cccccccc
+-  }                // one
++  } // one
+   import aa.bbbbbb // two
+ }
 
 <<< align.loose = 1: comments after imports, one of them longer than maxColumn, three lines
 align.loose = 1
