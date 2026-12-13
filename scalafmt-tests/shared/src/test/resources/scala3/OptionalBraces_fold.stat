@@ -12277,6 +12277,88 @@ x match {
       case 3 => b
     }
 }
+<<< def body with a blank line, a trailing comment on its last line, inserting braces
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
+===
+object a:
+  def f =
+    val x = 1
+
+    g(x) // c
+  def h = 1
+>>>
+object a {
+  def f = {
+    val x = 1
+
+    g(x)
+  } // c
+  def h = 1
+}
+<<< then value with a long stat and a trailing comment, insert.span.min = 1
+maxColumn = 40
+newlines.avoidForSimpleOverflow = [slc]
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+object a:
+  def f(c: Boolean) =
+    if c then
+      ggggggggggggggggggg(xxxxxxxxx, yyyyyyyyyyyy) // c
+    else h
+>>>
+object a {
+  def f(c: Boolean) =
+    if c then {
+      ggggggggggggggggggg(
+        xxxxxxxxx,
+        yyyyyyyyyyyy
+      )
+    } // c
+    else h
+}
+<<< colon argument with a long stat and a trailing comment, insert.span.min = 1
+maxColumn = 40
+newlines.avoidForSimpleOverflow = [slc]
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+object a:
+  foo:
+    ggggggggggggggggggg(xxxxxxxxx, yyyyyyyyyyyy) // c
+>>>
+object a {
+  foo {
+    ggggggggggggggggggg(
+      xxxxxxxxx,
+      yyyyyyyyyyyy
+    )
+  }
+} // c
+<<< catch with one case, a long stat and a trailing comment, insert.span.min = 1
+maxColumn = 40
+newlines.avoidForSimpleOverflow = [slc]
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+object a:
+  def f =
+    try g
+    catch
+      case e: Exception => ggggggggggggggggggg(xxxxxxxxx, yyyyyy) // c
+>>>
+object a {
+  def f =
+    try g
+    catch {
+      case e: Exception =>
+        ggggggggggggggggggg(
+          xxxxxxxxx,
+          yyyyyy
+        )
+    }
+} // c
 <<< remove with excludeOwners naming the case
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.remove.blankGaps.max = 1000
@@ -16467,3 +16549,132 @@ x match
         case 2 => a
 
         case 3 => b
+<<< match in parens, blank line between cases, a trailing comment on the last case, inserting braces
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
+===
+object a:
+  val y = (x match
+    case 1 => a
+
+    case 2 => b // c
+  )
+>>>
+object a {
+  val y = (x match {
+      case 1 => a
+
+      case 2 => b
+    } // c
+  )
+}
+<<< match in parens, blank line between cases, a block comment before the closing paren, inserting braces
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
+===
+object a:
+  val y = (x match
+    case 1 => a
+
+    case 2 => b /* c */)
+>>>
+object a {
+  val y = (x match {
+    case 1 => a
+
+    case 2 => b
+  } /* c */ )
+}
+<<< match in parens, blank line between cases, the closing paren and a trailing comment on the last case, inserting braces
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
+===
+object a:
+  val y = (x match
+    case 1 => a
+
+    case 2 => b) // c
+>>>
+object a {
+  val y = (x match {
+    case 1 => a
+
+    case 2 => b
+  })
+} // c
+<<< match in parens, blank line between cases, a comment line before the closing paren, inserting braces
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
+===
+object a:
+  val y = (x match
+    case 1 => a
+
+    case 2 => b
+    // c
+  )
+>>>
+object a {
+  val y = (x match {
+    case 1 => a
+
+    case 2 => b
+    // c
+  })
+}
+<<< match with dot in parens before a select, blank line between cases, a trailing comment on the last case, RedundantParens, inserting braces
+rewrite.rules = [RedundantParens]
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
+===
+object a:
+  def f =
+    (x.match
+      case 1 => a
+
+      case 2 => b // c
+    ).toString
+>>>
+object a {
+  def f = x.match {
+    case 1 => a
+
+    case 2 => b
+  } // c
+    .toString
+}
+<<< match with dot in parens before a select, two short cases, a trailing comment on the last case, RedundantParens, inserting braces
+rewrite.rules = [RedundantParens]
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
+===
+object a:
+  def f =
+    (x.match
+      case 1 => a
+      case 2 => b // c
+    ).toString
+>>>
+object a:
+   def f = (x.match
+        case 1 => a
+        case 2 => b // c
+   ).toString
+<<< match as a case body, blank line between inner cases, a trailing comment on the last inner case, inserting braces
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
+===
+x match
+  case 1 =>
+    y match
+      case a => f
+
+      case b => g // c
+>>>
+x match {
+  case 1 => y match {
+      case a => f
+
+      case b => g
+    } // c
+}
