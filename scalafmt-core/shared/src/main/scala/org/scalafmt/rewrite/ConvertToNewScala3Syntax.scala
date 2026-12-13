@@ -15,6 +15,20 @@ object ConvertToNewScala3Syntax extends FormatTokensRewrite.RuleFactory {
   override def create(implicit ftoks: FormatTokens): FormatTokensRewrite.Rule =
     new ConvertToNewScala3Syntax
 
+  /** Whether the rule, if enabled, writes `*` for an import's wildcard `_`. */
+  private[rewrite] def convertsImportWildcard(implicit
+      style: ScalafmtConfig,
+  ): Boolean = style.rewrite.scala3.newSyntax.deprecated &&
+    style.dialect.allowStarWildcardImport
+
+  /** Whether the rule, if enabled, writes `as` for the `=>` of an import, and
+    * drops the braces around a lone importee.
+    */
+  private[rewrite] def convertsImportRename(implicit
+      style: ScalafmtConfig,
+  ): Boolean = style.rewrite.scala3.newSyntax.deprecated &&
+    style.dialect.allowAsForImportRename
+
 }
 
 private class ConvertToNewScala3Syntax(implicit val ftoks: FormatTokens)
@@ -74,7 +88,8 @@ private class ConvertToNewScala3Syntax(implicit val ftoks: FormatTokens)
 
       case _: T.Underscore if flag.deprecated =>
         ft.meta.rightOwner match {
-          case _: Importee.Wildcard if dialect.allowStarWildcardImport =>
+          case _: Importee.Wildcard
+              if ConvertToNewScala3Syntax.convertsImportWildcard =>
             replaceTokenIdent("*", ft.right)
           case t: Type.Wildcard
               if dialect.allowQuestionMarkAsTypeWildcard &&
@@ -88,15 +103,13 @@ private class ConvertToNewScala3Syntax(implicit val ftoks: FormatTokens)
           case _ => null
         }
 
-      case _: T.LeftBrace
-          if flag.deprecated && dialect.allowAsForImportRename =>
+      case _: T.LeftBrace if ConvertToNewScala3Syntax.convertsImportRename =>
         ft.meta.rightOwner match {
           case t: Importer if t.importees.lengthCompare(1) == 0 => removeToken
           case _ => null
         }
 
-      case _: T.RightArrow
-          if flag.deprecated && dialect.allowAsForImportRename =>
+      case _: T.RightArrow if ConvertToNewScala3Syntax.convertsImportRename =>
         ft.meta.rightOwner match {
           case _: Importee.Rename | _: Importee.Unimport =>
             replaceTokenIdent("as", ft.right)
