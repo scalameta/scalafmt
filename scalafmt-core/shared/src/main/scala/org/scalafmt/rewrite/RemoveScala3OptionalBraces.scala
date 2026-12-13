@@ -145,8 +145,13 @@ private class RemoveScala3OptionalBraces(implicit val ftoks: FormatTokens)
             }
             replaceToken("{", owner, afterRight = rb.idx)(lb)
           } else {
+            // the parser assigns braces around enumerators to their block
+            val owner = block.parent match {
+              case Some(p: Term.EnumeratorsBlock) => p
+              case _ => block
+            }
             val meta = ft.meta
-              .copy(right = ft.meta.right.copy(text = "{", owner = block))
+              .copy(right = ft.meta.right.copy(text = "{", owner = owner))
             val how = appendTokensType(ft.copy(right = lb, meta = meta))
             Replacement(this, ft, how, style, afterRight = rb.idx)
           }
