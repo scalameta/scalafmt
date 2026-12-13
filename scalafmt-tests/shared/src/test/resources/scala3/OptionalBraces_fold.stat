@@ -19240,3 +19240,163 @@ object a:
         compute()
         check()
      catch { case e: Exception => recover(e) } finally cleanup()
+<<< unit literal after else and do
+object a:
+  def f(sym: Symbol)(using Context) =
+    if sym.isTerm then checkTerm(sym) else ()
+    if sym.isTerm then checkTerm(sym)
+    else
+      ()
+    while sym.isTerm do ()
+    while sym.isTerm do
+      ()
+    for s <- syms do ()
+    while
+      cur = cur.nextInRun
+      cnt += 1
+      cur ne this
+    do ()
+    if sym.isTerm then () else skip(sym)
+>>>
+object a:
+   def f(sym: Symbol)(using Context) =
+      if sym.isTerm then checkTerm(sym) else ()
+      if sym.isTerm then checkTerm(sym) else ()
+      while sym.isTerm do ()
+      while sym.isTerm do ()
+      for s <- syms do ()
+      while
+         cur = cur.nextInRun
+         cnt += 1
+         cur ne this
+      do ()
+      if sym.isTerm then () else skip(sym)
+<<< parenthesized body after else
+object a:
+  def size(node: Node | Null): Int =
+    if node eq null then 0 else (1 + size(node.left))
+  def size2(node: Node | Null): Int =
+    if node eq null then 0
+    else
+      (1 + size(node.left))
+  def heightOfTree(node: Node[?, ?] | Null): Int =
+    if node eq null then 0 else (1 + math.max(heightOfTree(node.nn.left), heightOfTree(node.nn.right)))
+>>>
+object a:
+   def size(node: Node | Null): Int =
+     if node eq null then 0 else (1 + size(node.left))
+   def size2(node: Node | Null): Int =
+     if node eq null then 0 else (1 + size(node.left))
+   def heightOfTree(node: Node[?, ?] | Null): Int =
+     if node eq null then 0
+     else
+        (1 + math.max(heightOfTree(node.nn.left), heightOfTree(node.nn.right))
+     )
+<<< unit literal after else, beforeBody = unfold
+newlines.beforeBody = unfold
+===
+object a:
+  def f(sym: Symbol)(using Context) =
+    if sym.isTerm then checkTerm(sym) else ()
+>>>
+object a:
+   def f(sym: Symbol)(using Context) =
+     if sym.isTerm then
+        checkTerm(sym)
+     else
+        (
+     )
+<<< parenthesized body spanning lines after else
+object a:
+  def isOuterRef(ref: Type): Boolean =
+    if (ref.prefix ne NoPrefix)
+      !ref.symbol.isStatic && isOuterRef(ref.prefix)
+    else (
+      ref.symbol.isOneOf(HoistableFlags) &&
+        // a hoistable symbol
+        isOuterSym(ref.symbol.owner.enclosingClass)
+      ||
+        // a symbol with a proxy
+        ctx.owner.enclosingClass.isContainedIn(ref.symbol.owner)
+      )
+  def isOuterRef2(ref: Type): Boolean =
+    if ref.prefix ne NoPrefix then
+      !ref.symbol.isStatic && isOuterRef(ref.prefix)
+    else (
+      ref.symbol.isOneOf(HoistableFlags) &&
+        // a hoistable symbol
+        isOuterSym(ref.symbol.owner.enclosingClass)
+      ||
+        // a symbol with a proxy
+        ctx.owner.enclosingClass.isContainedIn(ref.symbol.owner)
+      )
+>>>
+object a:
+   def isOuterRef(ref: Type): Boolean =
+     if (ref.prefix ne NoPrefix) !ref.symbol.isStatic && isOuterRef(ref.prefix)
+     else (ref.symbol.isOneOf(HoistableFlags) &&
+     // a hoistable symbol
+     isOuterSym(ref.symbol.owner.enclosingClass) ||
+     // a symbol with a proxy
+     ctx.owner.enclosingClass.isContainedIn(ref.symbol.owner))
+   def isOuterRef2(ref: Type): Boolean =
+     if ref.prefix ne NoPrefix then
+        !ref.symbol.isStatic && isOuterRef(ref.prefix)
+     else
+        (ref.symbol.isOneOf(HoistableFlags) &&
+        // a hoistable symbol
+        isOuterSym(ref.symbol.owner.enclosingClass) ||
+        // a symbol with a proxy
+        ctx.owner.enclosingClass.isContainedIn(ref.symbol.owner)
+     )
+<<< unit literal split across lines after else
+object a:
+  def f(sym: Symbol)(using Context) =
+    if sym.isTerm then checkTerm(sym)
+    else
+      (
+    )
+>>>
+object a:
+   def f(sym: Symbol)(using Context) = if sym.isTerm then checkTerm(sym) else ()
+<<< parenthesized body after try and finally
+object a:
+  def read(in: InputStream): Int =
+    try (in.read() & 0xff)
+    finally (in.close(): Unit)
+  def skip(in: InputStream): Unit =
+    try
+      (in.skip(1): Unit)
+    catch case _: IOException => ()
+    finally
+      (in.close(): Unit)
+  def close(in: InputStream): Unit =
+    try in.close() catch case _: IOException => log(in) finally ()
+>>>
+object a:
+   def read(in: InputStream): Int =
+     try (in.read() & 0xff) finally (in.close(): Unit)
+   def skip(in: InputStream): Unit =
+     try (in.skip(1): Unit)
+     catch case _: IOException => ()
+     finally (in.close(): Unit)
+   def close(in: InputStream): Unit =
+     try in.close()
+     catch case _: IOException => log(in)
+     finally ()
+<<< nested if in parentheses, with else
+object a:
+  def f(a: Boolean, b: Boolean): Unit =
+    if a then (if b then c()) else d()
+    if (a) (if (b) c()) else d()
+>>>
+object a:
+   def f(a: Boolean, b: Boolean): Unit =
+      if a then
+         (if b then c()
+      )
+      else d()
+      if (a)
+         (if (b) c()
+      )
+      else d()
