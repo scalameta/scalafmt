@@ -17310,3 +17310,20 @@ object a:
   for (x <- foo(xs)) yield x
   for (x <- xs) yield x
   for (x <- xs) yield x
+<<< Scala 2: for-yield, `=` last with the value on the next line, a comment line after the value
+object a {
+  for {
+    x <- xs
+    y =
+      s != c
+      // c
+  } yield y
+}
+>>>
+object a {
+  for {
+    x <- xs
+    y = s != c
+    // c
+  } yield y
+}
