@@ -19290,8 +19290,7 @@ object a:
    def heightOfTree(node: Node[?, ?] | Null): Int =
      if node eq null then 0
      else
-        (1 + math.max(heightOfTree(node.nn.left), heightOfTree(node.nn.right))
-     )
+        (1 + math.max(heightOfTree(node.nn.left), heightOfTree(node.nn.right)))
 <<< unit literal after else, beforeBody = unfold
 newlines.beforeBody = unfold
 ===
@@ -19304,8 +19303,7 @@ object a:
      if sym.isTerm then
         checkTerm(sym)
      else
-        (
-     )
+        ()
 <<< parenthesized body spanning lines after else
 object a:
   def isOuterRef(ref: Type): Boolean =
@@ -19347,8 +19345,7 @@ object a:
         // a hoistable symbol
         isOuterSym(ref.symbol.owner.enclosingClass) ||
         // a symbol with a proxy
-        ctx.owner.enclosingClass.isContainedIn(ref.symbol.owner)
-     )
+        ctx.owner.enclosingClass.isContainedIn(ref.symbol.owner))
 <<< unit literal split across lines after else
 object a:
   def f(sym: Symbol)(using Context) =
@@ -19393,10 +19390,8 @@ object a:
 object a:
    def f(a: Boolean, b: Boolean): Unit =
       if a then
-         (if b then c()
-      )
+         (if b then c())
       else d()
       if (a)
-         (if (b) c()
-      )
+         (if (b) c())
       else d()

@@ -16763,7 +16763,7 @@ object a:
       ffffffffffffffffffff(
         xxxxxxxxxxxxxxx
       )
-  )
+    )
   else
     g
   if c then
@@ -16771,7 +16771,7 @@ object a:
       ffffffffffffffffffff(
         xxxxxxxxxxxxxxx
       )
-  )
+    )
   else
     g
 <<< keyword after curly, scala2, broken
@@ -19789,7 +19789,7 @@ object a:
       ffffffffffffffffffff(
         xxxxxxxxxxxxxxx
       )
-  )
+    )
   else
     g
   if c then
@@ -19797,7 +19797,7 @@ object a:
       ffffffffffffffffffff(
         xxxxxxxxxxxxxxx
       )
-  )
+    )
   else
     g
 <<< then, do, yield after curly, whole construct, scala2

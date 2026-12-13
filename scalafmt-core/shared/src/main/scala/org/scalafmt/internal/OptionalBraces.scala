@@ -136,17 +136,12 @@ object OptionalBraces {
     val end = getOnOrAfterLast(tree)
     val nonTrivialEnd = prevNonComment(end)
     val slbExpire = nextNonCommentSameLine(nonTrivialEnd)
-    def head = getHead(tree)
-    val close = {
-      val close = tree match {
-        case _: Member.Tuple => null
-        case Term.Block((_: Member.Tuple) :: Nil)
-            if !head.left.is[T.LeftBrace] => null
-        case _ => getClosingIfWithinParens(nonTrivialEnd)(head)
-      }
-      if (close eq null) nextNonCommentSameLine(end)
-      else prevNonCommentSameLine(close)
-    }
+    val maybeClose =
+      if (isTokenHeadOrBefore(ft.left, tree)) null
+      else getClosingIfWithinParens(nonTrivialEnd)(getHead(tree))
+    val close =
+      if (maybeClose eq null) nextNonCommentSameLine(end)
+      else prevNonCommentSameLine(maybeClose)
     def nlPolicy(implicit fileLine: FileLine) = Policy ? danglingKeyword && {
       val couldBeTucked = close.right.is[T.CloseDelim] &&
         close.rightOwner.is[Member.SyntaxValuesClause]
