@@ -14687,3 +14687,434 @@ object a {
       case _ => bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
     }
 }
+<<< then with a long call and else, insert.span.min = 1
+maxColumn = 40
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+object a:
+  def f(c: Boolean) =
+    if c then
+      ggggggggggggggggggg(xxxxxxxxx, yyyyyyyyyyyy)
+    else h
+>>>
+object a {
+  def f(c: Boolean) =
+    if c then {
+      ggggggggggggggggggg(
+        xxxxxxxxx,
+        yyyyyyyyyyyy
+      )
+    }
+    else h
+}
+<<< else with a long call, insert.span.min = 1
+maxColumn = 40
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+object a:
+  def f(c: Boolean) =
+    if c then h
+    else
+      ggggggggggggggggggg(xxxxxxxxx, yyyyyyyyyyyy)
+    i
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,13 +1,12 @@
+ object a {
+   def f(c: Boolean) = {
+     if c then h
+-    else
+-      {
+-        ggggggggggggggggggg(
+-          xxxxxxxxx,
+-          yyyyyyyyyyyy
+-        )
+-      }
++    else {
++      ggggggggggggggggggg(
++        xxxxxxxxx,
++        yyyyyyyyyyyy
++      )
++    }
+     i
+   }
+ }
+<<< try with a long call and finally, insert.span.min = 1
+maxColumn = 40
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+object a:
+  def f =
+    try
+      ggggggggggggggggggg(xxxxxxxxx, yyyyyyyyyyyy)
+    finally h
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,11 +1,10 @@
+ object a {
+   def f =
+-    try
+-      {
+-        ggggggggggggggggggg(
+-          xxxxxxxxx,
+-          yyyyyyyyyyyy
+-        )
+-      }
++    try {
++      ggggggggggggggggggg(
++        xxxxxxxxx,
++        yyyyyyyyyyyy
++      )
++    }
+     finally h
+ }
+<<< while with do on its own line and a long call, insert.span.min = 1
+maxColumn = 40
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+object a:
+  def f =
+    while c
+    do
+      ggggggggggggggggggg(xxxxxxxxx, yyyyyyyyyyyy)
+    i
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,13 +1,12 @@
+ object a {
+   def f = {
+     while c
+-    do
+-      {
+-        ggggggggggggggggggg(
+-          xxxxxxxxx,
+-          yyyyyyyyyyyy
+-        )
+-      }
++    do {
++      ggggggggggggggggggg(
++        xxxxxxxxx,
++        yyyyyyyyyyyy
++      )
++    }
+     i
+   }
+ }
+<<< try with a long call and finally, keywordAfterCurly unfoldMultiline
+maxColumn = 40
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+newlines.keywordAfterCurly = unfoldMultiline
+===
+object a:
+  def f =
+    try
+      ggggggggggggggggggg(xxxxxxxxx, yyyyyyyyyyyy)
+    finally h
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,11 +1,10 @@
+ object a {
+   def f =
+-    try
+-      {
+-        ggggggggggggggggggg(
+-          xxxxxxxxx,
+-          yyyyyyyyyyyy
+-        )
+-      }
++    try {
++      ggggggggggggggggggg(
++        xxxxxxxxx,
++        yyyyyyyyyyyy
++      )
++    }
+     finally h
+ }
+<<< while with parens and a long call, insert.span.min = 1
+maxColumn = 40
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+object a:
+  def f =
+    while (c)
+      ggggggggggggggggggg(xxxxxxxxx, yyyyyyyyyyyy)
+    i
+>>>
+object a {
+  def f = {
+    while (c)
+      ggggggggggggggggggg(
+        xxxxxxxxx,
+        yyyyyyyyyyyy
+      )
+    i
+  }
+}
+<<< then with a long infix and else, insert.span.min = 1
+maxColumn = 40
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+object a:
+  def f(c: Boolean) =
+    if c then
+      "aaaaaaaaaaaaaaa" + bbbbbbbbbbbbbbbbbbbbbbbbbb
+    else h
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,8 +1,8 @@
+ object a {
+   def f(c: Boolean) =
+     if c then {
+       "aaaaaaaaaaaaaaa" +
+         bbbbbbbbbbbbbbbbbbbbbbbbbb
+-      }
++    }
+     else h
+ }
+<<< then with a long select chain and else, insert.span.min = 1
+maxColumn = 40
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+object a:
+  def f(c: Boolean) =
+    if c then
+      xxxxxxxxxxxx.map(yyyyyyyyyy).filter(zzzzzzzzzz)
+    else h
+>>>
+object a {
+  def f(c: Boolean) =
+    if c then {
+      xxxxxxxxxxxx.map(
+        yyyyyyyyyy
+      ).filter(zzzzzzzzzz)
+    }
+    else h
+}
+<<< try with a long boolean infix and finally, insert.span.min = 1
+lineEndings = unix
+maxColumn = 40
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+object a:
+  def f =
+    try
+      aaaaaaaaaaaaaaaaaaaa &&
+        bbbbbbbbbbbbbbbbbbbb
+    finally h
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,9 +1,8 @@
+ object a {
+   def f =
+-    try
+-      {
+-        aaaaaaaaaaaaaaaaaaaa &&
+-          bbbbbbbbbbbbbbbbbbbb
+-        }
++    try {
++      aaaaaaaaaaaaaaaaaaaa &&
++      bbbbbbbbbbbbbbbbbbbb
++    }
+     finally h
+ }
+<<< then with a lambda argument holding a blank line, insert.blankGaps.min = 1
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
+===
+object a:
+  def f(c: Boolean) =
+    if c then
+      xs.foreach { x =>
+        g(x)
+
+        h(x)
+      }
+    else h
+>>>
+object a {
+  def f(c: Boolean) =
+    if c then {
+      xs.foreach { x =>
+        g(x)
+
+        h(x)
+      }
+    }
+    else h
+}
+<<< then with a long infix in parentheses and else, insert.span.min = 1
+maxColumn = 40
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+object a:
+  def f(c: Boolean) =
+    if c then
+      (aaaaaaaaaaaaaaaaaaa + bbbbbbbbbbbbbbbbbbbbb)
+    else h
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,8 +1,8 @@
+ object a {
+   def f(c: Boolean) =
+     if c then {
+       (aaaaaaaaaaaaaaaaaaa +
+         bbbbbbbbbbbbbbbbbbbbb)
+-      }
++    }
+     else h
+ }
+<<< then with an if whose else gets braces, and else, insert.span.min = 1
+maxColumn = 40
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+object a:
+  def f(c: Boolean) =
+    if c then
+      if d then g
+      else
+        ggggggggggggggggggg(xxxxxxxxx, yyyyyyyyyyyy)
+    else h
+    i
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,16 +1,15 @@
+ object a {
+   def f(c: Boolean) = {
+     if c then {
+       if d then g
+-      else
+-        {
+-          ggggggggggggggggggg(
+-            xxxxxxxxx,
+-            yyyyyyyyyyyy
+-          )
+-        }
++      else {
++        ggggggggggggggggggg(
++          xxxxxxxxx,
++          yyyyyyyyyyyy
++        )
++      }
+     }
+     else h
+     i
+   }
+ }
+<<< if with parens whose else holds an if with then, insert.span.min = 1
+maxColumn = 40
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+object a:
+  def f =
+    if (c)
+      g
+    else
+      if d then
+        ggggggggggggggggggg(xxxxxxxxx, yyyyyyyyyyyy)
+        i
+      else j
+    k
+>>>
+object a {
+  def f = {
+    if (c)
+       g
+    else
+       if d then {
+         ggggggggggggggggggg(
+           xxxxxxxxx,
+           yyyyyyyyyyyy
+         )
+         i
+       }
+       else j
+    k
+  }
+}
+<<< then with two stats and else, insert.span.min = 1
+maxColumn = 40
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+object a:
+  def f(c: Boolean) =
+    if c then
+      g(1)
+      ggggggggggggggggggg(xxxxxxxxx, yyyyyyyyyyyy)
+    else h
+>>>
+object a {
+  def f(c: Boolean) =
+    if c then {
+      g(1)
+      ggggggggggggggggggg(
+        xxxxxxxxx,
+        yyyyyyyyyyyy
+      )
+    }
+    else h
+}
+<<< then with a long call and no else, insert.span.min = 1
+maxColumn = 40
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+object a:
+  def f(c: Boolean) =
+    if c then
+      ggggggggggggggggggg(xxxxxxxxx, yyyyyyyyyyyy)
+    i
+>>>
+object a {
+  def f(c: Boolean) = {
+    if c then {
+      ggggggggggggggggggg(
+        xxxxxxxxx,
+        yyyyyyyyyyyy
+      )
+    }
+    i
+  }
+}
+<<< colon argument with a long call, insert.span.min = 1
+maxColumn = 40
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+object a:
+  def f =
+    foo:
+      ggggggggggggggggggg(xxxxxxxxx, yyyyyyyyyyyy)
+    i
+>>>
+object a {
+  def f = {
+    foo {
+      ggggggggggggggggggg(
+        xxxxxxxxx,
+        yyyyyyyyyyyy
+      )
+    }
+    i
+  }
+}
