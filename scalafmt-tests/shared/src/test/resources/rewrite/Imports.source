@@ -18940,3 +18940,125 @@ import c._
 import a.{given, _}
 import b.{given, _}
 import c.{given, _}
+<<< sort ascii only, a name after a comment line in its braces, in an object, scala213
+runner.dialect = scala213
+rewrite.imports.sort = ascii
+===
+object X {
+  import a.{
+    // c
+    b
+  }
+}
+>>>
+object X {
+  import a.b
+}
+<<< sort ascii only, a name after two comment lines in its braces, in an object, scala213
+runner.dialect = scala213
+rewrite.imports.sort = ascii
+===
+object X {
+  import a.{
+    // x
+    // y
+    b
+  }
+}
+>>>
+object X {
+  import a.b
+}
+<<< sort ascii only, a name after a column-0 comment line in its braces, in an object, scala213
+runner.dialect = scala213
+rewrite.imports.sort = ascii
+===
+object X {
+  import a.{
+//    c,
+    b
+  }
+}
+>>>
+object X {
+  import a.b
+}
+<<< sort ascii only, a name after a comment line and a column-0 comment line in its braces, in an object, scala213
+runner.dialect = scala213
+rewrite.imports.sort = ascii
+===
+object X {
+  import a.{
+    // x
+//    c,
+    b
+  }
+}
+>>>
+object X {
+  import a.b
+}
+<<< sort ascii only, two importers, each a name after a comment line in its braces, in an object, scala213
+runner.dialect = scala213
+rewrite.imports.sort = ascii
+===
+object X {
+  import a.{
+    // c
+    b
+  }, d.{
+    // f
+    e
+  }
+}
+>>>
+object X {
+  import a.b, d.e
+}
+<<< sort ascii only, a name with a trailing comment in its braces, then another importer, scala213
+runner.dialect = scala213
+rewrite.imports.sort = ascii
+===
+import a.{
+  b // c
+}, d.e
+>>>
+import a.b, d.e
+<<< sort ascii only, a name with a trailing comment in its braces, scala213
+runner.dialect = scala213
+rewrite.imports.sort = ascii
+===
+import a.{
+  b // c
+}
+>>>
+import a.b
+<<< sort ascii only, a name with a trailing comment, scala213
+runner.dialect = scala213
+rewrite.imports.sort = ascii
+===
+import a.b // c
+>>>
+import a.b // c
+<<< sort ascii only, a name with an aligned trailing comment in its braces, then another import, scala213
+runner.dialect = scala213
+align.preset = more
+align.loose = 1
+rewrite.imports.sort = ascii
+===
+import a.{
+  b   // c
+}
+import aaa.d // e
+>>>
+import a.b
+import aaa.d // e
+<<< removeRedundantSelectors only, a name and a wildcard with a trailing comment in braces, scala3
+rewrite.imports.removeRedundantSelectors = true
+===
+import a.{
+  b,
+  * // c
+}
+>>>
+import a.*
