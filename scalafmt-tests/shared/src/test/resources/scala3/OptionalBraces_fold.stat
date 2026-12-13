@@ -12278,3 +12278,164 @@ type T = A {
   def foo: Int
   def bar: Long
 }
+<<< for-yield with a blank line among the enumerators, inserting braces
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
+===
+object a:
+  def f =
+    for
+      x <- xs
+
+      y <- ys
+    yield y
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,8 +1,7 @@
+ object a {
+-  def f =
+-    for {
+-      x <- xs
++  def f = for {
++    x <- xs
+ ∙
+-      y <- ys
+-    } yield y
++    y <- ys
++  } yield y
+ }
+<<< for-do with a blank line among the enumerators, inserting braces
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
+===
+object a:
+  def f =
+    for
+      x <- xs
+
+      y <- ys
+    do g(y)
+>>>
+object a {
+  def f = for {
+    x <- xs
+
+    y <- ys
+  } do g(y)
+}
+<<< for-yield on the def line, a blank line among the enumerators, inserting braces
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
+===
+object a:
+  def f = for
+    x <- xs
+
+    y <- ys
+  yield y
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,8 +1,7 @@
+ object a {
+-  def f =
+-    for {
+-      x <- xs
++  def f = for {
++    x <- xs
+ ∙
+-      y <- ys
+-    } yield y
++    y <- ys
++  } yield y
+ }
+<<< match with a blank line among the cases, inserting braces
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
+===
+object a:
+  def f =
+    x match
+      case 1 => a
+
+      case 2 => b
+>>>
+object a {
+  def f = x match {
+    case 1 => a
+
+    case 2 => b
+  }
+}
+<<< for-do with a blank line among the enumerators, inserting braces, keywordAfterCurly = unfold
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
+newlines.keywordAfterCurly = unfold
+===
+object a:
+  def f =
+    for
+      x <- xs
+
+      y <- ys
+    do g(y)
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,7 +1,8 @@
+ object a {
+   def f = for {
+     x <- xs
+ ∙
+     y <- ys
+-  } do g(y)
++  }
++  do g(y)
+ }
+<<< given with a blank line among the members, inserting braces
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
+===
+object a:
+  given Ord[Int] with
+    def compare(x: Int, y: Int) = x - y
+
+    def max(x: Int, y: Int) = x
+>>>
+object a {
+  given Ord[Int] with {
+    def compare(x: Int, y: Int) = x - y
+
+    def max(x: Int, y: Int) = x
+  }
+}
+<<< for-yield with a blank line among the enumerators, inserting braces, keywordAfterCurly = unfold
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
+newlines.keywordAfterCurly = unfold
+===
+object a:
+  def f =
+    for
+      x <- xs
+
+      y <- ys
+    yield y
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,8 +1,8 @@
+ object a {
+-  def f =
+-    for {
+-      x <- xs
++  def f = for {
++    x <- xs
+ ∙
+-      y <- ys
+-    } yield y
++    y <- ys
++  }
++  yield y
+ }
