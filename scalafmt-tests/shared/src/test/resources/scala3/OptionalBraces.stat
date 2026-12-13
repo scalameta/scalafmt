@@ -12915,7 +12915,8 @@ object a {
       x <- xs
 
       y <- ys
-    } yield y
+    }
+    yield y
 }
 <<< for-do with a blank line among the enumerators, inserting braces
 rewrite.scala3.optionalBraces.enabled = true
@@ -12954,7 +12955,8 @@ object a {
     x <- xs
 
     y <- ys
-  } yield y
+  }
+  yield y
 }
 <<< match with a blank line among the cases, inserting braces
 rewrite.scala3.optionalBraces.enabled = true
@@ -13027,16 +13029,12 @@ object a:
       y <- ys
     yield y
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,8 +1,9 @@
- object a {
-   def f =
-     for {
-       x <- xs
- ∙
-       y <- ys
--    } yield y
-+    }
-+    yield y
- }
+object a {
+  def f =
+    for {
+      x <- xs
+
+      y <- ys
+    }
+    yield y
+}
