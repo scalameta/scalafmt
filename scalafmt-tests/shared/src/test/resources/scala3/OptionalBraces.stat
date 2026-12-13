@@ -12079,19 +12079,15 @@ x match
 
       case 3 => b
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,9 +1,9 @@
- x match {
-   case 1 =>
-     z
-     y match {
-       case 2 => a
- ∙
-       case 3 => b
--  }
-+    }
- }
+x match {
+  case 1 =>
+    z
+    y match {
+      case 2 => a
+
+      case 3 => b
+    }
+}
 <<< remove with excludeOwners naming the case
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.remove.blankGaps.max = 1000
@@ -12619,18 +12615,14 @@ object a:
 
       g(y)
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,8 +1,8 @@
- object a {
-   def f(c: Boolean) =
-     if c then {
-       val y = 2
- ∙
-       g(y)
--  }
-+    }
- }
+object a {
+  def f(c: Boolean) =
+    if c then {
+      val y = 2
+
+      g(y)
+    }
+}
 <<< else ending a def body, inserting braces
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
@@ -12643,19 +12635,15 @@ object a:
 
       g(y)
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,9 +1,9 @@
- object a {
-   def f(c: Boolean) =
-     if c then g(1)
-     else {
-       val y = 2
- ∙
-       g(y)
--  }
-+    }
- }
+object a {
+  def f(c: Boolean) =
+    if c then g(1)
+    else {
+      val y = 2
+
+      g(y)
+    }
+}
 <<< else ending a case body, inserting braces
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
@@ -12668,19 +12656,15 @@ x match
 
       g(y)
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,9 +1,9 @@
- x match {
-   case 1 =>
-     if c then g(1)
-     else {
-       val y = 2
- ∙
-       g(y)
--  }
-+    }
- }
+x match {
+  case 1 =>
+    if c then g(1)
+    else {
+      val y = 2
+
+      g(y)
+    }
+}
 <<< while-do ending a def body, inserting braces
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
@@ -12692,18 +12676,14 @@ object a:
 
       g(y)
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,8 +1,8 @@
- object a {
-   def f =
-     while c do {
-       val y = 2
- ∙
-       g(y)
--  }
-+    }
- }
+object a {
+  def f =
+    while c do {
+      val y = 2
+
+      g(y)
+    }
+}
 <<< for-yield body ending a def body, inserting braces
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
@@ -12715,18 +12695,14 @@ object a:
 
       g(y)
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,8 +1,8 @@
- object a {
-   def f =
-     for x <- xs yield {
-       val y = 2
- ∙
-       g(y)
--  }
-+    }
- }
+object a {
+  def f =
+    for x <- xs yield {
+      val y = 2
+
+      g(y)
+    }
+}
 <<< catch without finally ending a def body, inserting braces
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
@@ -12739,19 +12715,15 @@ object a:
 
       case e: B => h(2)
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,9 +1,9 @@
- object a {
-   def f =
-     try g(1)
-     catch {
-       case e: A => h(1)
- ∙
-       case e: B => h(2)
--  }
-+    }
- }
+object a {
+  def f =
+    try g(1)
+    catch {
+      case e: A => h(1)
+
+      case e: B => h(2)
+    }
+}
 <<< finally ending a def body, inserting braces
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
@@ -12764,19 +12736,15 @@ object a:
 
       g(y)
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,9 +1,9 @@
- object a {
-   def f =
-     try g(1)
-     finally {
-       val y = 2
- ∙
-       g(y)
--  }
-+    }
- }
+object a {
+  def f =
+    try g(1)
+    finally {
+      val y = 2
+
+      g(y)
+    }
+}
 <<< colon argument ending a def body, inserting braces
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
@@ -12788,18 +12756,14 @@ object a:
 
       g(y)
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,8 +1,8 @@
- object a {
-   def f =
-     foo {
-       val y = 2
- ∙
-       g(y)
--  }
-+    }
- }
+object a {
+  def f =
+    foo {
+      val y = 2
+
+      g(y)
+    }
+}
 <<< colon lambda ending a def body, inserting braces
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
@@ -12811,18 +12775,14 @@ object a:
 
       g(y)
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,8 +1,8 @@
- object a {
-   def f =
-     list.map { x =>
-       val y = x
- ∙
-       g(y)
--  }
-+    }
- }
+object a {
+  def f =
+    list.map { x =>
+      val y = x
+
+      g(y)
+    }
+}
 <<< lambda body ending a val body, inserting braces
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
@@ -12834,18 +12794,14 @@ object a:
 
       g(y)
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,8 +1,8 @@
- object a {
-   val f: Int => Int =
-     x => {
-       val y = x
- ∙
-       g(y)
--  }
-+    }
- }
+object a {
+  val f: Int => Int =
+    x => {
+      val y = x
+
+      g(y)
+    }
+}
 <<< then with a blank line followed by else, inserting braces
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
