@@ -213,6 +213,10 @@ object OptimizationEntities {
         if ((h ne null) && h.is[T.LeftParen] && ftoks(h).left.is[T.LeftBrace])
           addOneStmt(s)
       case Tree.Block(s) => addAllStmts(s)
+      // the single statement in braces that a rewrite inserted
+      case t: Term
+          if !skipBlockSingleStat(t, isInArgClause = false) &&
+            (ftoks.getLeftIfInInsertedBlock(t) ne null) => addOneStmt(t)
       case _ => // Nothing
     }
 

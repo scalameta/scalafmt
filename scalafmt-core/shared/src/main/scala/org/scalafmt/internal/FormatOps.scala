@@ -269,7 +269,7 @@ class FormatOps(
   def getBreakBeforeElsePolicy(
       term: Term.If,
   )(implicit cfg: ScalafmtConfig): Policy = {
-    val ftElsep = tokenJustBefore(term.elsep)
+    val ftElsep = tokenJustBeforeWithBraces(term.elsep)
     if (null eq ftElsep) Policy.NoPolicy
     else {
       val elsOpt = getElseToken(term, ftElsep)
@@ -297,7 +297,9 @@ class FormatOps(
     val breakBeforeElse = ft.right.is[T.KwElse] && {
       if (!cfg.newlines.sourceIgnored && isParenWithNextKeyword(ft)) ft.hasBreak
       else cfg.newlines.keywordAfterCurlyBreaks(ft.hasBreak) ||
-      !ft.left.is[T.RightBrace] || !ft.leftOwner.is[Term.Block] ||
+      !ft.left.is[T.RightBrace] ||
+      !ft.leftOwner.is[Term.Block] &&
+      !isRightIfInInsertedBlock(ft, ft.leftOwner) ||
       prevNonCommentSameLineBefore(ft).left.is[T.LeftBrace] || {
         val lb = matchingLeftOrNull(ft)
         (null eq lb) || prev(lb).left.start >= term.thenp.begOffset
@@ -310,7 +312,7 @@ class FormatOps(
   private final def getElseChain(term: Term.If, res: List[FT])(implicit
       cfg: ScalafmtConfig,
   ): List[FT] = {
-    val ftElsep = tokenJustBefore(term.elsep)
+    val ftElsep = tokenJustBeforeWithBraces(term.elsep)
     if (null eq ftElsep) res
     else {
       val elsOpt = getElseToken(term, ftElsep)

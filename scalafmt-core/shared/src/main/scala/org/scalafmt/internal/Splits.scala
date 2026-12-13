@@ -1209,7 +1209,8 @@ object SplitsAfterRightParen extends Splits {
     import fo.*, tokens.*
     val body = getBlockStat(bodyOriginal)
     val nft = nextNonCommentSameLine(ft)
-    if (nft.right.is[T.LeftBrace] && body.is[Term.Block]) Seq(Split(Space, 0))
+    if (nft.right.is[T.LeftBrace] && isBlockOrInInsertedBlock(body))
+      Seq(Split(Space, 0))
     else {
       val expire = getLast(body)
       def nlSplitFunc(cost: Int)(implicit fl: FileLine) = Splits
@@ -3302,7 +3303,7 @@ object SplitsAfterDo extends Splits {
     import fo.*, tokens.*, ft.*
     val eft = getLast(t.body)
     if (
-      t.body.is[Tree.Block] && right.is[T.LeftBrace] &&
+      right.is[T.LeftBrace] && isBlockOrInInsertedBlock(t.body) &&
       { val m = matchingRightOrNull(ft); (m ne null) && m.idx >= eft.idx }
     ) Seq(Split(Space, 0))
     else ifNotBlock(eft)
@@ -3352,7 +3353,8 @@ object SplitsAfterElse extends Splits {
               case (_: Term.If) :: Nil => true
               case _ => false
             })
-          case _ => false
+          case x => right.is[T.LeftBrace] &&
+            (getLeftIfInInsertedBlock(x) ne null)
         }
         if (space) Seq(Split(Space, 0))
         else {
@@ -3517,9 +3519,10 @@ object SplitsAfterTryCatchFinally {
     import fo.*, tokens.*
     val end = getLast(body)
     val nft = nextNonComment(ft)
-    val inBraces = body.is[Tree.Block] && nft.right.is[T.LeftBrace] && {
-      val m = matchingRightOrNull(nft); (m ne null) && m.idx >= end.idx
-    }
+    val inBraces = nft.right.is[T.LeftBrace] &&
+      isBlockOrInInsertedBlock(body) && {
+        val m = matchingRightOrNull(nft); (m ne null) && m.idx >= end.idx
+      }
     if (inBraces) Seq(Split(Space, 0))
     else {
       val indent = Indent(cfg.indent.main, end, ExpiresOn.After)
@@ -3584,7 +3587,8 @@ object SplitsAfterTry extends Splits {
   )(implicit fo: FormatOps): Policy = {
     import fo.*, tokens.*
     def onBreak(body: Tree): Policy = {
-      val kw = nextNonComment(getLast(body))
+      val lb = getLeftIfInInsertedBlock(body)
+      val kw = nextNonComment(if (lb eq null) getLast(body) else matchingLeft(lb))
       if (kw.left.is[T.RightBrace] && isCurlyWithNextKeyword(kw, kw))
         decideNewlinesOnlyBeforeCloseOnBreak(next(kw))
       else Policy.NoPolicy

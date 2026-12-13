@@ -13594,22 +13594,14 @@ def f =
     case 2 => b
   catch case _ => c
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,8 +1,8 @@
- def f =
-   try {
--      x match {
--        case 1 => a
-+    x match {
-+      case 1 => a
- ∙
--        case 2 => b
--      }
--    } catch case _ => c
-+      case 2 => b
-+    }
-+  } catch case _ => c
+def f =
+  try {
+    x match {
+      case 1 => a
+
+      case 2 => b
+    }
+  } catch case _ => c
 <<< given with one member in an object, insert.span.min
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.insert.span.min = 10
@@ -13959,18 +13951,13 @@ object a:
         + dddddddddddddddddddddddddddddddddddddddd)
     else d
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,8 +1,7 @@
- object a {
-   def f =
-     if c then {
-       (cccccccccccccccccccccccccccccccccccccccc +
-         dddddddddddddddddddddddddddddddddddddddd)
--      }
--    else d
-+    } else d
- }
+object a {
+  def f =
+    if c then {
+      (cccccccccccccccccccccccccccccccccccccccc +
+        dddddddddddddddddddddddddddddddddddddddd)
+    } else d
+}
 <<< match with dot in parens as a def body, two long cases, RedundantParens, insert.span.min
 rewrite.rules = [RedundantParens]
 rewrite.scala3.optionalBraces.enabled = true
@@ -14000,20 +13987,15 @@ object a:
       ggggggggggggggggggg(xxxxxxxxx, yyyyyyyyyyyy)
     else h
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,10 +1,9 @@
- object a {
-   def f(c: Boolean) =
-     if c then {
-       ggggggggggggggggggg(
-         xxxxxxxxx,
-         yyyyyyyyyyyy
-       )
--    }
--    else h
-+    } else h
- }
+object a {
+  def f(c: Boolean) =
+    if c then {
+      ggggggggggggggggggg(
+        xxxxxxxxx,
+        yyyyyyyyyyyy
+      )
+    } else h
+}
 <<< else with a long call, insert.span.min = 1
 maxColumn = 40
 rewrite.scala3.optionalBraces.enabled = true
@@ -14049,23 +14031,15 @@ object a:
       ggggggggggggggggggg(xxxxxxxxx, yyyyyyyyyyyy)
     finally h
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,9 +1,9 @@
- object a {
-   def f =
-     try {
--        ggggggggggggggggggg(
--          xxxxxxxxx,
--          yyyyyyyyyyyy
--        )
--      } finally h
-+      ggggggggggggggggggg(
-+        xxxxxxxxx,
-+        yyyyyyyyyyyy
-+      )
-+    } finally h
- }
+object a {
+  def f =
+    try {
+      ggggggggggggggggggg(
+        xxxxxxxxx,
+        yyyyyyyyyyyy
+      )
+    } finally h
+}
 <<< while with do on its own line and a long call, insert.span.min = 1
 maxColumn = 40
 rewrite.scala3.optionalBraces.enabled = true
@@ -14101,24 +14075,16 @@ object a:
       ggggggggggggggggggg(xxxxxxxxx, yyyyyyyyyyyy)
     finally h
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,10 +1,10 @@
- object a {
-   def f =
-     try {
--        ggggggggggggggggggg(
--          xxxxxxxxx,
--          yyyyyyyyyyyy
--        )
--      }
-+      ggggggggggggggggggg(
-+        xxxxxxxxx,
-+        yyyyyyyyyyyy
-+      )
-+    }
-     finally h
- }
+object a {
+  def f =
+    try {
+      ggggggggggggggggggg(
+        xxxxxxxxx,
+        yyyyyyyyyyyy
+      )
+    }
+    finally h
+}
 <<< while with parens and a long call, insert.span.min = 1
 maxColumn = 40
 rewrite.scala3.optionalBraces.enabled = true
@@ -14150,18 +14116,13 @@ object a:
       "aaaaaaaaaaaaaaa" + bbbbbbbbbbbbbbbbbbbbbbbbbb
     else h
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,8 +1,7 @@
- object a {
-   def f(c: Boolean) =
-     if c then {
-       "aaaaaaaaaaaaaaa" +
-         bbbbbbbbbbbbbbbbbbbbbbbbbb
--      }
--    else h
-+    } else h
- }
+object a {
+  def f(c: Boolean) =
+    if c then {
+      "aaaaaaaaaaaaaaa" +
+        bbbbbbbbbbbbbbbbbbbbbbbbbb
+    } else h
+}
 <<< then with a long select chain and else, insert.span.min = 1
 maxColumn = 40
 rewrite.scala3.optionalBraces.enabled = true
@@ -14173,18 +14134,13 @@ object a:
       xxxxxxxxxxxx.map(yyyyyyyyyy).filter(zzzzzzzzzz)
     else h
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,8 +1,7 @@
- object a {
-   def f(c: Boolean) =
-     if c then {
-       xxxxxxxxxxxx.map(yyyyyyyyyy)
-         .filter(zzzzzzzzzz)
--      }
--    else h
-+    } else h
- }
+object a {
+  def f(c: Boolean) =
+    if c then {
+      xxxxxxxxxxxx.map(yyyyyyyyyy)
+        .filter(zzzzzzzzzz)
+    } else h
+}
 <<< try with a long boolean infix and finally, insert.span.min = 1
 lineEndings = unix
 maxColumn = 40
@@ -14198,20 +14154,12 @@ object a:
         bbbbbbbbbbbbbbbbbbbb
     finally h
 >>>
-test does not parse: [dialect scala3] `outdent` expected but `finally` found
-        aaaaaaaaaaaaaaaaaaaa &&
-          bbbbbbbbbbbbbbbbbbbb
-        } finally h
-          ^
-}
-====== full result: ======
 object a {
   def f =
-    try
-      {
-        aaaaaaaaaaaaaaaaaaaa &&
-          bbbbbbbbbbbbbbbbbbbb
-        } finally h
+    try {
+      aaaaaaaaaaaaaaaaaaaa &&
+      bbbbbbbbbbbbbbbbbbbb
+    } finally h
 }
 <<< then with a lambda argument holding a blank line, insert.blankGaps.min = 1
 rewrite.scala3.optionalBraces.enabled = true
@@ -14227,21 +14175,16 @@ object a:
       }
     else h
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,11 +1,10 @@
- object a {
-   def f(c: Boolean) =
-     if c then {
-       xs.foreach { x =>
-         g(x)
- ∙
-         h(x)
-       }
--    }
--    else h
-+    } else h
- }
+object a {
+  def f(c: Boolean) =
+    if c then {
+      xs.foreach { x =>
+        g(x)
+
+        h(x)
+      }
+    } else h
+}
 <<< then with a long infix in parentheses and else, insert.span.min = 1
 maxColumn = 40
 rewrite.scala3.optionalBraces.enabled = true
@@ -14253,18 +14196,13 @@ object a:
       (aaaaaaaaaaaaaaaaaaa + bbbbbbbbbbbbbbbbbbbbb)
     else h
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,8 +1,7 @@
- object a {
-   def f(c: Boolean) =
-     if c then {
-       (aaaaaaaaaaaaaaaaaaa +
-         bbbbbbbbbbbbbbbbbbbbb)
--      }
--    else h
-+    } else h
- }
+object a {
+  def f(c: Boolean) =
+    if c then {
+      (aaaaaaaaaaaaaaaaaaa +
+        bbbbbbbbbbbbbbbbbbbbb)
+    } else h
+}
 <<< then with an if whose else gets braces, and else, insert.span.min = 1
 maxColumn = 40
 rewrite.scala3.optionalBraces.enabled = true
@@ -14279,25 +14217,20 @@ object a:
     else h
     i
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,15 +1,14 @@
- object a {
-   def f(c: Boolean) = {
-     if c then {
-       if d then g
-       else {
-         ggggggggggggggggggg(
-           xxxxxxxxx,
-           yyyyyyyyyyyy
-         )
-       }
--    }
--    else h
-+    } else h
-     i
-   }
- }
+object a {
+  def f(c: Boolean) = {
+    if c then {
+      if d then g
+      else {
+        ggggggggggggggggggg(
+          xxxxxxxxx,
+          yyyyyyyyyyyy
+        )
+      }
+    } else h
+    i
+  }
+}
 <<< if with parens whose else holds an if with then, insert.span.min = 1
 maxColumn = 40
 rewrite.scala3.optionalBraces.enabled = true
