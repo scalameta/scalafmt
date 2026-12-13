@@ -131,4 +131,57 @@ class RangeTest extends SharedFunSuiteBase {
       .format(original, style, range = Set(Range(0, 0).inclusive)).get
     assertNoDiff(obtained, expected)
   }
+
+  test("import rename converted outside the range, align.loose") {
+    val style = ScalafmtConfig.fromHoconString(
+      """|runner.dialect = scala212source3
+         |align.preset = more
+         |align.loose = 1
+         |rewrite.scala3.convertToNewSyntax = true
+         |rewrite.rules = [Imports]
+         |rewrite.imports.sort = ascii
+         |""".stripMargin,
+    ).get
+    val original =
+      """|import a.{b => zz} // one
+         |
+         |object  x
+         |""".stripMargin
+    val expected =
+      """|import a.b as zz // one
+         |
+         |object x
+         |""".stripMargin
+    val obtained = Scalafmt
+      .format(original, style, range = Set(Range(2, 2).inclusive)).get
+    assertNoDiff(obtained, expected)
+  }
+
+  test("import rename converted and moved out of the range, align.loose") {
+    val style = ScalafmtConfig.fromHoconString(
+      """|runner.dialect = scala212source3
+         |align.preset = more
+         |align.loose = 1
+         |rewrite.scala3.convertToNewSyntax = true
+         |rewrite.rules = [Imports]
+         |rewrite.imports.sort = ascii
+         |rewrite.imports.groups = [[".*"]]
+         |""".stripMargin,
+    ).get
+    val original =
+      """|import b.{c => zz} // one
+         |import a.d
+         |
+         |object  x
+         |""".stripMargin
+    val expected =
+      """|import a.d
+         |import b.c as zz // one
+         |
+         |object  x
+         |""".stripMargin
+    val obtained = Scalafmt
+      .format(original, style, range = Set(Range(0, 0).inclusive)).get
+    assertNoDiff(obtained, expected)
+  }
 }
