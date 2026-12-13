@@ -483,6 +483,10 @@ object Imports extends RewriteFactory {
 
     protected val settings = ctx.style.rewrite.imports
 
+    private val padBraces = ctx.style.spaces.inImportCurlyBraces
+    private val openBrace = if (padBraces) "{ " else "{"
+    private val closeBrace = if (padBraces) " }" else "}"
+
     protected def processImports(stats: Seq[Seq[ImportExportStat]]): Unit
 
     override final def rewrite(tree: Tree): Unit = tree match {
@@ -522,7 +526,7 @@ object Imports extends RewriteFactory {
       val (commentsBefore, commentAfter) = getCommentsAround(selector)
       if (mustUseBraces(selector)) {
         val sb = new StringBuilder
-        sb.append('{')
+        sb.append(openBrace)
         commentsBefore.foreach { x =>
           sb.appendNL
           if (x.pos.startColumn != 0) sb.append(' ')
@@ -531,13 +535,11 @@ object Imports extends RewriteFactory {
         sb.append(selectorString)
         if (commentAfter ne null) sb.append(' ').append(commentAfter.text)
           .appendNL
-        val pretty = sb.append('}').result()
-        val hadComments = commentsBefore.nonEmpty || (commentAfter ne null)
-        Selectors(
-          pretty,
-          if (needRaw && hadComments) s"{$selector}" else pretty,
-          Seq(selector),
-        )
+        val pretty = sb.append(closeBrace).result()
+        val useRaw = needRaw &&
+          (commentsBefore.nonEmpty || (commentAfter ne null) || padBraces)
+        val raw = if (useRaw) s"{$selectorString}" else pretty
+        Selectors(pretty, raw, Seq(selector))
       } else Selectors(
         selectorString,
         selectorString,
@@ -556,30 +558,25 @@ object Imports extends RewriteFactory {
       else {
         val tuples = settings.sort.sortSelector(selectors)
         val sb = new StringBuilder
-        var hadComments = false
-        sb.append('{')
+        sb.append(openBrace)
         var index = 0
         val iter = tuples.iterator
         while (iter.hasNext) {
           val selector = iter.next()
           index += 1
           val (commentBefore, commentAfter) = getCommentsAround(selector.tree)
-          if (commentBefore.nonEmpty) hadComments = true
           commentBefore.foreach { x =>
             if (!sb.lastOption.contains('\n')) sb.appendNL
             sb.append(x).appendNL
           }
           sb.append(selector.text)
-          if (index != selectorCount) sb.append(',')
-          if (commentAfter ne null) {
-            hadComments = true
-            sb.append(' ').append(commentAfter).appendNL
-          }
+          if (index != selectorCount) sb.append(", ")
+          else if (commentAfter ne null) sb.append(' ')
+          if (commentAfter ne null) sb.append(commentAfter).appendNL
         }
-        val pretty = sb.append('}').result()
+        val pretty = sb.append(closeBrace).result()
         val raw =
-          if (hadComments && needRaw) tuples.map(_.text).mkString("{", ",", "}")
-          else pretty
+          if (needRaw) tuples.map(_.text).mkString("{", ",", "}") else pretty
         Selectors(pretty, raw, selectors)
       }
     }
@@ -654,6 +651,12 @@ object Imports extends RewriteFactory {
 
     protected final def getCommentAfter(tree: Tree): T =
       getCommentAfter(TreeOps.lastTokenOrNull(tree))
+
+    /** The spaces to write between an import and the comment after it. */
+    protected final def spacesBefore(comment: T): String = {
+      val prev = ctx.tokenTraverser.prevNonTrivialToken(comment)
+      " " * (comment.start - prev.end)
+    }
 
     private val eol = LineEndings
       .eol(ctx.style.lineEndings.contains(LineEndings.windows))
@@ -1088,7 +1091,7 @@ object Imports extends RewriteFactory {
             )
             appendIndent()
             sb.append(stat)
-            if (trailingComment ne null) sb.append(' ')
+            if (trailingComment ne null) sb.append(spacesBefore(trailingComment))
               .append(trailingComment.text)
             sb.appendNL
           }
