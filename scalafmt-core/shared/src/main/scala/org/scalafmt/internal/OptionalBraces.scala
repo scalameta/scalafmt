@@ -312,7 +312,8 @@ object OptionalBraces {
         case t: Term.Block =>
           val b = getBlockWithNonSingleTermStat(t)
           if ((b eq null) || b.stats.isEmpty) null
-          else WithStats(nft, b.stats.head, t, t.parentOrNull)
+          else if (WithStats.skip(nft, b.stats.head)) null
+          else new WithStats(t, t.parentOrNull)
         case _ => null
       }
     }
@@ -476,8 +477,10 @@ object OptionalBraces {
         ftoks: FormatTokens,
         rewrites: Rewrites,
     ): OptionalBraces = ft.meta.leftOwner match {
-      case t @ Tree.WithEnums(x) if isSeqMulti(x) =>
-        WithStats(nft, x.head, x.last, t, nlOnly = false)
+      case t: Tree.WithEnumeratorsBlock if isSeqMulti(t.enums) =>
+        val x = t.enumsBlock
+        if (WithStats.skip(nft, x.enums.head)) null
+        else new WithStats(x.enums.last, t, nlOnly = false)
       case _ => null
     }
   }
@@ -537,7 +540,8 @@ object OptionalBraces {
     ): OptionalBraces = ft.meta.leftOwner match {
       case t: Ctor.Secondary =>
         if (t.body.stats.isEmpty) null
-        else WithStats(nft, t.body.init, t.body, t.parentOrNull)
+        else if (WithStats.skip(nft, t.body.init)) null
+        else new WithStats(t.body, t.parentOrNull)
       case t @ Tree.WithBody(b) =>
         val block = b match {
           case x: Term.Block => getBlockWithNonSingleTermStat(x)
@@ -798,11 +802,11 @@ object OptionalBraces {
     }
   }
 
-  private class WithStats private (
+  private class WithStats(
       body: Tree,
       val owner: Tree,
-      nlOnly: Boolean,
-      indentOpt: Int,
+      nlOnly: Boolean = true,
+      indentOpt: Int = -1,
   )(implicit
       fileLine: FileLine,
       style: ScalafmtConfig,
@@ -817,11 +821,15 @@ object OptionalBraces {
   }
 
   private object WithStats {
+
+    def skip(nft: FT, head: Tree)(implicit ftoks: FormatTokens): Boolean =
+      (head eq null) || !ftoks.isJustBeforeTree(nft)(head)
+
     def apply(
         nft: FT,
         head: Tree,
-        body: => Tree,
-        owner: => Tree,
+        body: Tree,
+        owner: Tree,
         nlOnly: Boolean = true,
         indentOpt: Int = -1,
     )(implicit
@@ -830,15 +838,14 @@ object OptionalBraces {
         ft: FT,
         ftoks: FormatTokens,
     ): WithStats =
-      if (head eq null) null
-      else if (!ftoks.isJustBeforeTree(nft)(head)) null
+      if (skip(nft, head)) null
       else new WithStats(body, owner, nlOnly, indentOpt)
 
     def fromStats(
         nft: FT,
         stats: Seq[Tree],
-        body: => Tree,
-        owner: => Tree,
+        body: Tree,
+        owner: Tree,
         nlOnly: Boolean = true,
         indentOpt: Int = -1,
     )(implicit
