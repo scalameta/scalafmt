@@ -235,11 +235,26 @@ class FormatTokens(leftTok2tok: FormatTokens.TokenToIndexMap)(val arr: Array[FT]
     else getOnOrBeforeOwned(prevFt, tree)
   }
 
+  /** Whether `ft.left` belongs to `tree` in the formatted output. */
+  private def isLeftWithin(ft: FT, tree: Tree): Boolean = {
+    val owner = ft.leftOwner
+    (owner eq tree) || ft.left.is[T.RightBrace] && {
+      val last = findLastVisibleTokenOrNull(owner)
+      @tailrec
+      def iter(t: Tree): Boolean = t.parent match {
+        case Some(p) => (p eq tree) ||
+          (findLastVisibleTokenOrNull(p) eq last) && iter(p)
+        case _ => false
+      }
+      (last ne ft.left) && iter(owner)
+    }
+  }
+
   @tailrec
   final def getOnOrAfterOwned(ft: FT, tree: Tree): FT = {
     val nextFt = nextAfterNonComment(ft)
-    if (nextFt == ft || nextFt.meta.leftOwner != tree) ft
-    else getOnOrAfterOwned(nextFt, tree)
+    val ok = (nextFt eq ft) || !isLeftWithin(nextFt, tree)
+    if (ok) ft else getOnOrAfterOwned(nextFt, tree)
   }
 
   // head/last token come from the tree's Origin (TreeOps/TokenOps), avoiding a
