@@ -41,6 +41,7 @@ object SplitsBuilder {
       classOf[T.KwThen], classOf[T.KwElse], classOf[T.KwThrow], classOf[T.KwTry],
       classOf[T.KwCatch], classOf[T.KwFinally], classOf[T.KwFor], classOf[T.KwDo],
       classOf[T.KwWhile], classOf[T.KwYield], classOf[T.KwIf],
+      classOf[T.RightBrace],
     )(SplitsAfterOptionalBracesKeyword)
     builder.add[T.Equals](SplitsAfterEquals)
     builder.add[T.LeftArrow](SplitsAfterLeftArrow)

@@ -3743,16 +3743,12 @@ object a:
       // stop(x)
     done()
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,6 +1,5 @@
- object a:
-    def f(xs: List[Int]): Unit =
--      for { x <- xs }
--      step(x)
-+      for { x <- xs } step(x)
-       // stop(x)
-       done()
+object a:
+   def f(xs: List[Int]): Unit =
+      for { x <- xs }
+        step(x)
+        // stop(x)
+      done()
 <<< for with braces without do, multi-stat body
 object a:
   def f(xs: List[Int]): Unit =
@@ -3763,16 +3759,12 @@ object a:
       log(x)
     done()
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,6 +1,5 @@
- object a:
-    def f(xs: List[Int]): Unit =
--      for { x <- xs }
--      step(x)
-+      for { x <- xs } step(x)
-       log(x)
-       done()
+object a:
+   def f(xs: List[Int]): Unit =
+      for { x <- xs }
+         step(x)
+         log(x)
+      done()
 <<< for with braces without do, comment lines around the body
 object a:
   def f(xs: List[Int]): Unit =
@@ -3847,14 +3839,14 @@ object a:
       for {
         x <- xs
       } // each x
-        step(x)
-        log(x)
+         step(x)
+         log(x)
       done()
    def k(xs: List[Int]): Unit =
       for { x <- xs }
-        // each x
-        step(x)
-        log(x)
+         // each x
+         step(x)
+         log(x)
       done()
 <<< for with braces without do, enumerators on one line, comment after them
 object a:
@@ -3874,8 +3866,8 @@ object a:
       for {
         x <- xs
       } // each x
-        step(x)
-        log(x)
+         step(x)
+         log(x)
       done()
    def g(xs: List[Int]): Unit =
       for {
@@ -3909,14 +3901,10 @@ object a:
       step(x)
       log(x)
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,4 +1,3 @@
- object a:
--   def f(xs: List[Int]): Unit = for { x <- xs }
--   step(x)
-+   def f(xs: List[Int]): Unit = for { x <- xs } step(x)
-    log(x)
+object a:
+   def f(xs: List[Int]): Unit = for { x <- xs }
+      step(x)
+      log(x)
 <<< for with braces without do, nested, multi-stat body
 object a:
   def f(xs: List[Int], ys: List[Int]): Unit =
@@ -3930,16 +3918,12 @@ object a:
         log(x, y)
     done()
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,6 +1,5 @@
- object a:
-    def f(xs: List[Int], ys: List[Int]): Unit =
--      for { x <- xs } for { y <- ys }
--      step(x, y)
-+      for { x <- xs } for { y <- ys } step(x, y)
-       log(x, y)
-       done()
+object a:
+   def f(xs: List[Int], ys: List[Int]): Unit =
+      for { x <- xs } for { y <- ys }
+         step(x, y)
+         log(x, y)
+      done()
 <<< for with braces without do, nested, comment line
 object a:
   def f(xs: List[Int], ys: List[Int]): Unit =
@@ -3953,16 +3937,12 @@ object a:
       // stop(x, y)
     done()
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,6 +1,5 @@
- object a:
-    def f(xs: List[Int], ys: List[Int]): Unit =
--      for { x <- xs }
--      for { y <- ys } step(x, y)
-+      for { x <- xs } for { y <- ys } step(x, y)
-       // stop(x, y)
-       done()
+object a:
+   def f(xs: List[Int], ys: List[Int]): Unit =
+      for { x <- xs }
+        for { y <- ys } step(x, y)
+        // stop(x, y)
+      done()
 <<< for with braces without do, braced body, old syntax rewritten
 rewrite.scala3.removeOptionalBraces = oldSyntaxToo
 ===
@@ -3999,20 +3979,16 @@ object a:
     }
     done()
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,10 +1,9 @@
- object a:
-    def f(xs: List[Int], ys: List[Int]): Unit =
-       for {
-         x <- xs
- ∙
-         y <- ys
--      }
--      step(x, y)
-+      } step(x, y)
-       log(x, y)
-       done()
+object a:
+   def f(xs: List[Int], ys: List[Int]): Unit =
+      for {
+        x <- xs
+
+        y <- ys
+      }
+         step(x, y)
+         log(x, y)
+      done()
 <<< for with braces without do, braces removed by a filter, excluded owner
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.oldSyntaxToo = true
@@ -4031,20 +4007,17 @@ object a:
     }
     done()
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,10 +1,9 @@
- object a:
-    def f(xs: List[Int], ys: List[Int]): Unit =
-       for {
-         x <- xs
- ∙
-         y <- ys
--      }
--      step(x, y)
-+      } step(x, y)
-       log(x, y)
-       done()
+object a:
+   def f(xs: List[Int], ys: List[Int]): Unit =
+      for {
+        x <- xs
+
+        y <- ys
+      } {
+        step(x, y)
+        log(x, y)
+      }
+      done()
 <<< for with braces without do, braces removed by a filter, included owner
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.oldSyntaxToo = true
@@ -4063,20 +4036,16 @@ object a:
     }
     done()
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,10 +1,9 @@
- object a:
-    def f(xs: List[Int], ys: List[Int]): Unit =
-       for {
-         x <- xs
- ∙
-         y <- ys
--      }
--      step(x, y)
-+      } step(x, y)
-       log(x, y)
-       done()
+object a:
+   def f(xs: List[Int], ys: List[Int]): Unit =
+      for {
+        x <- xs
+
+        y <- ys
+      }
+         step(x, y)
+         log(x, y)
+      done()
 <<< for with braces without do, end marker
 rewrite.scala3.insertEndMarkerMinLines = 1
 ===
@@ -4105,17 +4074,14 @@ object a:
       log(x)
     done()
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,7 +1,6 @@
- object a:
-    def f(xs: List[Int]): Unit =
--      for { x <- xs }
--      step(x)
-+      for { x <- xs } step(x)
-       log(x)
-       done()
-    end f
+object a:
+   def f(xs: List[Int]): Unit =
+      for { x <- xs }
+         step(x)
+         log(x)
+      end for
+      done()
+   end f
 <<< for with braces without do, end marker, one-stat body and a comment line
 rewrite.scala3.insertEndMarkerMinLines = 1
 ===
@@ -4128,17 +4094,14 @@ object a:
       // stop(x)
     done()
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,7 +1,6 @@
- object a:
-    def f(xs: List[Int]): Unit =
--      for { x <- xs }
--      step(x)
-+      for { x <- xs } step(x)
-       // stop(x)
-       done()
-    end f
+object a:
+   def f(xs: List[Int]): Unit =
+      for { x <- xs }
+        step(x)
+        // stop(x)
+      end for
+      done()
+   end f
 <<< for with braces without do, end marker, default indents
 rewrite.scala3.insertEndMarkerMinLines = 1
 indent.significant = null
@@ -4167,6 +4130,7 @@ object a:
     } // each x
       step(x)
       log(x)
+    end for
     done()
   end f
   def g(xs: List[Int]): Unit =
@@ -4174,6 +4138,7 @@ object a:
       // each x
       step(x)
       log(x)
+    end for
     done()
   end g
 <<< for with braces without do, existing end marker
@@ -4202,17 +4167,13 @@ object a:
     end for
     done()
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,7 +1,6 @@
- object a:
-    def f(xs: List[Int]): Unit =
--      for { x <- xs }
--      step(x)
-+      for { x <- xs } step(x)
-       log(x)
-       end for
-       done()
+object a:
+   def f(xs: List[Int]): Unit =
+      for { x <- xs }
+         step(x)
+         log(x)
+      end for
+      done()
 <<< for with braces without do, parens to braces
 rewrite.rules = [PreferCurlyFors]
 ===
@@ -4223,19 +4184,15 @@ object a:
       log(x, y)
     done()
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,9 +1,8 @@
- object a:
-    def f(xs: List[Int], ys: List[Int]): Unit =
-       for {
-         x <- xs
-         y <- ys
--      }
--      step(x, y)
-+      } step(x, y)
-       log(x, y)
-       done()
+object a:
+   def f(xs: List[Int], ys: List[Int]): Unit =
+      for {
+        x <- xs
+        y <- ys
+      }
+         step(x, y)
+         log(x, y)
+      done()
 <<< for with braces without do, inserted braces
 rewrite.insertBraces.minLines = 2
 ===
@@ -4248,18 +4205,12 @@ object a:
       log(x)
     done()
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,7 +1,7 @@
- object a:
-    def f(xs: List[Int]): Unit =
-       for { x <- xs } {
--      step(x)
--      log(x)
-+        step(x)
-+        log(x)
-       }
-       done()
+object a:
+   def f(xs: List[Int]): Unit =
+      for { x <- xs }
+         step(x)
+         log(x)
+      done()
 <<< for with braces without do, inserted braces, comment after the enumerators
 rewrite.insertBraces.minLines = 2
 ===
@@ -4272,19 +4223,14 @@ object a:
       log(x)
     done()
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,9 +1,7 @@
- object a:
-    def f(xs: List[Int]): Unit =
--      for {
--        x <- xs
--      } { // each x
-+      for { x <- xs } { // each x
+object a:
+   def f(xs: List[Int]): Unit =
+      for {
+        x <- xs
+      } // each x
          step(x)
          log(x)
-       }
-       done()
+      done()
 <<< for with braces without do, inserted braces, default indents
 rewrite.insertBraces.minLines = 2
 indent.significant = null
@@ -4298,19 +4244,14 @@ object a:
       log(x)
     done()
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,8 +1,8 @@
- object a:
-   def f(xs: List[Int]): Unit = {
-     for { x <- xs } {
--    step(x)
--    log(x)
-+      step(x)
-+      log(x)
-     }
-     done()
-   }
+object a:
+  def f(xs: List[Int]): Unit = {
+    for { x <- xs } {
+      step(x)
+      log(x)
+    }
+    done()
+  }
 <<< for with braces without do, inserted braces with optional braces, default indents
 rewrite.insertBraces.minLines = 2
 rewrite.scala3.optionalBraces.enabled = true
@@ -4325,19 +4266,14 @@ object a:
       log(x)
     done()
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,9 +1,7 @@
- object a:
-   def f(xs: List[Int]): Unit =
--    for {
--      x <- xs
--    } { // each x
-+    for { x <- xs } { // each x
-       step(x)
-       log(x)
-     }
-     done()
+object a:
+  def f(xs: List[Int]): Unit =
+    for {
+      x <- xs
+    } // each x
+      step(x)
+      log(x)
+    done()
 <<< for with braces without do, inserted braces, default indents, end markers by blank gaps
 rewrite.insertBraces.minLines = 2
 rewrite.scala3.endMarker.insert.blankGaps.min = 1
@@ -4354,20 +4290,15 @@ object a:
     done()
   }
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,9 +1,9 @@
- object a:
-   def f(xs: List[Int]): Unit = {
-     for { x <- xs } {
--    step(x)
-+      step(x)
- ∙
--    log(x)
-+      log(x)
-     }
-     done()
-   }
+object a:
+  def f(xs: List[Int]): Unit = {
+    for { x <- xs } {
+      step(x)
+
+      log(x)
+    }
+    done()
+  }
 <<< for with braces without do, inserted braces, end markers by blank gaps
 rewrite.insertBraces.minLines = 2
 rewrite.scala3.endMarker.insert.blankGaps.min = 1
@@ -4382,20 +4313,14 @@ object a:
       log(x)
     done()
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,9 +1,9 @@
- object a:
-    def f(xs: List[Int]): Unit =
-       for { x <- xs } {
--      step(x)
-+        step(x)
- ∙
--      log(x)
-+        log(x)
-       }
-       done()
-    end f
+object a:
+   def f(xs: List[Int]): Unit =
+      for { x <- xs }
+         step(x)
+
+         log(x)
+      done()
+   end f
 <<< for with braces without do, inserted braces, end markers by blank gaps, last statement
 rewrite.insertBraces.minLines = 2
 rewrite.scala3.endMarker.insert.blankGaps.min = 1
@@ -4411,23 +4336,15 @@ object a:
       log(x)
   def h = 1
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,10 +1,11 @@
- object a:
-    def f(xs: List[Int]): Unit =
-       log(xs)
-       for { x <- xs } {
--      step(x)
-+        step(x)
- ∙
--      log(x)
--   end f
-+        log(x)
-+        end f
-       }
-+   end f
-    def h = 1
+object a:
+   def f(xs: List[Int]): Unit =
+      log(xs)
+      for { x <- xs }
+         step(x)
+
+         log(x)
+   end f
+   def h = 1
 <<< for with braces without do, inserted optional braces
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
@@ -4442,19 +4359,15 @@ object a:
       log(x)
     done()
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,9 +1,8 @@
- object a {
-   def f(xs: List[Int]): Unit = {
--    for { x <- xs }
--    step(x)
-+    for { x <- xs } step(x)
- ∙
-     log(x)
-     done()
-   }
- }
+object a {
+  def f(xs: List[Int]): Unit = {
+    for { x <- xs }
+       step(x)
+
+       log(x)
+    done()
+  }
+}
 <<< for with braces without do, inserted optional braces, default indents
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
@@ -4525,20 +4438,20 @@ object a:
 >>>
 object a {
   def f(xs: List[Int]): Unit = {
-    for {
-      x <- xs
-    } // each x
+    for { x <- xs } { // each x
       step(x)
 
       log(x)
+    }
     done()
   }
   def g(xs: List[Int]): Unit = {
-    for { x <- xs }
+    for { x <- xs } {
       // each x
       step(x)
 
       log(x)
+    }
     done()
   }
 }
@@ -4558,19 +4471,16 @@ object a:
       log(x)
     done()
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,9 +1,8 @@
- object a {
-   def f(xs: List[Int]): Unit = {
--    for { x <- xs }
--    step(x)
-+    for { x <- xs } step(x)
- ∙
-     log(x)
-     done()
-   }
- }
+object a {
+  def f(xs: List[Int]): Unit = {
+    for { x <- xs } {
+      step(x)
+
+      log(x)
+    }
+    done()
+  }
+}
 <<< for with braces without do, comment line, end marker
 rewrite.scala3.insertEndMarkerMinLines = 1
 ===
@@ -4598,6 +4508,7 @@ object a:
       } // each x
         step(x)
         // stop(x)
+      end for
       done()
    end f
    def g(xs: List[Int]): Unit =
@@ -4605,6 +4516,7 @@ object a:
         // each x
         step(x)
         // stop(x)
+      end for
       done()
    end g
 <<< for with braces without do, comment line, inserted braces
@@ -4627,25 +4539,20 @@ object a:
       // stop(x)
     done()
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,15 +1,13 @@
- object a:
-    def f(xs: List[Int]): Unit =
--      for {
--        x <- xs
--      } { // each x
-+      for { x <- xs } { // each x
-         step(x)
-         // stop(x)
-       }
-       done()
-    def g(xs: List[Int]): Unit =
-       for { x <- xs } {
-         // each x
-         step(x)
-         // stop(x)
-       }
+object a:
+   def f(xs: List[Int]): Unit =
+      for {
+        x <- xs
+      } // each x
+        step(x)
+        // stop(x)
+      done()
+   def g(xs: List[Int]): Unit =
+      for { x <- xs }
+        // each x
+        step(x)
+        // stop(x)
+      done()
 <<< for with braces without do, comment line, inserted braces, default indents
 rewrite.insertBraces.minLines = 2
 indent.significant = null
@@ -4708,25 +4615,20 @@ object a:
       // stop(x)
     done()
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,15 +1,13 @@
- object a:
-   def f(xs: List[Int]): Unit =
--    for {
--      x <- xs
--    } { // each x
-+    for { x <- xs } { // each x
-       step(x)
-       // stop(x)
-     }
-     done()
-   def g(xs: List[Int]): Unit =
-     for { x <- xs } {
-       // each x
-       step(x)
-       // stop(x)
-     }
+object a:
+  def f(xs: List[Int]): Unit =
+    for {
+      x <- xs
+    } // each x
+      step(x)
+      // stop(x)
+    done()
+  def g(xs: List[Int]): Unit =
+    for { x <- xs }
+      // each x
+      step(x)
+      // stop(x)
+    done()
 <<< for with braces without do, comment line, inserted optional braces, old syntax too
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.oldSyntaxToo = true
@@ -4754,20 +4656,20 @@ object a:
 >>>
 object a {
   def f(xs: List[Int]): Unit = {
-    for {
-      x <- xs
-    } // each x
+    for { x <- xs } { // each x
       step(x)
 
       // stop(x)
+    }
     done()
   }
   def g(xs: List[Int]): Unit = {
-    for { x <- xs }
+    for { x <- xs } {
       // each x
       step(x)
 
       // stop(x)
+    }
     done()
   }
 }
@@ -4787,23 +4689,20 @@ object a:
       log(x, y)
     done()
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,13 +1,12 @@
- object a {
-   def f(xs: List[Int], ys: List[Int]): Unit = {
-     for {
-       x <- xs
- ∙
-       y <- ys
--    }
--    step(x, y)
-+    } step(x, y)
- ∙
-     log(x, y)
-     done()
-   }
- }
+object a {
+  def f(xs: List[Int], ys: List[Int]): Unit = {
+    for {
+      x <- xs
+
+      y <- ys
+    } {
+      step(x, y)
+
+      log(x, y)
+    }
+    done()
+  }
+}
 <<< for with braces without do, inserted optional braces, common preset, comment after the enumerators
 rewrite.scala3.preset = "common"
 indent.significant = null
@@ -4826,10 +4725,11 @@ object a {
       x <- xs
 
       y <- ys
-    } // each x
+    } { // each x
       step(x, y)
 
       log(x, y)
+    }
     done()
   }
 }
@@ -4895,19 +4795,15 @@ object a:
       log(x)
     done()
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,9 +1,8 @@
- object a {
-   def f(xs: List[Int]): Unit = {
--    for { x <- xs }
--    step(x)
-+    for { x <- xs } step(x)
- ∙
-     log(x)
-     done()
-   }
- }
+object a {
+  def f(xs: List[Int]): Unit = {
+    for { x <- xs }
+      step(x)
+
+      log(x)
+    done()
+  }
+}
 <<< for with braces without do, braces with a comment removed by a filter
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.oldSyntaxToo = true
@@ -4943,8 +4839,8 @@ object a:
 
         y <- ys
       } // each x
-        step(x, y)
-        log(x, y)
+         step(x, y)
+         log(x, y)
       done()
    def g(xs: List[Int], ys: List[Int]): Unit =
       for {
@@ -4952,9 +4848,9 @@ object a:
 
         y <- ys
       }
-        // each x
-        step(x, y)
-        log(x, y)
+         // each x
+         step(x, y)
+         log(x, y)
       done()
 <<< for with braces without do, braces with a comment removed by a filter, excluded owner
 rewrite.scala3.optionalBraces.enabled = true
@@ -4991,19 +4887,21 @@ object a:
         x <- xs
 
         y <- ys
-      } // each x
+      } { // each x
         step(x, y)
         log(x, y)
+      }
       done()
    def g(xs: List[Int], ys: List[Int]): Unit =
       for {
         x <- xs
 
         y <- ys
-      }
+      } {
         // each x
         step(x, y)
         log(x, y)
+      }
       done()
 <<< for with braces without do, braces with a comment removed by a filter, other owner
 rewrite.scala3.optionalBraces.enabled = true
@@ -5040,19 +4938,21 @@ object a:
         x <- xs
 
         y <- ys
-      } // each x
+      } { // each x
         step(x, y)
         log(x, y)
+      }
       done()
    def g(xs: List[Int], ys: List[Int]): Unit =
       for {
         x <- xs
 
         y <- ys
-      }
+      } {
         // each x
         step(x, y)
         log(x, y)
+      }
       done()
 <<< for with braces without do, braces with a comment removed by a filter, end marker
 rewrite.scala3.optionalBraces.enabled = true
@@ -5090,8 +4990,9 @@ object a:
 
         y <- ys
       } // each x
-        step(x, y)
-        log(x, y)
+         step(x, y)
+         log(x, y)
+      end for
       done()
    end f
    def g(xs: List[Int], ys: List[Int]): Unit =
@@ -5100,9 +5001,10 @@ object a:
 
         y <- ys
       }
-        // each x
-        step(x, y)
-        log(x, y)
+         // each x
+         step(x, y)
+         log(x, y)
+      end for
       done()
    end g
 <<< for with braces without do, parens to braces, comment lines
@@ -5127,17 +5029,17 @@ object a:
         x <- xs
         y <- ys
       } // each x
-        step(x, y)
-        log(x, y)
+         step(x, y)
+         log(x, y)
       done()
    def g(xs: List[Int], ys: List[Int]): Unit =
       for {
         x <- xs
         y <- ys
       }
-        // each x
-        step(x, y)
-        log(x, y)
+         // each x
+         step(x, y)
+         log(x, y)
       done()
 <<< for with braces without do, parens to braces, comment lines, end marker
 rewrite.rules = [PreferCurlyFors]
@@ -5162,8 +5064,9 @@ object a:
         x <- xs
         y <- ys
       } // each x
-        step(x, y)
-        log(x, y)
+         step(x, y)
+         log(x, y)
+      end for
       done()
    end f
    def g(xs: List[Int], ys: List[Int]): Unit =
@@ -5171,9 +5074,10 @@ object a:
         x <- xs
         y <- ys
       }
-        // each x
-        step(x, y)
-        log(x, y)
+         // each x
+         step(x, y)
+         log(x, y)
+      end for
       done()
    end g
 <<< for with braces without do, comment line first, inserted braces
@@ -5191,11 +5095,10 @@ object a:
 >>>
 object a:
    def f(xs: List[Int]): Unit =
-      for { x <- xs } {
-        // each x
-        step(x)
-        log(x)
-      }
+      for { x <- xs }
+         // each x
+         step(x)
+         log(x)
       done()
 <<< for with braces without do, comment line first, inserted braces with optional braces, default indents
 rewrite.insertBraces.minLines = 2
@@ -5214,11 +5117,10 @@ object a:
 >>>
 object a:
   def f(xs: List[Int]): Unit =
-    for { x <- xs } {
+    for { x <- xs }
       // each x
       step(x)
       log(x)
-    }
     done()
 <<< for with braces without do, after if
 object a:
@@ -5230,16 +5132,12 @@ object a:
       log(x)
     done()
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,6 +1,5 @@
- object a:
-    def f(c: Boolean, xs: List[Int]): Unit =
--      if (c) for { x <- xs }
--      step(x)
-+      if (c) for { x <- xs } step(x)
-       log(x)
-       done()
+object a:
+   def f(c: Boolean, xs: List[Int]): Unit =
+      if (c) for { x <- xs }
+         step(x)
+         log(x)
+      done()
 <<< for with braces without do, after else
 object a:
   def f(c: Boolean, xs: List[Int]): Unit =
@@ -5250,17 +5148,13 @@ object a:
       log(x)
     done()
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,7 +1,5 @@
- object a:
-    def f(c: Boolean, xs: List[Int]): Unit =
--      if (c) a
--      else for { x <- xs }
--      step(x)
-+      if (c) a else for { x <- xs } step(x)
-       log(x)
-       done()
+object a:
+   def f(c: Boolean, xs: List[Int]): Unit =
+      if (c) a
+      else for { x <- xs }
+         step(x)
+         log(x)
+      done()
 <<< for with braces without do, comment after the enumerators, after if
 object a:
   def f(c: Boolean, xs: List[Int]): Unit =
@@ -5276,8 +5170,8 @@ object a:
       if (c) for {
         x <- xs
       } // each x
-        step(x)
-        log(x)
+         step(x)
+         log(x)
       done()
 <<< for with braces without do, after if or else, neighbours
 object a:
@@ -5349,18 +5243,14 @@ object a:
     }
     done()
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,8 +1,7 @@
- object a:
-    def f(xs: List[Int]): Unit =
-       Future {
--        for { x <- xs }
--        step(x)
-+        for { x <- xs } step(x)
-         // stop(x)
-       }
-       done()
+object a:
+   def f(xs: List[Int]): Unit =
+      Future {
+        for { x <- xs }
+          step(x)
+          // stop(x)
+      }
+      done()
 <<< #3005 if
 object a {
   if ({ !Yield(2); false }) {

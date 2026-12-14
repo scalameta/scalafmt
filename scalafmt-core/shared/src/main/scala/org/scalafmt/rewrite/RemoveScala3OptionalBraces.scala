@@ -99,6 +99,8 @@ private class RemoveScala3OptionalBraces(implicit val ftoks: FormatTokens)
       style: ScalafmtConfig,
   ): Replacement =
     if (!settings.isInsertEnabled || ft.right.is[T.Colon]) null
+    // `for {...}` without `do` is deprecated syntax (see `oldSyntaxToo`)
+    else if (ft.right.is[T.RightBrace] && !allowOldSyntax) null
     else insertOnToken(isColon = false)
 
   private[rewrite] def getOptionalBraces(ft: FT)(implicit
