@@ -147,10 +147,14 @@ private class RemoveScala3OptionalBraces(implicit val ftoks: FormatTokens)
             }
             replaceToken("{", owner, afterRight = rb.idx)(lb)
           } else {
-            // the parser assigns braces around enumerators to their block
-            val owner = block.parent match {
-              case Some(p: Term.EnumeratorsBlock) => p
-              case _ => block
+            val owner = block match {
+              case t: Tree.WithCasesBlock if rt.is[T.KwMatch] => t.casesBlock
+              case t: Template => t.body
+              // the parser assigns braces around enumerators to their block
+              case _ => block.parent match {
+                  case Some(p: Term.EnumeratorsBlock) => p
+                  case _ => block
+                }
             }
             val meta = ft.meta
               .copy(right = ft.meta.right.copy(text = "{", owner = owner))
@@ -281,7 +285,9 @@ private class RemoveScala3OptionalBraces(implicit val ftoks: FormatTokens)
     val cfg = settings
     !cfg.insertFilters.exists { ib =>
       val isSingleStatBlock = isTreeSingleExpr(left.how match {
-        case x: ReplacementType.AppendAfter => x.ft.rightOwner
+        // after `match`, test the match; its cases block is not a `Term`
+        case x: ReplacementType.AppendAfter if !left.ft.right.is[T.KwMatch] =>
+          x.ft.rightOwner
         case _ => left.ft.rightOwner
       })
       def getSpan = session.getSpan(left)
