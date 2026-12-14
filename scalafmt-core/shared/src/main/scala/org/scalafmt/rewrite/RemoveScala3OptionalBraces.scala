@@ -112,14 +112,15 @@ private class RemoveScala3OptionalBraces(implicit val ftoks: FormatTokens)
     case _ => false
   }
 
-  private[rewrite] def getOptionalBraces(ft: FT)(implicit
+  private[rewrite] def getOptionalBraces(ft: FT, nextFt: FT = null)(implicit
       session: Session,
       style: ScalafmtConfig,
-  ): (OptionalBraces, FT, Boolean) = OptionalBraces.getWithBrace {
+  ): (OptionalBraces, FT, Boolean) = {
     val r = session.claimedRule(ft.idx - 1)
     val left =
       if ((r ne null) && (r.how eq ReplacementType.Replace)) r.ft.left else null
-    if (left eq null) ft else ft.copy(left = left)
+    OptionalBraces
+      .getWithBrace(if (left eq null) ft else ft.copy(left = left), nextFt)
   }
 
   private def insertOnToken(replaceOpener: Boolean)(implicit
@@ -208,7 +209,7 @@ private class RemoveScala3OptionalBraces(implicit val ftoks: FormatTokens)
           (x.span, _.satisfied(session.getSpan(left))),
           (x.blankGaps, _.satisfied(session.getBlankGaps(left))),
         ).flatMap { case (bw, f) => if (bw.enabled) Some(f(bw)) else None }
-        x.matchesOwner(getOptionalBraces(left.ft).nnMap(y => ownerOf(y._1))) && {
+        x.matchesOwner(ownerOfRemoved(left)) && {
           if (!cfg.preferInsert) checks.contains(true)
           else checks.hasNext && !checks.contains(false)
         }
@@ -250,6 +251,27 @@ private class RemoveScala3OptionalBraces(implicit val ftoks: FormatTokens)
         (left, replacement)
       case _ => null
     }
+  }
+
+  /** The owner of the body's region once we remove the braces; most factories
+    * do not return a region while `{` is next.
+    */
+  private def ownerOfRemoved(
+      left: Replacement,
+  )(implicit session: Session, style: ScalafmtConfig): Tree = {
+    val ob =
+      if (left.ft.right.is[T.Colon]) { // we replaced `{` or `(`
+        val owner = left.ft.meta.rightOwner
+        val clause = owner match {
+          case _: Term.ArgClause | _: Template.Body => owner
+          case _ => owner.parentOrNull // its clause, whose head may be `(`
+        }
+        OptionalBraces.getAfterColon(ftoks.getHead(clause))
+      } else getOptionalBraces(
+        ftoks.prevNonComment(left.ft),
+        ftoks.nextNonCommentAfter(left.ft),
+      ).nnMap(_._1)
+    ob.nnMap(ownerOf)
   }
 
   private[rewrite] def skipRightToBraces(

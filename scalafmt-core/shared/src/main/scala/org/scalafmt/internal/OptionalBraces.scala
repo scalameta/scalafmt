@@ -36,7 +36,7 @@ object OptionalBraces {
   // )  }  =  =>  ?=>  <-  catch  do  else  finally  for
   // if  match  return  then  throw  try  while  yield
 
-  def getWithBrace(ft: FT)(implicit
+  def getWithBrace(ft: FT, nextFt: FT = null)(implicit
       style: ScalafmtConfig,
       ftoks: FormatTokens,
   ): (OptionalBraces, FT, Boolean) = {
@@ -66,7 +66,7 @@ object OptionalBraces {
     if (impl eq null) null
     else {
       implicit val ift: FT = ft
-      val nft = ftoks.nextNonComment(ft)
+      val nft = if (nextFt ne null) nextFt else ftoks.nextNonComment(ft)
       impl.create(nft).nnMap { ob =>
         val skip = nft.right.is[T.LeftBrace] && nft.meta.rightOwner == ob.block
         (ob, nft, skip)
@@ -84,6 +84,16 @@ object OptionalBraces {
 
   def at(ft: FT)(implicit style: ScalafmtConfig, ftoks: FormatTokens): Boolean =
     get(ft) ne null
+
+  /** the region after a colon in place of the `{` or `(` of a template body or
+    * an argument clause
+    * @param ft
+    *   the head of that template body or argument clause
+    */
+  def getAfterColon(
+      ft: FT,
+  )(implicit style: ScalafmtConfig, ftoks: FormatTokens): OptionalBraces =
+    ColonEolImpl.create(ft)(style, ft, ftoks)
 
   private def getSplits(
       tree: Tree,
@@ -664,8 +674,12 @@ object OptionalBraces {
       case t: Term.If =>
         val forceNL = getTreeSingleExpr(t.elsep) match {
           case x: Term.If =>
-            val forceNL = ftoks.isJustBeforeTree(nft)(x) && ft.hasBreak &&
-              (ft.right.is[T.Comment] || style.newlines.keep)
+            val forceNL = ftoks.isJustBeforeTree(nft)(x) && {
+              /* read past a `{` that we remove: if the braces stay, `{` follows
+               * `else`, and the output keeps only the break after `{` */
+              val eft = if (ft.right.is[T.LeftBrace]) ftoks.next(ft) else ft
+              eft.hasBreak && (eft.right.is[T.Comment] || style.newlines.keep)
+            }
             if (forceNL) MaybeBool.True else MaybeBool.Maybe
           case _: Tree.CasesBlock | null => MaybeBool.True
           case _ if {
