@@ -15166,10 +15166,10 @@ object a:
 >>>
 object a {
   def f =
-    (x.match
-       case 1 => a
-       case _ => b
-    ).toString
+    x.match {
+      case 1 => a
+      case _ => b
+    }.toString
 }
 <<< match with dot as an argument, two long cases, insert.span.min
 rewrite.scala3.optionalBraces.enabled = true
@@ -16951,10 +16951,10 @@ object a:
 >>>
 object a {
   def f =
-    (x.match
-       case 1 => a
-       case _ => b
-    ).toString
+    x.match {
+      case 1 => a
+      case _ => b
+    }.toString
 }
 <<< match with dot in parens before a select, two long cases, RedundantParens
 rewrite.rules = [RedundantParens]
@@ -17001,9 +17001,10 @@ def f(x: Int) =
     case 2 => b
 >>>
 def f(x: Int) =
-  x match
-     case 1 => a
-     case 2 => b
+  x match {
+    case 1 => a
+    case 2 => b
+  }
 <<< match with two short cases as a def body, insert.blankGaps.max = 0
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.insert.blankGaps.max = 0
@@ -17014,9 +17015,10 @@ def f(x: Int) =
     case 2 => b
 >>>
 def f(x: Int) =
-  x match
-     case 1 => a
-     case 2 => b
+  x match {
+    case 1 => a
+    case 2 => b
+  }
 <<< match with two short cases as a def body, insert.blankGaps.min
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
@@ -17074,10 +17076,11 @@ def f(x: Int) =
     case 2 => b
 >>>
 def f(x: Int) =
-  x match
-     case 1 => a
+  x match {
+    case 1 => a
 
-     case 2 => b
+    case 2 => b
+  }
 <<< match with one short case as a def body, insert.span.min
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.insert.span.min = 10
@@ -17087,8 +17090,9 @@ def f(x: Int) =
     case 1 => abcdef
 >>>
 def f(x: Int) =
-  x match
-     case 1 => abcdef
+  x match {
+    case 1 => abcdef
+  }
 <<< match with one short case in braces as a def body, insert.span.min
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.insert.span.min = 10
@@ -17112,9 +17116,10 @@ def f(x: Int) =
     case 2 => b
 >>>
 def f(x: Int) =
-  x.match
-     case 1 => a
-     case 2 => b
+  x.match {
+    case 1 => a
+    case 2 => b
+  }
 <<< match with two short cases as a then body, insert.span.min
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.insert.span.min = 10
@@ -17125,9 +17130,10 @@ if c then
     case 2 => b
 >>>
 if c then
-   x match
-      case 1 => a
-      case 2 => b
+   x match {
+     case 1 => a
+     case 2 => b
+   }
 <<< catch with two short cases, insert.span.min
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.insert.span.min = 10
@@ -17194,10 +17200,11 @@ x match
 >>>
 x match {
   case 1 =>
-    y match
-       case a => f
+    y match {
+      case a => f
 
-       case b => g
+      case b => g
+    }
 }
 <<< match as a case body, two short inner cases, insert.span.min
 rewrite.scala3.optionalBraces.enabled = true
@@ -17209,11 +17216,13 @@ x match
       case a => f
       case b => g
 >>>
-x match
-   case 1 =>
-     y match
-        case a => f
-        case b => g
+x match {
+  case 1 =>
+    y match {
+      case a => f
+      case b => g
+    }
+}
 <<< match with dot as a case body, blank line between inner cases, insert.blankGaps.min
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
@@ -17227,10 +17236,11 @@ x match
 >>>
 x match {
   case 1 =>
-    y.match
-       case a => f
+    y.match {
+      case a => f
 
-       case b => g
+      case b => g
+    }
 }
 <<< match as a case body, blank line between inner cases, insert with excludeOwners naming the match
 rewrite.scala3.optionalBraces.enabled = true
@@ -17262,8 +17272,9 @@ def f(c: Boolean, x: Int) =
 >>>
 def f(c: Boolean, x: Int) =
   if c then
-     x match
-        case 1 => abcdef
+     x match {
+       case 1 => abcdef
+     }
   else g
 <<< match with one short case in braces as a then body before else, insert.span.min
 rewrite.scala3.optionalBraces.enabled = true

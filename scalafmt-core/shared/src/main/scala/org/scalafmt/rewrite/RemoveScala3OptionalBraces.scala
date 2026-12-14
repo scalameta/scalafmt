@@ -133,7 +133,8 @@ private class RemoveScala3OptionalBraces(implicit val ftoks: FormatTokens)
     .nnMap { case (ob, _, skip) =>
       val block = ob.block
       if (skip) null
-      else if (block.parent.is[Case]) if (replaceOpener) removeToken else null
+      else if (block.parent.is[Case] && !ft.right.is[T.KwMatch])
+        if (replaceOpener) removeToken else null
       else if (isColonArgFunction(ob.owner)) null
       else if (!canInsert(ob, ft.right)) null
       else {
@@ -291,9 +292,7 @@ private class RemoveScala3OptionalBraces(implicit val ftoks: FormatTokens)
     val cfg = settings
     !cfg.insertFilters.exists { ib =>
       val isSingleStatBlock = isTreeSingleExpr(left.how match {
-        // after `match`, test the match; its cases block is not a `Term`
-        case x: ReplacementType.AppendAfter if !left.ft.right.is[T.KwMatch] =>
-          x.ft.rightOwner
+        case x: ReplacementType.AppendAfter => x.ft.rightOwner
         case _ => left.ft.rightOwner
       })
       def getSpan = session.getSpan(left)

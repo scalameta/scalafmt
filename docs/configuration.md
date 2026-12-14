@@ -4901,11 +4901,11 @@ The section contains the following settings (available since v3.8.1):
     - other flags below might extend rewrites to other cases
 - `oldSyntaxToo`
   - if `true`, applies also to expressions using deprecated syntax
-- (since v3.10.8) `preferInsert`: if set to `false`, the condition "all" should
-  be replaced with "any" in descriptions of the next two sections
+- (since v3.10.8) `preferInsert`: if set to `false`, the conditions "all" and
+  "any" should be swapped in descriptions of the next two sections
   (`insert` and `remove`)
 - (since v3.10.8) `insert`: will add braces to a braceless region if at least
-  one check below is enabled and **unless** all (or "any" if `preferInsert = false`)
+  one check below is enabled and **if** any (or "all" if `preferInsert = false`)
   of the enabled checks are satisfied
   - (since v3.11.2) `insert.span`
     - an [interval](#rewritescala3-interval-checks) parameter,
@@ -4916,7 +4916,8 @@ The section contains the following settings (available since v3.8.1):
   - (since v3.11.2) `insert.blankGaps`
     - an [interval](#rewritescala3-interval-checks) parameter,
       applied to the number of blank-line gaps within the region
-    - `remove.maxBlankGaps` was used earlier for `remove.blankGaps.max`
+    - for single-statement blocks, that number may not be less than 1
+    - `insert.minBlankGaps` was used earlier for `insert.blankGaps.min`
   - (since v3.12.0) `insert.includeOwners`, `insert.excludeOwners`
     - list of owners to match on (see [`align.tokens`](#aligntokens)), if non-empty
     - an owner refers to a tree which owns the region, such as `Term.If`,
