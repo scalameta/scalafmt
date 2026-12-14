@@ -304,7 +304,7 @@ object OptionalBraces {
         case ParamClauseParent(pp: Defn.ExtensionGroup)
             if !nft.right.is[T.LeftBrace] && (tokenBefore(pp.body) eq ft) =>
           createImpl(pp, pp.body)(
-            getSplits(pp.body, shouldBreakInOptionalBraces(ft, nft)),
+            getSplits(pp.body, shouldBreakInOptionalBraces(ft)),
           )
         case t: Term.If if !nft.right.is[T.KwThen] && {
               !isTreeSingleExpr(t.thenp) || t.thenp.is[Tree.CasesBlock] || {
@@ -314,7 +314,7 @@ object OptionalBraces {
               !ifWithoutElse(t) &&
               (isElsePWithOptionalBraces(t) ||
                 existsBlockIfWithoutElse(t.thenp, false))
-            } => createImpl(t, t.thenp)(getSplitsForIf(nft, t))
+            } => createImpl(t, t.thenp)(getSplitsForIf(t))
         case t: Term.EnumeratorsBlock => t.parent match {
             case Some(p: Term.For) => createKwDo(p, p.body)
             case _ => null
@@ -468,7 +468,7 @@ object OptionalBraces {
       def createImpl(body: Tree) = new OptionalBraces {
         def owner = lo
         def block: Tree = body
-        def splits = getSplitsMaybeBlock(nft, body)
+        def splits = getSplitsMaybeBlock(body)
       }
       lo match {
         case t: Tree.WithBody => createImpl(t.body)
@@ -512,7 +512,7 @@ object OptionalBraces {
           def splits =
             if (!isTreeSingleExpr(expr)) getSplits(expr, true)
             else if (finallyp.exists(isTreeUsingOptionalBraces) || usesOB)
-              getSplits(expr, shouldBreakInOptionalBraces(ft, nft))
+              getSplits(expr, shouldBreakInOptionalBraces(ft))
             else Nil
         }
       ft.meta.leftOwner match {
@@ -539,7 +539,7 @@ object OptionalBraces {
           case Some(cb: Term.CasesBlock) =>
             val nlOnly = cb.cases match {
               // to avoid next expression being interpreted as body
-              case head :: Nil => shouldBreakInOptionalBraces(ft, nft) ||
+              case head :: Nil => shouldBreakInOptionalBraces(ft) ||
                 t.finallyp.isEmpty &&
                 (isEmptyTree(head.body) || {
                   val x = ftoks.getLast(cb)
@@ -578,7 +578,7 @@ object OptionalBraces {
       def createImpl(usingOB: => Boolean)(finallyExpr: Tree) = {
         val isMulti = !isTreeSingleExpr(finallyExpr)
         def usesOB = isMulti || usingOB
-        def forceNL = isMulti || shouldBreakInOptionalBraces(ft, nft)
+        def forceNL = isMulti || shouldBreakInOptionalBraces(ft)
         new OptionalBraces {
           def owner = lo
           def block: Tree = finallyExpr
@@ -624,7 +624,7 @@ object OptionalBraces {
       case t: Term.If => new OptionalBraces {
           def owner: Tree = t
           def block: Tree = t.thenp
-          def splits = getSplitsForIf(nft, t)
+          def splits = getSplitsForIf(t)
         }
       case _ => null
     }
@@ -665,7 +665,7 @@ object OptionalBraces {
         val forceNL = getTreeSingleExpr(t.elsep) match {
           case x: Term.If =>
             val forceNL = ftoks.isJustBeforeTree(nft)(x) && ft.hasBreak &&
-              ((ft ne nft) || style.newlines.keep)
+              (ft.right.is[T.Comment] || style.newlines.keep)
             if (forceNL) MaybeBool.True else MaybeBool.Maybe
           case _: Tree.CasesBlock | null => MaybeBool.True
           case _ if {
@@ -673,7 +673,7 @@ object OptionalBraces {
                 (x ne null) && x.isLeft
               } => MaybeBool.True
           case _ if !isThenPWithOptionalBraces(t) => MaybeBool.Maybe
-          case _ => MaybeBool(shouldBreakInOptionalBraces(ft, nft))
+          case _ => MaybeBool(shouldBreakInOptionalBraces(ft))
         }
         if (forceNL eq MaybeBool.Maybe) null
         else new OptionalBraces {
@@ -685,18 +685,15 @@ object OptionalBraces {
     }
   }
 
-  private def getSplitsMaybeBlock(
-      nft: FT,
-      tree: Tree,
-      danglingKeyword: Boolean = true,
-  )(implicit
+  private def getSplitsMaybeBlock(tree: Tree, danglingKeyword: Boolean = true)(
+      implicit
       fileLine: FileLine,
       style: ScalafmtConfig,
       ft: FT,
       ftoks: FormatTokens,
   ): Seq[Split] = {
     val forceNL = !hasSingleTermStatIfBlock(tree) ||
-      shouldBreakInOptionalBraces(ft, nft) || tree.is[Tree.CasesBlock]
+      shouldBreakInOptionalBraces(ft) || tree.is[Tree.CasesBlock]
     getSplits(tree, forceNL, danglingKeyword)
   }
 
@@ -740,7 +737,6 @@ object OptionalBraces {
   }
 
   private class WithStats private (
-      nft: FT,
       body: Tree,
       val owner: Tree,
       nlOnly: Boolean,
@@ -752,7 +748,7 @@ object OptionalBraces {
       ftoks: FormatTokens,
   ) extends OptionalBraces {
     def splits: Seq[Split] = {
-      val forceNL = nlOnly || shouldBreakInOptionalBraces(ft, nft)
+      val forceNL = nlOnly || shouldBreakInOptionalBraces(ft)
       getSplits(body, forceNL = forceNL, indentOpt = indentOpt)
     }
     def block: Tree = body
@@ -774,7 +770,7 @@ object OptionalBraces {
     ): WithStats =
       if (head eq null) null
       else if (!ftoks.isJustBeforeTree(nft)(head)) null
-      else new WithStats(nft, body, owner, nlOnly, indentOpt)
+      else new WithStats(body, owner, nlOnly, indentOpt)
 
     def fromStats(
         nft: FT,
@@ -793,21 +789,21 @@ object OptionalBraces {
       else apply(nft, stats.head, body, owner, nlOnly, indentOpt)
   }
 
-  private def getSplitsForIf(nft: FT, t: Term.If)(implicit
+  private def getSplitsForIf(t: Term.If)(implicit
       fileLine: FileLine,
       style: ScalafmtConfig,
       ft: FT,
       ftoks: FormatTokens,
   ): Seq[Split] = {
     def nestedIf(x: Term.If) = {
-      val forceNL = shouldBreakInOptionalBraces(ft, nft) ||
+      val forceNL = shouldBreakInOptionalBraces(ft) ||
         !ifWithoutElse(t) && existsIfWithoutElse(x)
       getSplits(t.thenp, forceNL)
     }
     t.thenp match {
       case x: Term.If => nestedIf(x)
       case Term.Block((x: Term.If) :: Nil) => nestedIf(x)
-      case x => getSplitsMaybeBlock(nft, x, false)
+      case x => getSplitsMaybeBlock(x, false)
     }
   }
 
@@ -843,12 +839,13 @@ object OptionalBraces {
     })
   }
 
-  private def shouldBreakInOptionalBraces(ft: FT, nft: FT)(implicit
-      style: ScalafmtConfig,
-  ): Boolean = {
+  private def shouldBreakInOptionalBraces(
+      ft: FT,
+  )(implicit style: ScalafmtConfig): Boolean = {
     val beforeBody = style.newlines.getBeforeBody
     if (beforeBody.ignoreSourceSplit) beforeBody eq Newlines.unfold
-    else ((beforeBody eq Newlines.keep) || (ft ne nft)) && ft.hasBreak
+    else ((beforeBody eq Newlines.keep) || ft.right.is[T.Comment]) &&
+    ft.hasBreak
   }
 
   private def isTreeUsingOptionalBraces(tree: Tree)(implicit
