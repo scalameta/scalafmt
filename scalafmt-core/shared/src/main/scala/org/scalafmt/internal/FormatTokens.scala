@@ -545,6 +545,7 @@ object FormatTokens {
       tokens: Tokens,
       owners: Array[Tree],
       transform: ScalafmtConfig => ScalafmtConfig,
+      range: Set[Range],
   )(implicit style: ScalafmtConfig): (FormatTokens, StyleMap) = {
     var left: T = null
     var lmeta: FT.TokenMeta = null
@@ -572,7 +573,7 @@ object FormatTokens {
     val ftoks = new FormatTokens(result.result())
     val styleMap = new StyleMap(ftoks, style, transform)
 
-    FormatTokensRewrite(ftoks, styleMap) -> styleMap
+    FormatTokensRewrite(ftoks, styleMap, range) -> styleMap
   }
 
   private def throwNoToken(t: T, msg: String): Nothing =
@@ -702,11 +703,11 @@ object FormatTokens {
     }
   }
 
-  def apply(
-      topSourceTree: Tree,
-  )(baseStyle: ScalafmtConfig): (FormatTokens, StyleMap) = {
+  def apply(topSourceTree: Tree, range: Set[Range])(
+      baseStyle: ScalafmtConfig,
+  ): (FormatTokens, StyleMap) = {
     val (owners, transform) = TreeOps.getOwnersAndTransform(topSourceTree)
-    apply(topSourceTree.tokens, owners, transform)(baseStyle)
+    apply(topSourceTree.tokens, owners, transform, range)(baseStyle)
   }
 
 }

@@ -29,7 +29,7 @@ class FormatOps(
   import TreeOps.*
 
   implicit val (tokens: FormatTokens, styleMap: StyleMap) =
-    FormatTokens(topSourceTree)(baseStyle)
+    FormatTokens(topSourceTree, range)(baseStyle)
 
   private[internal] val initStyle = styleMap.init
   implicit val dialect: Dialect = initStyle.dialect

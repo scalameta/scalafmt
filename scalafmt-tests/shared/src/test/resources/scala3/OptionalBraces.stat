@@ -13019,7 +13019,6 @@ object a {
       h(1)
 
       h(2) // h(3)
-
     }
 }
 <<< else after a blank line, a comment line after its last line, inserting braces
@@ -13046,7 +13045,6 @@ object a {
 
       h(2)
       // h(3)
-
     }
 }
 <<< if-then on one line, code below maxColumn, trailing comment reaching it, insert.span.min = 1
@@ -18090,8 +18088,7 @@ object a:
 object a {
   if {
     aaaaaaaaaaaaaaaa && bbbbbbbbbbbbbbbbbbbbbbbbb
-  }
-  then f()
+  } then f()
 }
 <<< convertToNewSyntax, while with a long infix condition and dangling paren
 maxColumn = 40
@@ -18107,8 +18104,7 @@ object a:
 object a {
   while {
     aaaaaaaaaaaaaaaa && bbbbbbbbbbbbbbbbbbbbbbbbb
-  }
-  do f()
+  } do f()
 }
 <<< convertToNewSyntax, for with long enumerators and dangling paren
 maxColumn = 40
@@ -18125,8 +18121,7 @@ object a {
   for {
     x <-
       xxxxxxxxxxxxxxxxxxxx ++ yyyyyyyyyyyyyyyyyyyy
-  }
-  do f()
+  } do f()
 }
 <<< convertToNewSyntax, if with a long infix condition, dangling paren and then on its own line
 maxColumn = 40
@@ -18168,7 +18163,6 @@ object a {
         xxxxxxxxx,
         yyyyyyyyyyyy
       )
-
     }
     i
   }
@@ -18236,6 +18230,5 @@ object a {
 
         h(x) // c
       }
-
     }
 }

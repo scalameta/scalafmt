@@ -17908,8 +17908,7 @@ object a {
   if {
     aaaaaaaaaaaaaaaa &&
     bbbbbbbbbbbbbbbbbbbbbbbbb
-  }
-  then f()
+  } then f()
 }
 <<< convertToNewSyntax, while with a long infix condition and dangling paren
 maxColumn = 40
@@ -17926,8 +17925,7 @@ object a {
   while {
     aaaaaaaaaaaaaaaa &&
     bbbbbbbbbbbbbbbbbbbbbbbbb
-  }
-  do f()
+  } do f()
 }
 <<< convertToNewSyntax, for with long enumerators and dangling paren
 maxColumn = 40
@@ -17944,8 +17942,7 @@ object a {
   for {
     x <- xxxxxxxxxxxxxxxxxxxx ++
       yyyyyyyyyyyyyyyyyyyy
-  }
-  do f()
+  } do f()
 }
 <<< convertToNewSyntax, if with a long infix condition, dangling paren and then on its own line
 maxColumn = 40
@@ -17988,7 +17985,6 @@ object a {
         xxxxxxxxx,
         yyyyyyyyyyyy
       )
-
     }
     i
   }
@@ -18005,11 +18001,10 @@ object a:
   do g(xxxxxxxx)
 >>>
 object a {
-  while
-     {
-       xxxxxxxx = nextValue(iiiiiiii)
-       xxxxxxxx != null
-     }
+  while {
+    xxxxxxxx = nextValue(iiiiiiii)
+    xxxxxxxx != null
+  }
   do g(xxxxxxxx)
 }
 <<< if with a condition of two statements, insert.span.min = 1
@@ -18024,11 +18019,10 @@ object a:
   then g(xxxxxxxx)
 >>>
 object a {
-  if
-     {
-       xxxxxxxx = nextValue(iiiiiiii)
-       xxxxxxxx != null
-     }
+  if {
+    xxxxxxxx = nextValue(iiiiiiii)
+    xxxxxxxx != null
+  }
   then g(xxxxxxxx)
 }
 <<< if after a statement in an else after a blank line, a trailing comment on the last line, inserting braces
@@ -18059,6 +18053,5 @@ object a {
 
         h(x) // c
       }
-
     }
 }

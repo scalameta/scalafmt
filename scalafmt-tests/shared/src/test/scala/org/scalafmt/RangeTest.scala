@@ -81,8 +81,7 @@ class RangeTest extends SharedFunSuiteBase {
       """|object a {
          |  if {
          |    aaaaaaaaaaaaaaaa && bbbbbbbbbbbbbbbbbbbbbbbbb
-         |  }
-         |  then f()
+         |  } then f()
          |  if {
          |    aaaaaaaaaaaaaaaa && bbbbbbbbbbbbbbbbbbbbbbbbb
          |  }
