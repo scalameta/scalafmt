@@ -3831,7 +3831,7 @@ def f() = {
 > formatter might need to be run twice.
 >
 > This rule cannot be used with
-> [`rewrite.scala3.endMarker.insert.span`](#rewritescala3endmarkerinsertremove) or
+> [`rewrite.scala3.endMarker.insert`](#rewritescala3endmarkerinsertremove) or
 > [`rewrite.scala3.optionalBraces.oldSyntaxToo == true`](#rewritescala3optionalbraces).
 
 This rewrite in essence provides the opposite of what `RedundantBraces` achieves,

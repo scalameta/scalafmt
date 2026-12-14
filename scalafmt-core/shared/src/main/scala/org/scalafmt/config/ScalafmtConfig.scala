@@ -430,7 +430,7 @@ object ScalafmtConfig {
         rewrite.scala3.endMarker.insert.blankGaps.overlaps(rewrite.scala3.endMarker.remove.blankGaps),
         "rewrite.scala3.endMarker.insert.blankGaps and rewrite.scala3.endMarker.remove.blankGaps overlap",
       )
-      addIf(rewrite.insertBraces.settings.minBreaks != 0 && rewrite.scala3.endMarker.insert.breaks.enabled)
+      addIf(rewrite.insertBraces.settings.minBreaks != 0 && rewrite.scala3.endMarker.insert.enabled)
       addIf(rewrite.insertBraces.settings.minBreaks != 0 && rewrite.scala3.optionalBraces.oldSyntaxToo)
       if (RedundantBraces.usedIn(rewrite)) {
         if (rewrite.insertBraces.settings.minBreaks != 0) addIf(rewrite.insertBraces.settings.minBreaks <= rewrite.redundantBraces.maxBreaks)
