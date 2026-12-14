@@ -12301,14 +12301,7 @@ type T = A with
   def foo: Int
   def bar: Long
 >>>
-test does not parse: [dialect scala3] `identifier` expected but `{` found
-type T = A with {
-                ^
-  def foo: Int
-  def bar: Long
-}
-====== full result: ======
-type T = A with {
+type T = A {
   def foo: Int
   def bar: Long
 }
@@ -12323,16 +12316,8 @@ object a:
     def bar: Long
   = ???
 >>>
-test does not parse: [dialect scala3] `identifier` expected but `{` found
 object a {
-  val x: A with {
-                ^
-    def foo: Int
-    def bar: Long
-  } = ???
-====== full result: ======
-object a {
-  val x: A with {
+  val x: A {
     def foo: Int
     def bar: Long
   } = ???
@@ -12347,14 +12332,7 @@ def f(x: A with
   def bar: Long
 ) = ???
 >>>
-test does not parse: [dialect scala3] `identifier` expected but `{` found
-def f(x: A with {
-                ^
-  def foo: Int
-  def bar: Long
-}) = ???
-====== full result: ======
-def f(x: A with {
+def f(x: A {
   def foo: Int
   def bar: Long
 }) = ???
