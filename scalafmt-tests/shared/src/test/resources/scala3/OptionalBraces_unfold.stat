@@ -14795,3 +14795,258 @@ object a {
       }
       .toString
 }
+<<< match with dot in parens before a select, two short cases, RedundantParens, insert.span.min
+rewrite.rules = [RedundantParens]
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+object a:
+  def f =
+    (x.match
+      case 1 => a
+      case _ => b
+    ).toString
+>>>
+object a {
+  def f =
+    (
+      x.match
+         case 1 =>
+           a
+         case _ =>
+           b
+    ).toString
+}
+<<< match with dot as an argument, two long cases, insert.span.min
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+object a:
+  foo(x.match
+    case 1 => aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    case _ => bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+  )
+>>>
+object a {
+  foo(
+    x.match {
+      case 1 =>
+        aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+      case _ =>
+        bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+    }
+  )
+}
+<<< match with dot in parens, two long cases, insert.span.min
+lineEndings = unix
+onTestFailure = "Mismatched delims"
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+object a:
+  val y = (x.match
+    case 1 => aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    case _ => bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+  )
+>>>
+test failed: requirement failed: Mismatched delims ([24]{, [150]))
+<<< match with dot in braces, two long cases, insert.span.min
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+object a:
+  val y = {x.match
+    case 1 => aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    case _ => bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+  }
+>>>
+object a {
+  val y = {
+    x.match {
+      case 1 =>
+        aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+      case _ =>
+        bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+    }
+  }
+}
+<<< match type in brackets, two long cases, insert.span.min
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+object a:
+  type T = Option[X match
+    case Int => aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    case _ => bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+  ]
+>>>
+object a {
+  type T = Option[
+    X match {
+      case Int =>
+        aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+      case _ =>
+        bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+    }
+  ]
+}
+<<< match with dot in braces in parens, two long cases, insert.span.min
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+object a:
+  val y = (x.match {
+    case 1 => aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    case _ => bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+  }
+  )
+>>>
+object a {
+  val y = (
+    x.match {
+      case 1 =>
+        aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+      case _ =>
+        bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+    }
+  )
+}
+<<< match with dot in parens before a select, two long cases, RedundantParens, insert.span.min
+lineEndings = unix
+onTestFailure = "Mismatched delims"
+rewrite.rules = [RedundantParens]
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+object a:
+  def f =
+    (x.match
+      case 1 => aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+      case _ => bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+    ).toString
+>>>
+test failed: requirement failed: Mismatched delims ([28]{, [160]))
+<<< match in parens, two long cases, insert.span.min
+lineEndings = unix
+onTestFailure = "Mismatched delims"
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+object a:
+  val y = (x match
+    case 1 => aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    case _ => bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+  )
+>>>
+test failed: requirement failed: Mismatched delims ([24]{, [150]))
+<<< match with dot in parens before a select, two long cases, insert.span.min
+lineEndings = unix
+onTestFailure = "Mismatched delims"
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+object a:
+  val y = (x.match
+    case 1 => aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    case _ => bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+  ).toString
+>>>
+test failed: requirement failed: Mismatched delims ([24]{, [150]))
+<<< match with dot in parens, two long cases, the paren after the last case, insert.span.min
+lineEndings = unix
+onTestFailure = "Mismatched delims"
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+object a:
+  val y = (x.match
+    case 1 => aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    case _ => bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb)
+>>>
+test failed: requirement failed: Mismatched delims ([24]{, [147]))
+<<< match with dot in parens, two long cases, insert.span.max at the span of the cases
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+rewrite.scala3.optionalBraces.insert.span.max = 102
+===
+object a:
+  val y = (x.match
+    case 1 => aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    case _ => bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+  )
+>>>
+object a:
+   val y = (
+     x.match
+        case 1 =>
+          aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+        case _ =>
+          bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+   )
+<<< match with dot, two long cases, a call in the last case, insert.span.min
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+object a:
+  def f =
+    x.match
+      case 1 => aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+      case _ => foo(bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb)
+>>>
+object a {
+  def f =
+    x.match {
+      case 1 =>
+        aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+      case _ =>
+        foo(bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb)
+    }
+}
+<<< then with an infix in parens before else, insert.span.min
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+object a:
+  def f =
+    if c then
+      (cccccccccccccccccccccccccccccccccccccccc
+        + dddddddddddddddddddddddddddddddddddddddd)
+    else d
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,11 +1,10 @@
+ object a {
+   def f =
+     if c then {
+       (
+         cccccccccccccccccccccccccccccccccccccccc +
+           dddddddddddddddddddddddddddddddddddddddd
+-        )
+-      }
+-    else
++      )
++    } else
+        d
+ }
+<<< match with dot in parens as a def body, two long cases, RedundantParens, insert.span.min
+rewrite.rules = [RedundantParens]
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+object a:
+  def f =
+    (x.match
+      case 1 => aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+      case _ => bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+    )
+>>>
+object a {
+  def f =
+    x.match {
+      case 1 =>
+        aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+      case _ =>
+        bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+    }
+}
