@@ -82,7 +82,8 @@ private class RemoveScala3OptionalBraces(implicit val ftoks: FormatTokens)
           removeToken
         case _ => null
       }
-    case _: T.Colon if settings.isInsertEnabled => insertOnToken(isColon = true)
+    case _ if settings.isInsertEnabled && isOpenerReplacedByBrace(ft) =>
+      insertOnToken(replaceOpener = true)
     case _ if !settings.isRemoveEnabled => null
     case _: T.LeftParen
         if !ftoks.nextNonCommentAfter(ft).right.is[T.RightParen] =>
@@ -98,10 +99,17 @@ private class RemoveScala3OptionalBraces(implicit val ftoks: FormatTokens)
       session: Session,
       style: ScalafmtConfig,
   ): Replacement =
-    if (!settings.isInsertEnabled || ft.right.is[T.Colon]) null
+    if (!settings.isInsertEnabled || isOpenerReplacedByBrace(ft)) null
     // `for {...}` without `do` is deprecated syntax (see `oldSyntaxToo`)
     else if (ft.right.is[T.RightBrace] && !allowOldSyntax) null
-    else insertOnToken(isColon = false)
+    else insertOnToken(replaceOpener = false)
+
+  // scalameta cannot parse `{` after a refinement's `with`
+  private def isOpenerReplacedByBrace(ft: FT): Boolean = ft.right match {
+    case _: T.Colon => true
+    case _: T.KwWith => ft.meta.rightOwner.is[Type.Refine]
+    case _ => false
+  }
 
   private[rewrite] def getOptionalBraces(ft: FT)(implicit
       session: Session,
@@ -113,7 +121,7 @@ private class RemoveScala3OptionalBraces(implicit val ftoks: FormatTokens)
     if (left eq null) ft else ft.copy(left = left)
   }
 
-  private def insertOnToken(isColon: Boolean)(implicit
+  private def insertOnToken(replaceOpener: Boolean)(implicit
       ft: FT,
       session: Session,
       style: ScalafmtConfig,
@@ -121,7 +129,7 @@ private class RemoveScala3OptionalBraces(implicit val ftoks: FormatTokens)
     .nnMap { case (ob, _, skip) =>
       val block = ob.block
       if (skip) null
-      else if (block.parent.is[Case]) if (isColon) removeToken else null
+      else if (block.parent.is[Case]) if (replaceOpener) removeToken else null
       else if (isColonArgFunction(ob.owner)) null
       else if (!settings.insertFilters.forall(_.matchesOwner(ownerOf(ob)))) null
       else {
@@ -130,8 +138,13 @@ private class RemoveScala3OptionalBraces(implicit val ftoks: FormatTokens)
         else {
           val rt = ft.right
           val lb = new T.LeftBrace(rt.input, rt.dialect, rt.start)
-          if (isColon) replaceToken("{", afterRight = rb.idx)(lb)
-          else {
+          if (replaceOpener) {
+            val owner = block match {
+              case t: Type.Refine => t.body
+              case _ => null
+            }
+            replaceToken("{", owner, afterRight = rb.idx)(lb)
+          } else {
             val meta = ft.meta
               .copy(right = ft.meta.right.copy(text = "{", owner = block))
             val how = appendTokensType(ft.copy(right = lb, meta = meta))
