@@ -18358,3 +18358,243 @@ object a {
   } then
      f(xxxxxxxx)
 }
+<<< convertToNewSyntax, if with braces and then written around a long condition
+maxColumn = 40
+rewrite.scala3.convertToNewSyntax = true
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+object a:
+  if {
+    aaaaaaaaaaaaaaaa && bbbbbbbbbbbbbbbbbbbbbbbbb
+  } then f()
+>>>
+object a {
+  if {
+    aaaaaaaaaaaaaaaa &&
+    bbbbbbbbbbbbbbbbbbbbbbbbb
+  } then
+     f()
+}
+<<< convertToNewSyntax, while with braces and do written around a long condition
+maxColumn = 40
+rewrite.scala3.convertToNewSyntax = true
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+object a:
+  while {
+    aaaaaaaaaaaaaaaa && bbbbbbbbbbbbbbbbbbbbbbbbb
+  } do f()
+>>>
+object a {
+  while {
+    aaaaaaaaaaaaaaaa &&
+    bbbbbbbbbbbbbbbbbbbbbbbbb
+  } do
+     f()
+}
+<<< convertToNewSyntax, for with braces and do written around long enumerators
+maxColumn = 40
+rewrite.scala3.convertToNewSyntax = true
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+object a:
+  for {
+    x <- xxxxxxxxxxxxxxxxxxxx ++ yyyyyyyyyyyyyyyyyyyy
+  } do f()
+>>>
+object a {
+  for {
+    x <-
+      xxxxxxxxxxxxxxxxxxxx ++
+        yyyyyyyyyyyyyyyyyyyy
+  } do
+     f()
+}
+<<< convertToNewSyntax, while with a long infix condition
+maxColumn = 40
+rewrite.scala3.convertToNewSyntax = true
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+object a:
+  while (aaaaaaaaaaaaaaaa && bbbbbbbbbbbbbbbbbbbbbbbbb) f()
+>>>
+object a {
+  while {
+    aaaaaaaaaaaaaaaa &&
+    bbbbbbbbbbbbbbbbbbbbbbbbb
+  } do
+     f()
+}
+<<< convertToNewSyntax, if with a long infix condition and dangling paren
+maxColumn = 40
+rewrite.scala3.convertToNewSyntax = true
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+object a:
+  if (
+    aaaaaaaaaaaaaaaa && bbbbbbbbbbbbbbbbbbbbbbbbb
+  ) f()
+>>>
+object a {
+  if {
+    aaaaaaaaaaaaaaaa &&
+    bbbbbbbbbbbbbbbbbbbbbbbbb
+  } then
+     f()
+}
+<<< convertToNewSyntax, while with a long infix condition and dangling paren
+maxColumn = 40
+rewrite.scala3.convertToNewSyntax = true
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+object a:
+  while (
+    aaaaaaaaaaaaaaaa && bbbbbbbbbbbbbbbbbbbbbbbbb
+  ) f()
+>>>
+object a {
+  while {
+    aaaaaaaaaaaaaaaa &&
+    bbbbbbbbbbbbbbbbbbbbbbbbb
+  } do
+     f()
+}
+<<< convertToNewSyntax, for with long enumerators and dangling paren
+maxColumn = 40
+rewrite.scala3.convertToNewSyntax = true
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+object a:
+  for (
+    x <- xxxxxxxxxxxxxxxxxxxx ++ yyyyyyyyyyyyyyyyyyyy
+  ) f()
+>>>
+object a {
+  for {
+    x <-
+      xxxxxxxxxxxxxxxxxxxx ++
+        yyyyyyyyyyyyyyyyyyyy
+  } do
+     f()
+}
+<<< convertToNewSyntax, if with a long infix condition, dangling paren and then on its own line
+maxColumn = 40
+rewrite.scala3.convertToNewSyntax = true
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+object a:
+  if (
+    aaaaaaaaaaaaaaaa && bbbbbbbbbbbbbbbbbbbbbbbbb
+  )
+  then f()
+>>>
+object a {
+  if {
+    aaaaaaaaaaaaaaaa &&
+    bbbbbbbbbbbbbbbbbbbbbbbbb
+  } then
+     f()
+}
+<<< else after a blank line with a long call, insert.span.min = 1
+maxColumn = 40
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+object a:
+  def f(c: Boolean) =
+    if c then h
+
+    else
+      ggggggggggggggggggg(xxxxxxxxx, yyyyyyyyyyyy)
+    i
+>>>
+object a {
+  def f(c: Boolean) = {
+    if c then
+       h
+
+    else {
+      ggggggggggggggggggg(
+        xxxxxxxxx,
+        yyyyyyyyyyyy
+      )
+
+    }
+    i
+  }
+}
+<<< while with a condition of two statements, insert.span.min = 1
+maxColumn = 40
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+object a:
+  while
+    xxxxxxxx = nextValue(iiiiiiii)
+    xxxxxxxx != null
+  do g(xxxxxxxx)
+>>>
+object a {
+  while {
+    xxxxxxxx = nextValue(iiiiiiii)
+    xxxxxxxx != null
+  } do
+     g(xxxxxxxx)
+}
+<<< if with a condition of two statements, insert.span.min = 1
+maxColumn = 40
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+object a:
+  if
+    xxxxxxxx = nextValue(iiiiiiii)
+    xxxxxxxx != null
+  then g(xxxxxxxx)
+>>>
+object a {
+  if {
+    xxxxxxxx = nextValue(iiiiiiii)
+    xxxxxxxx != null
+  } then
+     g(xxxxxxxx)
+}
+<<< if after a statement in an else after a blank line, a trailing comment on the last line, inserting braces
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
+===
+object a:
+  def f(b: Boolean, c: Boolean) =
+    if b then
+      g
+
+    else
+      val y = 2
+      if c then
+        val x = 1
+
+        h(x) // c
+>>>
+object a {
+  def f(b: Boolean, c: Boolean) =
+    if b then
+       g
+
+    else {
+      val y = 2
+      if c then {
+        val x = 1
+
+        h(x) // c
+      }
+
+    }
+}
