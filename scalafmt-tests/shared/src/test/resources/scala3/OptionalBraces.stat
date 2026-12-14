@@ -16887,3 +16887,117 @@ object a:
        yyyyyyyyyyyyyyy,
        zzzzzzzzzzzzzzz
      )
+<<< match with dot in braces in parens before a select, two long cases, RedundantParens, insert.span.min
+rewrite.rules = [RedundantParens]
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+object a:
+  def f =
+    (x.match {
+      case 1 => aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+      case _ => bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+    }
+    ).toString
+>>>
+object a {
+  def f =
+    x.match {
+      case 1 => aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+      case _ => bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+    }.toString
+}
+<<< match with dot in parens before a select, two long cases, the paren after the last case, RedundantParens, insert.span.min
+rewrite.rules = [RedundantParens]
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+object a:
+  def f =
+    (x.match
+      case 1 => aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+      case _ => bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb).toString
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,7 +1,7 @@
+ object a {
+   def f =
+-    (x.match {
++    x.match {
+       case 1 => aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+       case _ => bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+-    }).toString
++    }.toString
+ }
+<<< match with dot in braces in parens before a select, two long cases, the paren after the last case, RedundantParens, insert.span.min
+rewrite.rules = [RedundantParens]
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+object a:
+  def f =
+    (x.match {
+      case 1 => aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+      case _ => bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb}).toString
+>>>
+object a {
+  def f =
+    x.match {
+      case 1 => aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+      case _ => bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+    }.toString
+}
+<<< match with dot in parens before a select, two short cases, the paren after the last case, RedundantParens, insert.span.min
+rewrite.rules = [RedundantParens]
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+object a:
+  def f =
+    (x.match
+      case 1 => a
+      case _ => b).toString
+>>>
+object a {
+  def f =
+    (x.match
+       case 1 => a
+       case _ => b
+    ).toString
+}
+<<< match with dot in parens before a select, two long cases, RedundantParens
+rewrite.rules = [RedundantParens]
+===
+object a:
+  def f =
+    (x.match
+      case 1 => aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+      case _ => bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+    ).toString
+>>>
+object a:
+   def f =
+     (x.match
+        case 1 => aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+        case _ => bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+     ).toString
+<<< match in parens before a select, two long cases, RedundantParens, insert.span.min
+rewrite.rules = [RedundantParens]
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+object a:
+  def f =
+    (x match
+      case 1 => aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+      case _ => bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+    ).toString
+>>>
+object a {
+  def f =
+    (x match {
+      case 1 => aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+      case _ => bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+    }).toString
+}
