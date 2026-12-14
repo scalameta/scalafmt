@@ -202,10 +202,11 @@ object TokenOps {
     def run(tok: FT): Unit = if (tok.idx < end.idx) {
       val nextTokOpt = matches(tok).nnMap { case (closeFt, keep) =>
         if (tok.left.start >= closeFt.left.end) null
-        else {
-          if (keep) result = result.append(TokenRange(tok, closeFt))
-          closeFt
-        }
+        else if (keep) {
+          result = result.append(TokenRange(tok, closeFt))
+          // the range covers the split after its last token; resume after it
+          ftoks.next(closeFt)
+        } else closeFt
       }
       val nextTok = if (nextTokOpt ne null) nextTokOpt else ftoks.next(tok)
       if (nextTok ne tok) run(nextTok)
