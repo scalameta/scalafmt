@@ -17490,3 +17490,381 @@ x match {
       case b => g // c
     }
 }
+<<< convertToNewSyntax, if with a long infix condition, keywordAfterCurly = unfold
+maxColumn = 40
+rewrite.scala3.convertToNewSyntax = true
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+newlines.keywordAfterCurly = unfold
+===
+object a:
+  if (aaaaaaaaaaaaaaaa && bbbbbbbbbbbbbbbbbbbbbbbbb) f()
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,6 +1,7 @@
+ object a {
+   if {
+     aaaaaaaaaaaaaaaa &&
+     bbbbbbbbbbbbbbbbbbbbbbbbb
+-  } then f()
++  }
++  then f()
+ }
+<<< convertToNewSyntax, if with a long infix condition, keywordAfterCurly = unfoldMultiline
+maxColumn = 40
+rewrite.scala3.convertToNewSyntax = true
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+newlines.keywordAfterCurly = unfoldMultiline
+===
+object a:
+  if (aaaaaaaaaaaaaaaa && bbbbbbbbbbbbbbbbbbbbbbbbb) f()
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,6 +1,7 @@
+ object a {
+   if {
+     aaaaaaaaaaaaaaaa &&
+     bbbbbbbbbbbbbbbbbbbbbbbbb
+-  } then f()
++  }
++  then f()
+ }
+<<< convertToNewSyntax, if with a long infix condition and dangling paren, keywordAfterCurly = fold
+maxColumn = 40
+rewrite.scala3.convertToNewSyntax = true
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+newlines.keywordAfterCurly = fold
+===
+object a:
+  if (
+    aaaaaaaaaaaaaaaa && bbbbbbbbbbbbbbbbbbbbbbbbb
+  ) f()
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,7 +1,6 @@
+ object a {
+   if {
+     aaaaaaaaaaaaaaaa &&
+     bbbbbbbbbbbbbbbbbbbbbbbbb
+-  }
+-  then f()
++  } then f()
+ }
+<<< convertToNewSyntax, if-then with a long call condition, keywordAfterCurly = unfold
+maxColumn = 40
+rewrite.scala3.convertToNewSyntax = true
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+newlines.keywordAfterCurly = unfold
+===
+object a:
+  if (cccccccccccccccc(xxxxxxxxx, yyyyyyyyyyyy)) then f()
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,8 +1,9 @@
+ object a {
+   if {
+     cccccccccccccccc(
+       xxxxxxxxx,
+       yyyyyyyyyyyy
+     )
+-  } then f()
++  }
++  then f()
+ }
+<<< convertToNewSyntax, while with a long infix condition, keywordAfterCurly = unfold
+maxColumn = 40
+rewrite.scala3.convertToNewSyntax = true
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+newlines.keywordAfterCurly = unfold
+===
+object a:
+  while (aaaaaaaaaaaaaaaa && bbbbbbbbbbbbbbbbbbbbbbbbb) f()
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,6 +1,7 @@
+ object a {
+   while {
+     aaaaaaaaaaaaaaaa &&
+     bbbbbbbbbbbbbbbbbbbbbbbbb
+-  } do f()
++  }
++  do f()
+ }
+<<< convertToNewSyntax, while-do with a long infix condition, keywordAfterCurly = unfold
+maxColumn = 40
+rewrite.scala3.convertToNewSyntax = true
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+newlines.keywordAfterCurly = unfold
+===
+object a:
+  while (aaaaaaaaaaaaaaaa && bbbbbbbbbbbbbbbbbbbbbbbbb) do f()
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,6 +1,7 @@
+ object a {
+   while {
+     aaaaaaaaaaaaaaaa &&
+     bbbbbbbbbbbbbbbbbbbbbbbbb
+-  } do f()
++  }
++  do f()
+ }
+<<< convertToNewSyntax, if with a long infix condition, keywordAfterCurly default
+maxColumn = 40
+rewrite.scala3.convertToNewSyntax = true
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+object a:
+  if (aaaaaaaaaaaaaaaa && bbbbbbbbbbbbbbbbbbbbbbbbb) f()
+>>>
+object a {
+  if {
+    aaaaaaaaaaaaaaaa &&
+    bbbbbbbbbbbbbbbbbbbbbbbbb
+  } then f()
+}
+<<< convertToNewSyntax, if with a blank line in the condition, insert.blankGaps.min = 1, keywordAfterCurly = unfold
+maxColumn = 40
+rewrite.scala3.convertToNewSyntax = true
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
+newlines.keywordAfterCurly = unfold
+===
+object a:
+  if (aaaaaaaa &&
+
+    bbbbbbbb) f()
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,6 +1,7 @@
+ object a {
+   if {
+     aaaaaaaa &&
+     bbbbbbbb
+-  } then f()
++  }
++  then f()
+ }
+<<< convertToNewSyntax, for with long enumerators, keywordAfterCurly = unfold
+maxColumn = 40
+rewrite.scala3.convertToNewSyntax = true
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+newlines.keywordAfterCurly = unfold
+===
+object a:
+  for (x <- xxxxxxxxxxxxxxxxxxxx ++ yyyyyyyyyyyyyyyyyyyy) f()
+>>>
+object a {
+  for {
+    x <- xxxxxxxxxxxxxxxxxxxx ++
+      yyyyyyyyyyyyyyyyyyyy
+  }
+  do f()
+}
+<<< convertToNewSyntax, if with a short infix condition, keywordAfterCurly = unfold
+maxColumn = 40
+rewrite.scala3.convertToNewSyntax = true
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+newlines.keywordAfterCurly = unfold
+===
+object a:
+  if (aaaaaaaa && bbbbbbbb) f()
+>>>
+object a {
+  if aaaaaaaa && bbbbbbbb then f()
+}
+<<< convertToNewSyntax, if with a long condition ending in a braced lambda, keywordAfterCurly = unfold
+maxColumn = 40
+rewrite.scala3.convertToNewSyntax = true
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+newlines.keywordAfterCurly = unfold
+===
+object a:
+  if (aaaaaaaaaaaaaaaa && xxxxxxxxx.exists { x => p(x) }) f()
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,6 +1,7 @@
+ object a {
+   if {
+     aaaaaaaaaaaaaaaa &&
+     xxxxxxxxx.exists { x => p(x) }
+-  } then f()
++  }
++  then f()
+ }
+<<< convertToNewSyntax, if with a long infix condition and dangling paren, keywordAfterCurly = unfold
+maxColumn = 40
+rewrite.scala3.convertToNewSyntax = true
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+newlines.keywordAfterCurly = unfold
+===
+object a:
+  if (
+    aaaaaaaaaaaaaaaa && bbbbbbbbbbbbbbbbbbbbbbbbb
+  ) f()
+>>>
+object a {
+  if {
+    aaaaaaaaaaaaaaaa &&
+    bbbbbbbbbbbbbbbbbbbbbbbbb
+  }
+  then f()
+}
+<<< convertToNewSyntax, while with a long block condition on one line
+maxColumn = 40
+rewrite.scala3.convertToNewSyntax = true
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+object a:
+  while ({ iiiiiiii += 1; iiiiiiii < nnnnnnnnnnnnnnnnnnnn }) f(i)
+>>>
+object a {
+  while {
+    {
+      iiiiiiii += 1;
+      iiiiiiii < nnnnnnnnnnnnnnnnnnnn
+    }
+  } do f(i)
+}
+<<< convertToNewSyntax, while with a long block condition on several lines
+maxColumn = 40
+rewrite.scala3.convertToNewSyntax = true
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+object a:
+  while ({
+    xxxxxxxx = nextValue(iiiiiiii)
+    xxxxxxxx != null
+  }) f(xxxxxxxx)
+>>>
+object a {
+  while {
+    {
+      xxxxxxxx = nextValue(iiiiiiii)
+      xxxxxxxx != null
+    }
+  } do f(xxxxxxxx)
+}
+<<< convertToNewSyntax, while with a short block condition
+maxColumn = 40
+rewrite.scala3.convertToNewSyntax = true
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+object a:
+  while ({ i += 1; i < n }) f(i)
+>>>
+object a {
+  while { i += 1; i < n } do f(i)
+}
+<<< convertToNewSyntax, if with braces written around a block condition on several lines
+maxColumn = 40
+rewrite.scala3.convertToNewSyntax = true
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+object a:
+  if {
+    xxxxxxxx = nextValue(iiiiiiii)
+    xxxxxxxx != null
+  } then f(xxxxxxxx)
+>>>
+object a {
+  if {
+    xxxxxxxx = nextValue(iiiiiiii)
+    xxxxxxxx != null
+  } then f(xxxxxxxx)
+}
+<<< convertToNewSyntax, while with braces written around a block condition on several lines
+maxColumn = 40
+rewrite.scala3.convertToNewSyntax = true
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+object a:
+  while {
+    xxxxxxxx = nextValue(iiiiiiii)
+    xxxxxxxx != null
+  } do f(xxxxxxxx)
+>>>
+object a {
+  while {
+    xxxxxxxx = nextValue(iiiiiiii)
+    xxxxxxxx != null
+  } do f(xxxxxxxx)
+}
+<<< convertToNewSyntax, if with a long block condition on several lines
+maxColumn = 40
+rewrite.scala3.convertToNewSyntax = true
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+object a:
+  if ({
+    xxxxxxxx = nextValue(iiiiiiii)
+    xxxxxxxx != null
+  }) f(xxxxxxxx)
+>>>
+object a {
+  if {
+    {
+      xxxxxxxx = nextValue(iiiiiiii)
+      xxxxxxxx != null
+    }
+  } then f(xxxxxxxx)
+}
+<<< convertToNewSyntax, while with braces written around a block condition on one line
+maxColumn = 40
+rewrite.scala3.convertToNewSyntax = true
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+object a:
+  while { iiiiiiii += 1; iiiiiiii < nnnnnnnnnnnnnnnnnnnn } do f(i)
+>>>
+object a {
+  while {
+    iiiiiiii += 1;
+    iiiiiiii < nnnnnnnnnnnnnnnnnnnn
+  } do f(i)
+}
+<<< convertToNewSyntax, if with a long block condition on several lines and then written
+maxColumn = 40
+rewrite.scala3.convertToNewSyntax = true
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+object a:
+  if ({
+    xxxxxxxx = nextValue(iiiiiiii)
+    xxxxxxxx != null
+  }) then f(xxxxxxxx)
+>>>
+object a {
+  if {
+    {
+      xxxxxxxx = nextValue(iiiiiiii)
+      xxxxxxxx != null
+    }
+  } then f(xxxxxxxx)
+}
