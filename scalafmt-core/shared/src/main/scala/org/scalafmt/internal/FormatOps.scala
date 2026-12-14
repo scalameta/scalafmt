@@ -20,6 +20,7 @@ class FormatOps(
     val topSourceTree: Tree,
     baseStyle: ScalafmtConfig,
     val filename: String = "",
+    val range: Set[Range] = Set.empty,
 ) {
 
   import FormatOps.*

@@ -12,7 +12,7 @@ import scala.collection.mutable
 
 /** Implements best first search to find optimal formatting.
   */
-private class BestFirstSearch private (range: Set[Range])(implicit
+private class BestFirstSearch private (implicit
     val formatOps: FormatOps,
     formatWriter: FormatWriter,
 ) {
@@ -411,10 +411,10 @@ object BestFirstSearch {
   private val splitByCost: java.util.Comparator[Split] =
     (a: Split, b: Split) => Integer.compare(a.costWithPenalty, b.costWithPenalty)
 
-  def apply(
-      range: Set[Range],
-  )(implicit formatOps: FormatOps, formatWriter: FormatWriter): SearchResult =
-    new BestFirstSearch(range).getBestPath
+  def apply()(implicit
+      formatOps: FormatOps,
+      formatWriter: FormatWriter,
+  ): SearchResult = new BestFirstSearch().getBestPath
 
   // dense table keyed by token idx: 0 = absent, 1 = Some(false), 2 = Some(true)
   // (an array, not a boxed-Int Map, since it's read on every search state)
