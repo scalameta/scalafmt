@@ -16,6 +16,7 @@ class FormatTokensRewrite(
     ftoks: FormatTokens,
     styleMap: StyleMap,
     rules: Seq[FormatTokensRewrite.Rule],
+    range: Set[Range],
 ) {
 
   import FormatTokensRewrite.*
@@ -44,6 +45,7 @@ class FormatTokensRewrite(
     var remapped = false // tokenMap doesn't have isEmpty
     var appended = 0 // prior to scala 2.13, result didn't have length
     var nextidxToCopy = 0
+    var lastToken: T = null // the right of the last format token in result
 
     def copySlice(end: Int): Unit = {
       val append = end - nextidxToCopy
@@ -52,19 +54,31 @@ class FormatTokensRewrite(
         appended += append
         result ++= arr.view.slice(nextidxToCopy, end)
         nextidxToCopy = end
+        lastToken = arr(end - 1).right
       }
     }
 
     def append(xft: FT): Unit = {
       appended += 1
       result += xft
+      lastToken = xft.right
     }
+    /* inside the range, drop the whitespace copied into an appended token;
+     * after a comment, keep one line break, or `//` would comment it out */
+    val appendNew = (xft: FT) =>
+      append(
+        if (!xft.inside(range)) xft
+        else lastToken match {
+          case c: T.Comment =>
+            if (xft.meta.newlinesBetween == 1) xft
+            else xft.withBetween(Array[T](new T.LF(c.input, c.dialect, c.end)))
+          case _ =>
+            if (xft.between.isEmpty) xft else xft.withBetween(NoWhitespace)
+        },
+      )
     def appendAllNew(xft: FT, xfts: Seq[FT]): Unit = {
-      append(xft)
-      if (xfts.nonEmpty) {
-        val it = xfts.iterator
-        while (it.hasNext) append(it.next())
-      }
+      appendNew(xft)
+      if (xfts.nonEmpty) xfts.foreach(appendNew)
     }
 
     val rewrittenTokens = getRewrittenTokens
@@ -350,11 +364,15 @@ object FormatTokensRewrite {
   def getEnabledFactories(implicit style: ScalafmtConfig): Seq[RuleFactory] =
     getFactories.filter(_.enabled)
 
-  def apply(ftoks: FormatTokens, styleMap: StyleMap): FormatTokens = {
+  def apply(
+      ftoks: FormatTokens,
+      styleMap: StyleMap,
+      range: Set[Range],
+  ): FormatTokens = {
     val enabledFactories = getEnabledFactories(styleMap.init).sortBy(_.priority)
     val rules = enabledFactories.map(_.create(ftoks))
     if (rules.isEmpty) ftoks
-    else new FormatTokensRewrite(ftoks, styleMap, rules).rewrite
+    else new FormatTokensRewrite(ftoks, styleMap, rules, range).rewrite
   }
 
   private[rewrite] trait WithSpan {
@@ -727,6 +745,8 @@ object FormatTokensRewrite {
         -session.spanAt(xft.idx) + fts.foldLeft(ft.right.len)(_ + _.right.len)
     }
   }
+
+  private val NoWhitespace = Array.empty[T]
 
   private def mergeWhitespaceLeftToRight(lt: FT.Meta, rt: FT.Meta): Array[T] = {
     import FT.isNL
