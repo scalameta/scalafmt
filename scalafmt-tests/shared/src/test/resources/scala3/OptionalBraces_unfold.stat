@@ -17460,3 +17460,374 @@ object a {
       }
     ).toString
 }
+<<< match with two short cases as a def body, insert.span.min
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 10
+===
+def f(x: Int) =
+  x match
+    case 1 => a
+    case 2 => b
+>>>
+def f(x: Int) =
+  x match
+     case 1 =>
+       a
+     case 2 =>
+       b
+<<< match with two short cases as a def body, insert.blankGaps.max = 0
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.blankGaps.max = 0
+===
+def f(x: Int) =
+  x match
+    case 1 => a
+    case 2 => b
+>>>
+def f(x: Int) =
+  x match
+     case 1 =>
+       a
+     case 2 =>
+       b
+<<< match with two short cases as a def body, insert.blankGaps.min
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
+===
+def f(x: Int) =
+  x match
+    case 1 => a
+    case 2 => b
+>>>
+def f(x: Int) =
+  x match
+     case 1 =>
+       a
+     case 2 =>
+       b
+<<< match with two short cases and a blank line as a def body, insert.blankGaps.min
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
+===
+def f(x: Int) =
+  x match
+    case 1 => a
+
+    case 2 => b
+>>>
+def f(x: Int) =
+  x match {
+    case 1 =>
+      a
+
+    case 2 =>
+      b
+  }
+<<< match with two short cases as a def body, insert span and blank gaps, not preferInsert
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.preferInsert = false
+rewrite.scala3.optionalBraces.insert.span.min = 10
+rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
+===
+def f(x: Int) =
+  x match
+    case 1 => a
+    case 2 => b
+>>>
+def f(x: Int) =
+  x match
+     case 1 =>
+       a
+     case 2 =>
+       b
+<<< match with two short cases and a blank line as a def body, insert span and blank gaps, not preferInsert
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.preferInsert = false
+rewrite.scala3.optionalBraces.insert.span.min = 10
+rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
+===
+def f(x: Int) =
+  x match
+    case 1 => a
+
+    case 2 => b
+>>>
+def f(x: Int) =
+  x match
+     case 1 =>
+       a
+
+     case 2 =>
+       b
+<<< match with one short case as a def body, insert.span.min
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 10
+===
+def f(x: Int) =
+  x match
+    case 1 => abcdef
+>>>
+def f(x: Int) =
+  x match
+     case 1 =>
+       abcdef
+<<< match with one short case in braces as a def body, insert.span.min
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 10
+===
+def f(x: Int) =
+  x match {
+    case 1 => abcdef
+  }
+>>>
+def f(x: Int) =
+  x match {
+    case 1 =>
+      abcdef
+  }
+<<< match with dot, two short cases as a def body, insert.span.min
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 10
+===
+def f(x: Int) =
+  x.match
+    case 1 => a
+    case 2 => b
+>>>
+def f(x: Int) =
+  x.match
+     case 1 =>
+       a
+     case 2 =>
+       b
+<<< match with two short cases as a then body, insert.span.min
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 10
+===
+if c then
+  x match
+    case 1 => a
+    case 2 => b
+>>>
+if c then
+   x match
+      case 1 =>
+        a
+      case 2 =>
+        b
+<<< catch with two short cases, insert.span.min
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 10
+===
+try f
+catch
+  case 1 => a
+  case 2 => b
+>>>
+try f
+catch {
+  case 1 =>
+    a
+  case 2 =>
+    b
+}
+<<< then body of one short call, insert.span.min
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 10
+===
+if c then
+  f(a)
+>>>
+if c then
+   f(a)
+<<< then body of one short call, insert.blankGaps.max = 0
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.blankGaps.max = 0
+===
+if c then
+  f(a)
+>>>
+if c then
+   f(a)
+<<< if with a short condition in parens, convertToNewSyntax, insert.span.min
+rewrite.scala3.convertToNewSyntax = true
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 10
+===
+if (c && d)
+  f(a)
+>>>
+if c && d then
+   f(a)
+<<< match with two long cases as a def body, insert.span.min
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 10
+===
+def f(x: Int) =
+  x match
+    case 1 => aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    case 2 => bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+>>>
+def f(x: Int) =
+  x match {
+    case 1 =>
+      aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    case 2 =>
+      bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+  }
+<<< match as a case body, blank line between inner cases, insert.blankGaps.min
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
+===
+x match
+  case 1 =>
+    y match
+      case a => f
+
+      case b => g
+>>>
+x match {
+  case 1 =>
+    y match
+       case a =>
+         f
+
+       case b =>
+         g
+}
+<<< match as a case body, two short inner cases, insert.span.min
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 10
+===
+x match
+  case 1 =>
+    y match
+      case a => f
+      case b => g
+>>>
+x match
+   case 1 =>
+     y match
+        case a =>
+          f
+        case b =>
+          g
+<<< match with dot as a case body, blank line between inner cases, insert.blankGaps.min
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
+===
+x match
+  case 1 =>
+    y.match
+      case a => f
+
+      case b => g
+>>>
+x match {
+  case 1 =>
+    y.match
+       case a =>
+         f
+
+       case b =>
+         g
+}
+<<< match as a case body, blank line between inner cases, insert with excludeOwners naming the match
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
+rewrite.scala3.optionalBraces.insert.excludeOwners = [{regex = "Term.Match"}]
+===
+x match
+  case 1 =>
+    y match
+      case a => f
+
+      case b => g
+>>>
+x match
+   case 1 =>
+     y match
+        case a =>
+          f
+
+        case b =>
+          g
+<<< match with one short case as a then body before else, insert.span.min
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 10
+===
+def f(c: Boolean, x: Int) =
+  if c then
+    x match
+      case 1 => abcdef
+  else g
+>>>
+def f(c: Boolean, x: Int) =
+  if c then
+     x match
+        case 1 =>
+          abcdef
+  else
+     g
+<<< match with one short case in braces as a then body before else, insert.span.min
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 10
+===
+def f(c: Boolean, x: Int) =
+  if c then
+    x match {
+      case 1 => abcdef
+    }
+  else g
+>>>
+def f(c: Boolean, x: Int) =
+  if c then
+     x match {
+       case 1 =>
+         abcdef
+     }
+  else
+     g
+<<< match as a case body, blank line between outer cases, insert
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
+===
+x match
+  case 1 =>
+    y match
+      case 2 => a
+      case 3 => b
+
+  case 4 => c
+>>>
+x match {
+  case 1 =>
+    y match
+       case 2 =>
+         a
+       case 3 =>
+         b
+
+  case 4 =>
+    c
+}
+<<< match as a case body, insert with includeOwners naming the case
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
+rewrite.scala3.optionalBraces.insert.includeOwners = [{regex = "Case"}]
+===
+x match
+  case 1 =>
+    y match
+      case 2 => a
+
+      case 3 => b
+>>>
+x match
+   case 1 =>
+     y match
+        case 2 =>
+          a
+
+        case 3 =>
+          b
