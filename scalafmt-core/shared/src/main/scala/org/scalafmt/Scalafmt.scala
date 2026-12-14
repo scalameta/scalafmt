@@ -122,11 +122,11 @@ object Scalafmt {
         Failure(Error.WithCode(err, rewritten ?? code))
       },
       tree => {
-        implicit val formatOps = new FormatOps(tree, style, file)
+        implicit val formatOps = new FormatOps(tree, style, file, range)
         val evtCb = runner.eventCallback
         if (evtCb ne null) evtCb(FormatEvent.CreateFormatOps(formatOps))
         implicit val formatWriter = new FormatWriter(formatOps)
-        Try(BestFirstSearch(range)).flatMap { res =>
+        Try(BestFirstSearch()).flatMap { res =>
           val formattedString = formatWriter.mkString(res.state)
           if (res.reachedEOF) Success(formattedString)
           else {
