@@ -143,13 +143,24 @@ private class ConvertToNewScala3Syntax(implicit val ftoks: FormatTokens)
             else removeToken
           case _ => null
         }).nnMap { rtRepl =>
-          val r = session.rule[RemoveScala3OptionalBraces]
-          if (r.orHas(_.skipRightToBraces(left))) (left, rtRepl)
+          val cond = ft.meta.rightOwner match {
+            case t: Term.If => t.cond
+            case t: Term.While => t.expr
+            case _ => null
+          }
+          val skip = cond match {
+            case _: Tree.Block => true // more braces would nest a second block
+            case _ => session.rule[RemoveScala3OptionalBraces]
+                .orHas(_.skipRightToBraces(left))
+          }
+          if (skip) (left, rtRepl)
           else {
+            // on the next run, the parser reads the braces as a block around the condition
             val robLt = {
               implicit val ft: FT = ftoks(left.idx)
               val lp = ft.right
-              replaceToken("{")(new T.LeftBrace(lp.input, lp.dialect, lp.start))
+              val lb = new T.LeftBrace(lp.input, lp.dialect, lp.start)
+              replaceToken("{", cond)(lb)
             }
             val rtype =
               if (rtRepl.isRemove) ReplacementType.Replace
@@ -157,7 +168,7 @@ private class ConvertToNewScala3Syntax(implicit val ftoks: FormatTokens)
             val robRt = {
               val rp = ft.right
               val rb = new T.RightBrace(rp.input, rp.dialect, rp.start)
-              replaceToken("}", rtype = rtype)(rb)
+              replaceToken("}", cond, rtype = rtype)(rb)
             }
             (robLt, robRt)
           }

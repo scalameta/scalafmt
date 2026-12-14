@@ -18025,18 +18025,14 @@ newlines.keywordAfterCurly = unfold
 object a:
   if (aaaaaaaaaaaaaaaa && bbbbbbbbbbbbbbbbbbbbbbbbb) f()
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,7 +1,8 @@
- object a {
-   if {
-     aaaaaaaaaaaaaaaa &&
-     bbbbbbbbbbbbbbbbbbbbbbbbb
--  } then
-+  }
-+  then
-      f()
- }
+object a {
+  if {
+    aaaaaaaaaaaaaaaa &&
+    bbbbbbbbbbbbbbbbbbbbbbbbb
+  }
+  then
+     f()
+}
 <<< convertToNewSyntax, if with a long infix condition, keywordAfterCurly = unfoldMultiline
 maxColumn = 40
 rewrite.scala3.convertToNewSyntax = true
@@ -18047,18 +18043,14 @@ newlines.keywordAfterCurly = unfoldMultiline
 object a:
   if (aaaaaaaaaaaaaaaa && bbbbbbbbbbbbbbbbbbbbbbbbb) f()
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,7 +1,8 @@
- object a {
-   if {
-     aaaaaaaaaaaaaaaa &&
-     bbbbbbbbbbbbbbbbbbbbbbbbb
--  } then
-+  }
-+  then
-      f()
- }
+object a {
+  if {
+    aaaaaaaaaaaaaaaa &&
+    bbbbbbbbbbbbbbbbbbbbbbbbb
+  }
+  then
+     f()
+}
 <<< convertToNewSyntax, if-then with a long call condition, keywordAfterCurly = unfold
 maxColumn = 40
 rewrite.scala3.convertToNewSyntax = true
@@ -18069,20 +18061,16 @@ newlines.keywordAfterCurly = unfold
 object a:
   if (cccccccccccccccc(xxxxxxxxx, yyyyyyyyyyyy)) then f()
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,9 +1,10 @@
- object a {
-   if {
-     cccccccccccccccc(
-       xxxxxxxxx,
-       yyyyyyyyyyyy
-     )
--  } then
-+  }
-+  then
-      f()
- }
+object a {
+  if {
+    cccccccccccccccc(
+      xxxxxxxxx,
+      yyyyyyyyyyyy
+    )
+  }
+  then
+     f()
+}
 <<< convertToNewSyntax, while with a long infix condition, keywordAfterCurly = unfold
 maxColumn = 40
 rewrite.scala3.convertToNewSyntax = true
@@ -18093,18 +18081,14 @@ newlines.keywordAfterCurly = unfold
 object a:
   while (aaaaaaaaaaaaaaaa && bbbbbbbbbbbbbbbbbbbbbbbbb) f()
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,7 +1,8 @@
- object a {
-   while {
-     aaaaaaaaaaaaaaaa &&
-     bbbbbbbbbbbbbbbbbbbbbbbbb
--  } do
-+  }
-+  do
-      f()
- }
+object a {
+  while {
+    aaaaaaaaaaaaaaaa &&
+    bbbbbbbbbbbbbbbbbbbbbbbbb
+  }
+  do
+     f()
+}
 <<< convertToNewSyntax, while-do with a long infix condition, keywordAfterCurly = unfold
 maxColumn = 40
 rewrite.scala3.convertToNewSyntax = true
@@ -18115,18 +18099,14 @@ newlines.keywordAfterCurly = unfold
 object a:
   while (aaaaaaaaaaaaaaaa && bbbbbbbbbbbbbbbbbbbbbbbbb) do f()
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,7 +1,8 @@
- object a {
-   while {
-     aaaaaaaaaaaaaaaa &&
-     bbbbbbbbbbbbbbbbbbbbbbbbb
--  } do
-+  }
-+  do
-      f()
- }
+object a {
+  while {
+    aaaaaaaaaaaaaaaa &&
+    bbbbbbbbbbbbbbbbbbbbbbbbb
+  }
+  do
+     f()
+}
 <<< convertToNewSyntax, if with a long infix condition, keywordAfterCurly default
 maxColumn = 40
 rewrite.scala3.convertToNewSyntax = true
@@ -18155,17 +18135,13 @@ object a:
 
     bbbbbbbb) f()
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,6 +1,7 @@
- object a {
-   if {
-     aaaaaaaa && bbbbbbbb
--  } then
-+  }
-+  then
-      f()
- }
+object a {
+  if {
+    aaaaaaaa && bbbbbbbb
+  }
+  then
+     f()
+}
 <<< convertToNewSyntax, for with long enumerators, keywordAfterCurly = unfold
 maxColumn = 40
 rewrite.scala3.convertToNewSyntax = true
@@ -18209,20 +18185,16 @@ newlines.keywordAfterCurly = unfold
 object a:
   if (aaaaaaaaaaaaaaaa && xxxxxxxxx.exists { x => p(x) }) f()
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,9 +1,10 @@
- object a {
-   if {
-     aaaaaaaaaaaaaaaa &&
-     xxxxxxxxx.exists { x =>
-       p(x)
-     }
--  } then
-+  }
-+  then
-      f()
- }
+object a {
+  if {
+    aaaaaaaaaaaaaaaa &&
+    xxxxxxxxx.exists { x =>
+      p(x)
+    }
+  }
+  then
+     f()
+}
 <<< convertToNewSyntax, if with a long infix condition and dangling paren, keywordAfterCurly = unfold
 maxColumn = 40
 rewrite.scala3.convertToNewSyntax = true
@@ -18235,18 +18207,14 @@ object a:
     aaaaaaaaaaaaaaaa && bbbbbbbbbbbbbbbbbbbbbbbbb
   ) f()
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,7 +1,8 @@
- object a {
-   if {
-     aaaaaaaaaaaaaaaa &&
-     bbbbbbbbbbbbbbbbbbbbbbbbb
--  } then
-+  }
-+  then
-      f()
- }
+object a {
+  if {
+    aaaaaaaaaaaaaaaa &&
+    bbbbbbbbbbbbbbbbbbbbbbbbb
+  }
+  then
+     f()
+}
 <<< convertToNewSyntax, while with a long block condition on one line
 maxColumn = 40
 rewrite.scala3.convertToNewSyntax = true
@@ -18258,10 +18226,8 @@ object a:
 >>>
 object a {
   while {
-    {
-      iiiiiiii += 1;
-      iiiiiiii < nnnnnnnnnnnnnnnnnnnn
-    }
+    iiiiiiii += 1;
+    iiiiiiii < nnnnnnnnnnnnnnnnnnnn
   } do
      f(i)
 }
@@ -18279,10 +18245,8 @@ object a:
 >>>
 object a {
   while {
-    {
-      xxxxxxxx = nextValue(iiiiiiii)
-      xxxxxxxx != null
-    }
+    xxxxxxxx = nextValue(iiiiiiii)
+    xxxxxxxx != null
   } do
      f(xxxxxxxx)
 }
@@ -18354,10 +18318,8 @@ object a:
 >>>
 object a {
   if {
-    {
-      xxxxxxxx = nextValue(iiiiiiii)
-      xxxxxxxx != null
-    }
+    xxxxxxxx = nextValue(iiiiiiii)
+    xxxxxxxx != null
   } then
      f(xxxxxxxx)
 }
@@ -18391,10 +18353,8 @@ object a:
 >>>
 object a {
   if {
-    {
-      xxxxxxxx = nextValue(iiiiiiii)
-      xxxxxxxx != null
-    }
+    xxxxxxxx = nextValue(iiiiiiii)
+    xxxxxxxx != null
   } then
      f(xxxxxxxx)
 }
