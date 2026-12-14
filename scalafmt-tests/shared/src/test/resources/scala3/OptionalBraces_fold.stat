@@ -12960,9 +12960,10 @@ object a:
   }
 >>>
 object a:
-   def f =
-      step(x)
-      log(x)
+   def f = {
+     step(x)
+     log(x)
+   }
 <<< remove with excludeOwners naming the match, braced cases
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.remove.blankGaps.max = 1000
@@ -12975,9 +12976,10 @@ object a:
   }
 >>>
 object a:
-   x match
-      case 1 => a
-      case _ => b
+   x match {
+     case 1 => a
+     case _ => b
+   }
 <<< remove with excludeOwners naming a class, braced template body
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.remove.blankGaps.max = 1000
@@ -12988,9 +12990,10 @@ class A {
   def g = 2
 }
 >>>
-class A:
-   def f = 1
-   def g = 2
+class A {
+  def f = 1
+  def g = 2
+}
 <<< remove with excludeOwners naming a for-yield, braced enumerators
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.remove.blankGaps.max = 1000
@@ -13003,10 +13006,10 @@ object a:
   } yield (a, b)
 >>>
 object a:
-   for
-      a <- as
-      b <- bs
-   yield (a, b)
+   for {
+     a <- as
+     b <- bs
+   } yield (a, b)
 <<< remove with excludeOwners naming an extension group, braced body
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.remove.blankGaps.max = 1000
@@ -13019,9 +13022,10 @@ object a:
   }
 >>>
 object a:
-   extension (x: Int)
-      def f = 1
-      def g = 2
+   extension (x: Int) {
+     def f = 1
+     def g = 2
+   }
 <<< braced lambda arg with includeOwners naming an if
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.remove.blankGaps.max = 1000
@@ -13033,9 +13037,10 @@ list.map { x =>
   a
 }
 >>>
-list.map: x =>
-   val a = x
-   a
+list.map { x =>
+  val a = x
+  a
+}
 <<< remove with excludeOwners naming a given, braced template body
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.remove.blankGaps.max = 1000
@@ -13048,9 +13053,10 @@ object a:
   }
 >>>
 object a:
-   given Ord[Int] with
-      def f = 1
-      def g = 2
+   given Ord[Int] with {
+     def f = 1
+     def g = 2
+   }
 <<< remove with excludeOwners naming a for-yield, braced body
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.remove.blankGaps.max = 1000
@@ -13063,9 +13069,10 @@ object a:
   }
 >>>
 object a:
-   for (x <- xs) yield
-      step(x)
-      log(x)
+   for (x <- xs) yield {
+     step(x)
+     log(x)
+   }
 <<< braced partial function arg with includeOwners naming an if
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.remove.blankGaps.max = 1000
@@ -13077,9 +13084,10 @@ list.map {
   case _ => b
 }
 >>>
-list.map:
-   case 1 => a
-   case _ => b
+list.map {
+  case 1 => a
+  case _ => b
+}
 <<< remove with excludeOwners naming a def, braced single stat
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.remove.blankGaps.max = 1000
@@ -13106,8 +13114,10 @@ object a:
 >>>
 object a:
    def f = // c
-      step(x)
-      log(x)
+     {
+       step(x)
+       log(x)
+     }
 <<< remove with excludeOwners naming an if, braced else body with nested if
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.remove.blankGaps.max = 1000
@@ -13154,9 +13164,8 @@ object a:
 object a:
    if c then a
    else
-      // c
-      if d then b
-      else e
+   // c
+   { if d then b else e }
 <<< remove with excludeOwners naming an if, comment within braced else body with nested if
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.remove.blankGaps.max = 1000
@@ -13172,10 +13181,10 @@ object a:
 >>>
 object a:
    if c then a
-   else
-      // c
-      if d then b
-      else e
+   else {
+     // c
+     if d then b else e
+   }
 <<< remove with excludeOwners naming an if, comment after Allman brace of else body with nested if
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.remove.blankGaps.max = 1000
@@ -13207,10 +13216,10 @@ object a:
   } then a
 >>>
 object a:
-   if
-      val y = f(x)
-      y > 0
-   then a
+   if {
+     val y = f(x)
+     y > 0
+   } then a
 <<< braced lambda arg in parens with includeOwners naming an if, RedundantParens
 rewrite.rules = [RedundantParens]
 rewrite.scala3.optionalBraces.enabled = true
@@ -13223,9 +13232,10 @@ list.map({ x =>
   a
 })
 >>>
-list.map: x =>
-   val a = x
-   a
+list.map { x =>
+  val a = x
+  a
+}
 <<< braced partial function arg in parens with includeOwners naming an if, RedundantBraces
 rewrite.rules = [RedundantBraces]
 rewrite.scala3.optionalBraces.enabled = true
@@ -13238,9 +13248,10 @@ list.map({
   case _ => b
 })
 >>>
-list.map:
-   case 1 => a
-   case _ => b
+list.map {
+  case 1 => a
+  case _ => b
+}
 <<< braced lambda arg in parens with includeOwners naming an if, RedundantBraces
 rewrite.rules = [RedundantBraces]
 rewrite.scala3.optionalBraces.enabled = true
@@ -13253,9 +13264,10 @@ list.map({ x =>
   a
 })
 >>>
-list.map: x =>
-   val a = x
-   a
+list.map { x =>
+  val a = x
+  a
+}
 <<< braced lambda arg in parens with includeOwners naming an apply, RedundantParens
 rewrite.rules = [RedundantParens]
 rewrite.scala3.optionalBraces.enabled = true
@@ -13283,6 +13295,7 @@ list.map { x =>
   a
 }
 >>>
-list.map: x =>
-   val a = x
-   a
+list.map { x =>
+  val a = x
+  a
+}
