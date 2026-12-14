@@ -94,7 +94,7 @@ trait HasTests extends FormatAssertions {
     }
     var linenum = numLines(head, 2)
     val inputOutputRegex = Pattern.compile(
-      s"(.+?)$sep(?:(.+)$sep===$sep)?(.+)$sep>>>(?: +(.+?))?$sep(.*)",
+      s"(.+?)$sep(?:(.+)$sep===$sep)?(.+)$sep>>>(?: +(.+?))?$sep(.*?)(?:$sep===$sep(.*))?",
       Pattern.DOTALL,
     )
     tail.map { t =>
@@ -141,6 +141,7 @@ trait HasTests extends FormatAssertions {
         testStyle,
         stateVisits = getExtraNum("stateVisits"),
         stateVisits2 = getExtraNum("stateVisits2"),
+        astDiff = Option(matcher.group(6)).fold("")(_.trim),
       )
       linenum += numLines(t)
       test

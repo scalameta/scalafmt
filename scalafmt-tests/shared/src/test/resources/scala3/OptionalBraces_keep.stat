@@ -18107,6 +18107,17 @@ object a:
           s != c
         // c
      yield y
+===
+                 Pat.Var(Term.Name("y")),
+-                Term.Block(List(
+-                  Term.ApplyInfix(
+-                    Term.Name("s"),
+-                    Term.Name("!="),
+-                    Type.ArgClause(Nil),
+-                    Term.ArgClause(List(
+-                      Term.Name("c")
+-                    ))
+-                  )
 <<< for-do, `<-` last with the value on the next line, a comment line after the value
 object a:
   def f =
@@ -18125,6 +18136,13 @@ object a:
           ys
         // c
      do g(y)
+===
+                 Pat.Var(Term.Name("y")),
+-                Term.Block(List(
+-                  Term.Name("ys")
+-                ))
++                Term.Name("ys")
+               )
 <<< for-yield, last enumerator on one line, a comment line at the enumerator indent
 object a:
   def f =
@@ -18207,6 +18225,17 @@ object a:
         // c
         z <- zs
      yield y
+===
+                 Pat.Var(Term.Name("y")),
+-                Term.Block(List(
+-                  Term.ApplyInfix(
+-                    Term.Name("s"),
+-                    Term.Name("!="),
+-                    Type.ArgClause(Nil),
+-                    Term.ArgClause(List(
+-                      Term.Name("c")
+-                    ))
+-                  )
 <<< for-yield, `=` last with the value on the next line
 object a:
   def f =

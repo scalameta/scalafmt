@@ -1,8 +1,8 @@
 package org.scalafmt
 
-import org.scalafmt.Error.{Incomplete, SearchStateExploded}
+import org.scalafmt.Error.*
 import org.scalafmt.config.LineEndings
-import org.scalafmt.rewrite.FormatTokensRewrite
+import org.scalafmt.rewrite.*
 import org.scalafmt.sysops.*
 import org.scalafmt.util.*
 
@@ -21,6 +21,9 @@ class FormatTests
   lazy val onlyOne = tests.exists(_.only.isDefined)
 
   private val noAnsiDiffOptions = diffOptions.withForceAnsi(Some(false))
+
+  private val FactoriesKeepingTree: Set[FormatTokensRewrite.RuleFactory] =
+    Set(RewriteTrailingCommas, RemoveEmptyDocstrings)
 
   override def ignore(t: DiffTest): Boolean = false
 
@@ -129,8 +132,7 @@ class FormatTests
         if (onlyManual) {
           assertEquals(code, obtained, "Idempotency violated")
           assertObtained
-        } else if (code == obtained) assertObtained
-        else {
+        } else if (code != obtained) {
           val diff = new Diff(code, obtained, noAnsiDiffOptions)
           if (diff.isEmpty) assertObtained
           else {
@@ -139,19 +141,31 @@ class FormatTests
             val error = "Idempotency violated\n" + report + eol
             if (error != lf(t.expected)) failComparison(error, code, obtained)
           }
-        }
+        } else assertObtained
     }
-    if (
-      result2Either.isRight && t.style.rewrite.rules.isEmpty &&
-      FormatTokensRewrite.getEnabledFactories(t.style).isEmpty &&
-      !t.style.assumeStandardLibraryStripMargin &&
-      !FileOps.isMarkdown(t.filename) && err.isEmpty
-    ) assertFormatPreservesAst(
-      t.filename,
-      t.original,
-      obtained,
-      result.config.runner,
-    )
+    // check unless the configuration can change the tree
+    val checkAst = result2Either.isRight && err.isEmpty &&
+      !FileOps.isMarkdown(t.filename) && {
+        val init = debug.formatOps.styleMap.init
+        val rewrite = init.rewrite
+        val endMarker = rewrite.scala3.endMarker
+        result.config.rewrite.rules.isEmpty &&
+        !init.assumeStandardLibraryStripMargin &&
+        !rewrite.insertBraces.isEnabled &&
+        !(init.dialect.allowEndMarker &&
+          (endMarker.insert.enabled || endMarker.remove.enabled)) &&
+        FormatTokensRewrite.getEnabledFactories(init)
+          .forall(FactoriesKeepingTree.contains)
+      }
+    val astDiff =
+      if (checkAst)
+        try {
+          val runner = result.config.runner
+          assertFormatPreservesAst(t.filename, t.original, obtained, runner)
+          ""
+        } catch { case e: FormatterChangedAST => e.diff.trim }
+      else ""
+    assertEquals(astDiff, t.astDiff, "AST diff")
   }
 
   def testShouldRun(t: DiffTest): Boolean = !onlyOne || t.only.isDefined

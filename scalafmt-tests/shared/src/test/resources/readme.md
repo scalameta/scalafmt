@@ -70,6 +70,41 @@ bar (2)
 bar(2)
 ```
 
+If formatting changes the tree of the code, `{expected}` ends with a line `===` and the first lines
+of the diff between the trees of `{provided}` and of the output, `-` for `{provided}` and `+` for
+the output. From `scala3/FewerBraces_fold.stat`:
+```
+<<< val and var bodies on the next line, a comment line after each
+object a:
+  val x =
+    s != c && s.p
+    && s.q
+    // c2
+  var y =
+    s != c && s.p
+    && s.q
+    // c2
+>>>
+object a:
+   val x = s != c && s.p && s.q
+   // c2
+   var y = s != c && s.p && s.q
+   // c2
+===
+           None,
+-          Term.Block(List(
++          Term.ApplyInfix(
+             Term.ApplyInfix(
+               Term.ApplyInfix(
+-                Term.ApplyInfix(
+-                  Term.Name("s"),
+-                  Term.Name("!="),
+-                  Type.ArgClause(Nil),
+-                  Term.ArgClause(List(
+```
+
+When the tree check runs, a test fails if its diff is missing or wrong.
+
 If you are unsure which directory to put your test in, put it in `test/resources/test`.
 
 In case of an error a message will be shown that will point to the exact tests that failed:
