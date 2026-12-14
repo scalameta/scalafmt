@@ -298,22 +298,28 @@ object OptionalBraces {
         ftoks: FormatTokens,
     ): OptionalBraces = {
       import ftoks.*
-      def createImpl(ownerTree: => Tree, blockTree: => Tree)(
-          splitsRef: => Seq[Split],
+      def createImpl[A <: Tree](ownerTree: A, blockTree: Tree)(
+          splitsRef: A => Seq[Split],
       ) = new OptionalBraces {
-        def owner = ownerTree
+        def owner: Tree = ownerTree
         def block: Tree = blockTree
-        def splits = splitsRef
+        def splits = splitsRef(ownerTree)
       }
-      def createKwDo(ownerTree: => Tree, blockTree: => Tree) =
+      def createKwDo(ownerTree: Tree.WithBody) =
         if (nft.right.is[T.KwDo]) null
-        else createImpl(ownerTree, blockTree)(
-          if (isTreeSingleExpr(blockTree)) Nil else getSplits(blockTree, true),
-        )
+        else createImpl(ownerTree, ownerTree.body)(_.body match {
+          case t: Term.Block =>
+            if (!isTreeSingleExpr(t)) getSplits(t, forceNL = true)
+            // the block exists only for the comment line; indent as without it
+            else if (getLastNotTrailingComment(t).nnHas(_.isLeft))
+              getSplits(t, forceNL = true, indentOpt = Some(style.indent.main))
+            else Nil
+          case _ => Nil
+        })
       ft.meta.leftOwner match {
         case ParamClauseParent(pp: Defn.ExtensionGroup)
             if !nft.right.is[T.LeftBrace] && (tokenBefore(pp.body) eq ft) =>
-          createImpl(pp, pp.body)(
+          createImpl(pp, pp.body)(pp =>
             getSplits(pp.body, shouldBreakInOptionalBraces(ft)),
           )
         case t: Term.If if !nft.right.is[T.KwThen] && {
@@ -324,12 +330,12 @@ object OptionalBraces {
               !ifWithoutElse(t) &&
               (isElsePWithOptionalBraces(t) ||
                 existsBlockIfWithoutElse(t.thenp, false))
-            } => createImpl(t, t.thenp)(getSplitsForIf(t))
+            } => createImpl(t, t.thenp)(getSplitsForIf(_))
         case t: Term.EnumeratorsBlock => t.parent match {
-            case Some(p: Term.For) => createKwDo(p, p.body)
+            case Some(p: Term.For) => createKwDo(p)
             case _ => null
           }
-        case t: Term.While => createKwDo(t, t.body)
+        case t: Term.While => createKwDo(t)
         case _ => null
       }
     }

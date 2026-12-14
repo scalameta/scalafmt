@@ -2957,32 +2957,37 @@ object a:
         step()
       log()
    def whileBody(): Unit =
-      while (c) step()
-      // stop()
+      while (c)
+        step()
+        // stop()
       log()
    def forBody(xs: List[A]): Unit =
-      for (x <- xs) step(x)
-      // stop(x)
+      for (x <- xs)
+        step(x)
+        // stop(x)
       log()
-   def forWholeDefBody(xs: List[A]): Unit = for (x <- xs) step(x)
-   // stop(x)
+   def forWholeDefBody(xs: List[A]): Unit = for (x <- xs)
+     step(x)
+     // stop(x)
    def longBody(): Unit =
-      while (c) buffer.append(
-        transform(values(i), offsets(i), scale),
-        separator,
-        suffix,
-        done
-      )
-      // stop()
+      while (c)
+        buffer.append(
+          transform(values(i), offsets(i), scale),
+          separator,
+          suffix,
+          done
+        )
+        // stop()
       log()
    def trailingComment(): Unit =
       while (c) // poll
         step()
-      // stop()
+        // stop()
       log()
    def nestedForOuterComment(xs: List[A]): Unit =
-      for (x <- xs) for (y <- xs) step(x, y)
-      // stop(x)
+      for (x <- xs)
+        for (y <- xs) step(x, y)
+        // stop(x)
       log()
 <<< nested for without do, a comment line ends the inner body
 object a:
@@ -2995,8 +3000,9 @@ object a:
 >>>
 object a:
    def nestedFor(xs: List[A]): Unit =
-      for (x <- xs) for (y <- xs) step(x, y)
-      // stop(x, y)
+      for (x <- xs) for (y <- xs)
+        step(x, y)
+        // stop(x, y)
       log()
 <<< #3731 exclude leading multiline comment, one shorter
 rewrite.scala3.insertEndMarkerMinLines = 2
