@@ -5572,6 +5572,737 @@ object a:
           // stop(x)
       }
       done()
+<<< for with braces without do, single expression, neighbours
+object a:
+  def f(xs: List[Int]): Unit =
+    for {
+      x <- xs
+    } step(x)
+    done()
+  def g(xs: List[Int]): Unit =
+    for (x <- xs) step(x)
+    done()
+  def h(xs: List[Int]): Unit =
+    for {
+      x <- xs
+    }
+      step(xxxxxxxxxxxxxxxxxxxx, yyyyyyyyyyyyyyyyyyyy, zzzzzzzzzzzzzzzzzzzz, wwwwwwwwwwwwwwwwwwww)
+    done()
+  def i(xs: List[Int]): Unit =
+    for (x <- xs)
+      step(xxxxxxxxxxxxxxxxxxxx, yyyyyyyyyyyyyyyyyyyy, zzzzzzzzzzzzzzzzzzzz, wwwwwwwwwwwwwwwwwwww)
+    done()
+>>>
+object a:
+   def f(xs: List[Int]): Unit =
+      for {
+        x <- xs
+      } step(x)
+      done()
+   def g(xs: List[Int]): Unit =
+      for (x <- xs) step(x)
+      done()
+   def h(xs: List[Int]): Unit =
+      for {
+        x <- xs
+      }
+        step(
+          xxxxxxxxxxxxxxxxxxxx,
+          yyyyyyyyyyyyyyyyyyyy,
+          zzzzzzzzzzzzzzzzzzzz,
+          wwwwwwwwwwwwwwwwwwww
+        )
+      done()
+   def i(xs: List[Int]): Unit =
+      for (x <- xs)
+        step(
+          xxxxxxxxxxxxxxxxxxxx,
+          yyyyyyyyyyyyyyyyyyyy,
+          zzzzzzzzzzzzzzzzzzzz,
+          wwwwwwwwwwwwwwwwwwww
+        )
+      done()
+<<< for with braces without do, single expression, end markers
+rewrite.scala3.insertEndMarkerMinLines = 1
+===
+object a:
+  def f(xs: List[Int]): Unit =
+    for {
+      x <- xs
+    } log(x)
+    done()
+  def g(xs: List[Int]): Unit =
+    for {
+      x <- xs
+    }
+      step(xxxxxxxxxxxxxxxxxxxx, yyyyyyyyyyyyyyyyyyyy, zzzzzzzzzzzzzzzzzzzz, wwwwwwwwwwwwwwwwwwww)
+    done()
+  def h(xs: List[Int], ys: List[Int]): Unit =
+    for {
+      x <- xs
+    }
+      for {
+        y <- ys
+      }
+        step(x, y)
+    done()
+>>>
+object a:
+   def f(xs: List[Int]): Unit =
+      for {
+        x <- xs
+      } log(x)
+      done()
+   end f
+   def g(xs: List[Int]): Unit =
+      for {
+        x <- xs
+      }
+        step(
+          xxxxxxxxxxxxxxxxxxxx,
+          yyyyyyyyyyyyyyyyyyyy,
+          zzzzzzzzzzzzzzzzzzzz,
+          wwwwwwwwwwwwwwwwwwww
+        )
+      done()
+   end g
+   def h(xs: List[Int], ys: List[Int]): Unit =
+      for {
+        x <- xs
+      }
+        for {
+          y <- ys
+        }
+          step(x, y)
+      done()
+   end h
+<<< for with braces without do, single expression, parens to braces, end marker
+rewrite.scala3.insertEndMarkerMinLines = 1
+rewrite.rules = [PreferCurlyFors]
+===
+object a:
+  def f(xs: List[Int], ys: List[Int]): Unit =
+    for (x <- xs; y <- ys)
+      step(x, y)
+    done()
+  def g(xs: List[Int]): Unit =
+    for (x <- xs)
+      step(x)
+    done()
+>>>
+object a:
+   def f(xs: List[Int], ys: List[Int]): Unit =
+      for {
+        x <- xs
+        y <- ys
+      }
+        step(x, y)
+      done()
+   end f
+   def g(xs: List[Int]): Unit =
+      for (x <- xs)
+        step(x)
+      end for
+      done()
+   end g
+<<< for with braces without do, single expression, end marker neighbours
+rewrite.scala3.insertEndMarkerMinLines = 1
+===
+object a:
+  def f(xs: List[Int]): Unit =
+    for {
+      x <- xs
+    } {
+      step(x)
+    }
+    done()
+  def g(xs: List[Int]): Unit =
+    for {
+      x <- xs
+    }
+      step(x)
+  def h(xs: List[Int]): Unit =
+    for (x <- xs) {
+      step(x)
+    }
+    done()
+  def i(xs: List[Int]): Unit =
+    for (x <- xs)
+      step(x)
+>>>
+object a:
+   def f(xs: List[Int]): Unit =
+      for {
+        x <- xs
+      } {
+        step(x)
+      }
+      done()
+   end f
+   def g(xs: List[Int]): Unit =
+     for {
+       x <- xs
+     }
+       step(x)
+   def h(xs: List[Int]): Unit =
+      for (x <- xs) {
+        step(x)
+      }
+      done()
+   end h
+   def i(xs: List[Int]): Unit =
+     for (x <- xs)
+       step(x)
+<<< for with braces without do, single expression, inserted braces
+rewrite.insertBraces.minLines = 2
+===
+object a:
+  def f(xs: List[Int]): Unit =
+    for {
+      x <- xs
+    }
+      step(xxxxxxxxxxxxxxxxxxxx, yyyyyyyyyyyyyyyyyyyy, zzzzzzzzzzzzzzzzzzzz, wwwwwwwwwwwwwwwwwwww)
+    done()
+  def g(xs: List[Int]): Unit =
+    for (x <- xs)
+      step(xxxxxxxxxxxxxxxxxxxx, yyyyyyyyyyyyyyyyyyyy, zzzzzzzzzzzzzzzzzzzz, wwwwwwwwwwwwwwwwwwww)
+    done()
+>>>
+object a:
+   def f(xs: List[Int]): Unit =
+      for {
+        x <- xs
+      } {
+        step(
+          xxxxxxxxxxxxxxxxxxxx,
+          yyyyyyyyyyyyyyyyyyyy,
+          zzzzzzzzzzzzzzzzzzzz,
+          wwwwwwwwwwwwwwwwwwww
+        )
+      }
+      done()
+   def g(xs: List[Int]): Unit =
+      for (x <- xs)
+        step(
+          xxxxxxxxxxxxxxxxxxxx,
+          yyyyyyyyyyyyyyyyyyyy,
+          zzzzzzzzzzzzzzzzzzzz,
+          wwwwwwwwwwwwwwwwwwww
+        )
+      done()
+<<< for with braces without do, single expression, inserted braces, default indents
+rewrite.insertBraces.minLines = 2
+indent.significant = null
+===
+object a:
+  def f(xs: List[Int]): Unit =
+    for {
+      x <- xs
+    }
+      step(xxxxxxxxxxxxxxxxxxxx, yyyyyyyyyyyyyyyyyyyy, zzzzzzzzzzzzzzzzzzzz, wwwwwwwwwwwwwwwwwwww)
+    done()
+  def g(xs: List[Int]): Unit =
+    for (x <- xs)
+      step(xxxxxxxxxxxxxxxxxxxx, yyyyyyyyyyyyyyyyyyyy, zzzzzzzzzzzzzzzzzzzz, wwwwwwwwwwwwwwwwwwww)
+    done()
+>>>
+object a:
+  def f(xs: List[Int]): Unit = {
+    for {
+      x <- xs
+    } {
+      step(
+        xxxxxxxxxxxxxxxxxxxx,
+        yyyyyyyyyyyyyyyyyyyy,
+        zzzzzzzzzzzzzzzzzzzz,
+        wwwwwwwwwwwwwwwwwwww
+      )
+    }
+    done()
+  }
+  def g(xs: List[Int]): Unit = {
+    for (x <- xs) {
+      step(
+        xxxxxxxxxxxxxxxxxxxx,
+        yyyyyyyyyyyyyyyyyyyy,
+        zzzzzzzzzzzzzzzzzzzz,
+        wwwwwwwwwwwwwwwwwwww
+      )
+    }
+    done()
+  }
+<<< for with braces without do, single expression, inserted braces with optional braces, default indents
+rewrite.insertBraces.minLines = 2
+rewrite.scala3.optionalBraces.enabled = true
+indent.significant = null
+===
+object a:
+  def f(xs: List[Int]): Unit =
+    for {
+      x <- xs
+    }
+      step(xxxxxxxxxxxxxxxxxxxx, yyyyyyyyyyyyyyyyyyyy, zzzzzzzzzzzzzzzzzzzz, wwwwwwwwwwwwwwwwwwww)
+    done()
+  def g(xs: List[Int]): Unit =
+    for (x <- xs)
+      step(xxxxxxxxxxxxxxxxxxxx, yyyyyyyyyyyyyyyyyyyy, zzzzzzzzzzzzzzzzzzzz, wwwwwwwwwwwwwwwwwwww)
+    done()
+>>>
+object a:
+  def f(xs: List[Int]): Unit =
+    for {
+      x <- xs
+    } {
+      step(
+        xxxxxxxxxxxxxxxxxxxx,
+        yyyyyyyyyyyyyyyyyyyy,
+        zzzzzzzzzzzzzzzzzzzz,
+        wwwwwwwwwwwwwwwwwwww
+      )
+    }
+    done()
+  def g(xs: List[Int]): Unit =
+    for (x <- xs)
+      step(
+        xxxxxxxxxxxxxxxxxxxx,
+        yyyyyyyyyyyyyyyyyyyy,
+        zzzzzzzzzzzzzzzzzzzz,
+        wwwwwwwwwwwwwwwwwwww
+      )
+    done()
+<<< for with braces without do, single expression, inserted optional braces, old syntax too
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.oldSyntaxToo = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+object a:
+  def f(xs: List[Int]): Unit =
+    for {
+      x <- xs
+    }
+      step(xxxxxxxxxxxxxxxxxxxx, yyyyyyyyyyyyyyyyyyyy, zzzzzzzzzzzzzzzzzzzz, wwwwwwwwwwwwwwwwwwww)
+    done()
+  def g(xs: List[Int]): Unit =
+    for (x <- xs)
+      step(xxxxxxxxxxxxxxxxxxxx, yyyyyyyyyyyyyyyyyyyy, zzzzzzzzzzzzzzzzzzzz, wwwwwwwwwwwwwwwwwwww)
+    done()
+>>>
+object a {
+  def f(xs: List[Int]): Unit = {
+    for {
+      x <- xs
+    }
+      step(
+        xxxxxxxxxxxxxxxxxxxx,
+        yyyyyyyyyyyyyyyyyyyy,
+        zzzzzzzzzzzzzzzzzzzz,
+        wwwwwwwwwwwwwwwwwwww
+      )
+    done()
+  }
+  def g(xs: List[Int]): Unit = {
+    for (x <- xs) {
+      step(
+        xxxxxxxxxxxxxxxxxxxx,
+        yyyyyyyyyyyyyyyyyyyy,
+        zzzzzzzzzzzzzzzzzzzz,
+        wwwwwwwwwwwwwwwwwwww
+      )
+    }
+    done()
+  }
+}
+<<< for with braces without do, single expression, inserted optional braces
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+object a:
+  def f(xs: List[Int]): Unit =
+    for {
+      x <- xs
+    }
+      step(xxxxxxxxxxxxxxxxxxxx, yyyyyyyyyyyyyyyyyyyy, zzzzzzzzzzzzzzzzzzzz, wwwwwwwwwwwwwwwwwwww)
+    done()
+  def g(xs: List[Int]): Unit =
+    for (x <- xs)
+      step(xxxxxxxxxxxxxxxxxxxx, yyyyyyyyyyyyyyyyyyyy, zzzzzzzzzzzzzzzzzzzz, wwwwwwwwwwwwwwwwwwww)
+    done()
+>>>
+object a {
+  def f(xs: List[Int]): Unit = {
+    for {
+      x <- xs
+    }
+      step(
+        xxxxxxxxxxxxxxxxxxxx,
+        yyyyyyyyyyyyyyyyyyyy,
+        zzzzzzzzzzzzzzzzzzzz,
+        wwwwwwwwwwwwwwwwwwww
+      )
+    done()
+  }
+  def g(xs: List[Int]): Unit = {
+    for (x <- xs)
+      step(
+        xxxxxxxxxxxxxxxxxxxx,
+        yyyyyyyyyyyyyyyyyyyy,
+        zzzzzzzzzzzzzzzzzzzz,
+        wwwwwwwwwwwwwwwwwwww
+      )
+    done()
+  }
+}
+<<< for with braces without do, single expression, inserted optional braces, old syntax too, excluded owner
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.oldSyntaxToo = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+rewrite.scala3.optionalBraces.insert.excludeOwners = [{regex = "Term.For"}]
+===
+object a:
+  def f(xs: List[Int]): Unit =
+    for {
+      x <- xs
+    }
+      step(xxxxxxxxxxxxxxxxxxxx, yyyyyyyyyyyyyyyyyyyy, zzzzzzzzzzzzzzzzzzzz, wwwwwwwwwwwwwwwwwwww)
+    done()
+  def g(xs: List[Int]): Unit =
+    for (x <- xs)
+      step(xxxxxxxxxxxxxxxxxxxx, yyyyyyyyyyyyyyyyyyyy, zzzzzzzzzzzzzzzzzzzz, wwwwwwwwwwwwwwwwwwww)
+    done()
+>>>
+object a {
+  def f(xs: List[Int]): Unit = {
+    for {
+      x <- xs
+    }
+      step(
+        xxxxxxxxxxxxxxxxxxxx,
+        yyyyyyyyyyyyyyyyyyyy,
+        zzzzzzzzzzzzzzzzzzzz,
+        wwwwwwwwwwwwwwwwwwww
+      )
+    done()
+  }
+  def g(xs: List[Int]): Unit = {
+    for (x <- xs)
+      step(
+        xxxxxxxxxxxxxxxxxxxx,
+        yyyyyyyyyyyyyyyyyyyy,
+        zzzzzzzzzzzzzzzzzzzz,
+        wwwwwwwwwwwwwwwwwwww
+      )
+    done()
+  }
+}
+<<< for with braces without do, single expression, braced body, RedundantBraces, inserted optional braces, old syntax too
+rewrite.rules = [RedundantBraces]
+rewrite.redundantBraces.generalExpressions = true
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.oldSyntaxToo = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+object a:
+  def f(xs: List[Int]): Unit =
+    for {
+      x <- xs
+    } {
+      step(xxxxxxxxxxxxxxxxxxxx, yyyyyyyyyyyyyyyyyyyy, zzzzzzzzzzzzzzzzzzzz, wwwwwwwwwwwwwwwwwwww)
+    }
+    done()
+  def g(xs: List[Int]): Unit =
+    for (x <- xs) {
+      step(xxxxxxxxxxxxxxxxxxxx, yyyyyyyyyyyyyyyyyyyy, zzzzzzzzzzzzzzzzzzzz, wwwwwwwwwwwwwwwwwwww)
+    }
+    done()
+>>>
+object a {
+  def f(xs: List[Int]): Unit = {
+    for {
+      x <- xs
+    }
+      step(
+        xxxxxxxxxxxxxxxxxxxx,
+        yyyyyyyyyyyyyyyyyyyy,
+        zzzzzzzzzzzzzzzzzzzz,
+        wwwwwwwwwwwwwwwwwwww
+      )
+    done()
+  }
+  def g(xs: List[Int]): Unit = {
+    for (x <- xs) {
+      step(
+        xxxxxxxxxxxxxxxxxxxx,
+        yyyyyyyyyyyyyyyyyyyy,
+        zzzzzzzzzzzzzzzzzzzz,
+        wwwwwwwwwwwwwwwwwwww
+      )
+    }
+    done()
+  }
+}
+<<< for with braces without do, single expression, short braces, insert, old syntax too
+rewrite.rules = [RedundantBraces]
+rewrite.redundantBraces.generalExpressions = true
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.oldSyntaxToo = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+object a:
+  def f(xs: List[Int]): Unit =
+    for {
+      x <- xs
+    } {
+      step(x)
+    }
+    done()
+  def g(xs: List[Int]): Unit =
+    for (x <- xs) {
+      step(x)
+    }
+    done()
+>>>
+object a {
+  def f(xs: List[Int]): Unit = {
+    for {
+      x <- xs
+    }
+      step(x)
+    done()
+  }
+  def g(xs: List[Int]): Unit = {
+    for (x <- xs)
+      step(x)
+    done()
+  }
+}
+<<< for with braces without do, single expression, braces removed by a filter, excluded owner
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.oldSyntaxToo = true
+rewrite.scala3.optionalBraces.remove.blankGaps.max = 0
+rewrite.scala3.optionalBraces.remove.excludeOwners = [{regex = "Term.For"}]
+===
+object a:
+  def f(xs: List[Int], ys: List[Int]): Unit =
+    for {
+      x <- xs
+
+      y <- ys
+    } {
+      step(x, y)
+    }
+    done()
+  def g(xs: List[Int], ys: List[Int]): Unit =
+    for (x <- xs; y <- ys) {
+      log(x, y)
+    }
+    done()
+>>>
+object a:
+   def f(xs: List[Int], ys: List[Int]): Unit =
+      for {
+        x <- xs
+
+        y <- ys
+      }
+        step(x, y)
+      done()
+   def g(xs: List[Int], ys: List[Int]): Unit =
+      for (x <- xs; y <- ys) {
+        log(x, y)
+      }
+      done()
+<<< for with braces without do, single expression, braces removed by a filter, other owner
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.oldSyntaxToo = true
+rewrite.scala3.optionalBraces.remove.blankGaps.max = 0
+rewrite.scala3.optionalBraces.remove.includeOwners = [{regex = "Term.If"}]
+===
+object a:
+  def f(xs: List[Int], ys: List[Int]): Unit =
+    for {
+      x <- xs
+
+      y <- ys
+    } {
+      step(x, y)
+    }
+    done()
+  def g(xs: List[Int], ys: List[Int]): Unit =
+    for (x <- xs; y <- ys) {
+      log(x, y)
+    }
+    done()
+>>>
+object a:
+   def f(xs: List[Int], ys: List[Int]): Unit =
+      for {
+        x <- xs
+
+        y <- ys
+      }
+        step(x, y)
+      done()
+   def g(xs: List[Int], ys: List[Int]): Unit =
+      for (x <- xs; y <- ys) {
+        log(x, y)
+      }
+      done()
+<<< for with braces without do, single expression, braces removed by a filter
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.oldSyntaxToo = true
+rewrite.scala3.optionalBraces.remove.blankGaps.max = 0
+===
+object a:
+  def f(xs: List[Int], ys: List[Int]): Unit =
+    for {
+      x <- xs
+
+      y <- ys
+    } {
+      step(x, y)
+    }
+    done()
+  def g(xs: List[Int], ys: List[Int]): Unit =
+    for (x <- xs; y <- ys) {
+      log(x, y)
+    }
+    done()
+>>>
+object a:
+   def f(xs: List[Int], ys: List[Int]): Unit =
+      for {
+        x <- xs
+
+        y <- ys
+      }
+        step(x, y)
+      done()
+   def g(xs: List[Int], ys: List[Int]): Unit =
+      for (x <- xs; y <- ys)
+        log(x, y)
+      done()
+<<< for with braces without do, single expression, braces removed by a filter, end marker
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.oldSyntaxToo = true
+rewrite.scala3.optionalBraces.remove.blankGaps.max = 0
+rewrite.scala3.insertEndMarkerMinLines = 1
+===
+object a:
+  def f(xs: List[Int], ys: List[Int]): Unit =
+    for {
+      x <- xs
+
+      y <- ys
+    } {
+      step(x, y)
+    }
+    done()
+  def g(xs: List[Int], ys: List[Int]): Unit =
+    for (x <- xs; y <- ys) {
+      log(x, y)
+    }
+    done()
+>>>
+object a:
+   def f(xs: List[Int], ys: List[Int]): Unit =
+      for {
+        x <- xs
+
+        y <- ys
+      }
+        step(x, y)
+      done()
+   end f
+   def g(xs: List[Int], ys: List[Int]): Unit =
+      for (x <- xs; y <- ys)
+        log(x, y)
+      end for
+      done()
+   end g
+<<< for with braces without do, single expression, after if or else
+object a:
+  def f(c: Boolean, xs: List[Int]): Unit =
+    if (c) for { x <- xs } step(x)
+    done()
+  def g(c: Boolean, xs: List[Int]): Unit =
+    if (c) a else for { x <- xs } step(x)
+    done()
+  def h(c: Boolean, xs: List[Int]): Unit =
+    if (c) for (x <- xs) step(x)
+    done()
+  def i(c: Boolean, xs: List[Int]): Unit =
+    if (c) a else for (x <- xs) step(x)
+    done()
+>>>
+object a:
+   def f(c: Boolean, xs: List[Int]): Unit =
+      if (c) for { x <- xs } step(x)
+      done()
+   def g(c: Boolean, xs: List[Int]): Unit =
+      if (c) a else for { x <- xs } step(x)
+      done()
+   def h(c: Boolean, xs: List[Int]): Unit =
+      if (c) for (x <- xs) step(x)
+      done()
+   def i(c: Boolean, xs: List[Int]): Unit =
+      if (c) a else for (x <- xs) step(x)
+      done()
+<<< for with braces without do, single expression, wide body
+runner.optimizer.disableOptimizationsInsideSensitiveAreas = false
+===
+object a:
+  def f(xs: List[Int]): Unit =
+    for {
+      x <- xs
+    }
+      step(aaaaaaaaaaaaaaaaaaaa, bbbbbbbbbbbbbbbbbbbb, cccccccccccccccccccc, dddddddddddddddddddd, eeeeeeeeeeeeeeeeeeee, ffffffffffffffffffff, gggggggggggggggggggg, hhhhhhhhhhhhhhhhhhhh, iiiiiiiiiiiiiiiiiiii, jjjjjjjjjjjjjjjjjjjj, kkkkkkkkkkkkkkkkkkkk, llllllllllllllllllll, mmmmmmmmmmmmmmmmmmmm, nnnnnnnnnnnnnnnnnnnn)
+    done()
+  def g(xs: List[Int]): Unit =
+    for (x <- xs)
+      step(aaaaaaaaaaaaaaaaaaaa, bbbbbbbbbbbbbbbbbbbb, cccccccccccccccccccc, dddddddddddddddddddd, eeeeeeeeeeeeeeeeeeee, ffffffffffffffffffff, gggggggggggggggggggg, hhhhhhhhhhhhhhhhhhhh, iiiiiiiiiiiiiiiiiiii, jjjjjjjjjjjjjjjjjjjj, kkkkkkkkkkkkkkkkkkkk, llllllllllllllllllll, mmmmmmmmmmmmmmmmmmmm, nnnnnnnnnnnnnnnnnnnn)
+    done()
+>>>
+object a:
+   def f(xs: List[Int]): Unit =
+      for {
+        x <- xs
+      }
+        step(
+          aaaaaaaaaaaaaaaaaaaa,
+          bbbbbbbbbbbbbbbbbbbb,
+          cccccccccccccccccccc,
+          dddddddddddddddddddd,
+          eeeeeeeeeeeeeeeeeeee,
+          ffffffffffffffffffff,
+          gggggggggggggggggggg,
+          hhhhhhhhhhhhhhhhhhhh,
+          iiiiiiiiiiiiiiiiiiii,
+          jjjjjjjjjjjjjjjjjjjj,
+          kkkkkkkkkkkkkkkkkkkk,
+          llllllllllllllllllll,
+          mmmmmmmmmmmmmmmmmmmm,
+          nnnnnnnnnnnnnnnnnnnn
+        )
+      done()
+   def g(xs: List[Int]): Unit =
+      for (x <- xs)
+        step(
+          aaaaaaaaaaaaaaaaaaaa,
+          bbbbbbbbbbbbbbbbbbbb,
+          cccccccccccccccccccc,
+          dddddddddddddddddddd,
+          eeeeeeeeeeeeeeeeeeee,
+          ffffffffffffffffffff,
+          gggggggggggggggggggg,
+          hhhhhhhhhhhhhhhhhhhh,
+          iiiiiiiiiiiiiiiiiiii,
+          jjjjjjjjjjjjjjjjjjjj,
+          kkkkkkkkkkkkkkkkkkkk,
+          llllllllllllllllllll,
+          mmmmmmmmmmmmmmmmmmmm,
+          nnnnnnnnnnnnnnnnnnnn
+        )
+      done()
 <<< #3005 if
 object a {
   if ({ !Yield(2); false }) {
