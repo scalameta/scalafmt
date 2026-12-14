@@ -359,9 +359,7 @@ private class RemoveScala3OptionalBraces(implicit val ftoks: FormatTokens)
       val ok = pft.left match {
         case _: T.KwIf => true
         case _: T.KwThen => true
-        case x: T.KwElse => isTreeSingleExpr(t.elsep) ||
-          !isDisallowedOldSyntax(t, x)
-        case x: T.RightParen => !isDisallowedOldSyntax(t, x)
+        case x @ (_: T.KwElse | _: T.RightParen) => !isDisallowedOldSyntax(t, x)
         case _ => false
       }
       if (ok) removeToken else null

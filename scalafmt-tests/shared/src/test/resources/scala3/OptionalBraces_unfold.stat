@@ -1176,8 +1176,9 @@ object a:
        if (aa) {
          aaa
        } // c1
-     } else
+     } else {
        b
+     }
 <<< rewrite with nested if-else
 rewrite.scala3.removeOptionalBraces = oldSyntaxToo
 ===
@@ -17241,8 +17242,9 @@ object a:
    if (c) {
      step(x)
      log(x)
-   } else
+   } else {
      stop(x)
+   }
 <<< remove only, if with parens, else body of one long statement, convert to new syntax
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.convertToNewSyntax = true
@@ -17274,12 +17276,13 @@ object a:
 object a:
    if (c)
      a
-   else
+   else {
      stopAndReportTheFailureOfThisStep(
        xxxxxxxxxxxxxx,
        yyyyyyyyyyyyyyy,
        zzzzzzzzzzzzzzz
      )
+   }
 <<< remove only, if with then, else body of one long statement
 rewrite.scala3.optionalBraces.enabled = true
 ===
@@ -17310,10 +17313,12 @@ object a:
 object a:
    if (c)
      a
-   else if (d)
-     b
-   else
-     e
+   else {
+     if (d)
+       b
+     else
+       e
+   }
 <<< remove only, if with parens, else body of one long statement, old syntax too
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.oldSyntaxToo = true
