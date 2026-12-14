@@ -135,9 +135,13 @@ private class RemoveScala3OptionalBraces(implicit val ftoks: FormatTokens)
       else if (isColonArgFunction(ob.owner)) null
       else if (!canInsert(ob, ft.right)) null
       else {
-        val rb = ftoks.getLast(block)
-        if (rb eq null) null
+        val rawLast = ftoks.getRawLast(block)
+        if (rawLast eq null) null
         else {
+          val last = ftoks.getOnOrAfterOwned(rawLast, block)
+          val open = ftoks.matchingLeftOrNull(last)
+          // close inside the delimiters that open at or before the inserted {
+          val rb = if ((open ne null) && open.idx <= ft.idx) rawLast else last
           val rt = ft.right
           val lb = new T.LeftBrace(rt.input, rt.dialect, rt.start)
           if (replaceOpener) {
