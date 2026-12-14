@@ -2,17 +2,17 @@ package org.scalafmt.util
 
 import org.scalafmt.Error.{FormatterChangedAST, FormatterOutputDoesNotParse}
 import org.scalafmt.Scalafmt
-import org.scalafmt.config.RunnerSettings
+import org.scalafmt.config.*
 
 import org.scalameta.logger
 import scala.meta.internal.inputs.*
-import scala.meta.parsers.{Parse, ParseException, ParserOptions}
+import scala.meta.parsers.*
 import scala.meta.testkit.StructurallyEqual
 import scala.meta.{Dialect, Tree}
 
 import java.io.ByteArrayInputStream
 
-import munit.diff.Diff
+import munit.diff.*
 
 trait FormatAssertions {
 
@@ -42,10 +42,16 @@ trait FormatAssertions {
         val error = s"original does not parse ($msgWithPos) [$filename]"
         logger.debug(error)
         throw FormatterOutputDoesNotParse(error, pos.startLine)
-      case Parsed.Success(originalParsed) => parse(obtained) match {
-          case Parsed.Success(obtainedParsed) =>
-            StructurallyEqual(originalParsed, obtainedParsed).left
-              .foreach(diff => throw FormatterChangedAST(diff.toString, obtained))
+      case Parsed.Success(itree) => parse(obtained) match {
+          case Parsed.Success(otree) => StructurallyEqual(itree, otree) match {
+              case Left(x) =>
+                val opts = DiffOptions.withForceAnsi(Some(false))
+                val diff = new Diff(otree.structure, itree.structure, opts)
+                  .unifiedDiff.linesIterator.take(10).mkString("\n")
+                val record = if (diff.isEmpty) x.toString else diff
+                throw FormatterChangedAST(record, obtained)
+              case _ =>
+            }
           case Parsed.Error(pos, _, details: ParseException) =>
             throw FormatterOutputDoesNotParse(
               parseException2Message(details, obtained),
@@ -66,12 +72,6 @@ trait FormatAssertions {
     )
     (command #< input).!!.trim
   }
-
-  /** Creates diff from structures. WARNING: slow for large asts.
-    */
-  def diffAsts(original: String, obtained: String): String =
-    new Diff(original.replace("(", "\n("), obtained.replace("(", "\n("))
-      .unifiedDiff.linesIterator.mkString("\n")
 
   // TODO(olafur) move this to scala.meta?
 

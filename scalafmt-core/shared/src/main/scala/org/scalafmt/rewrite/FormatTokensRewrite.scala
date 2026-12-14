@@ -353,7 +353,7 @@ object FormatTokensRewrite {
     ): Replacement
   }
 
-  private[rewrite] trait RuleFactory {
+  private[scalafmt] trait RuleFactory {
     def enabled(implicit style: ScalafmtConfig): Boolean
     def create(implicit ftoks: FormatTokens): Rule
     def priority: Int = 0

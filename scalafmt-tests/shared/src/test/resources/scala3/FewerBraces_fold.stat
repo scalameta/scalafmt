@@ -3694,6 +3694,17 @@ object a {
     // c2
   )
 }
+===
+               )),
+-              Term.ApplyInfix(
++              Term.Block(List(
+                 Term.ApplyInfix(
+                   Term.ApplyInfix(
+-                    Term.Name("s"),
+-                    Term.Name("!="),
++                    Term.ApplyInfix(
++                      Term.Name("s"),
++                      Term.Name("!="),
 <<< leading infix line, a comment line after it, no trailing comment
 object a {
   xs.filter(s => s != c && s.p
@@ -3708,6 +3719,17 @@ object a {
     // c2
   )
 }
+===
+               )),
+-              Term.ApplyInfix(
++              Term.Block(List(
+                 Term.ApplyInfix(
+                   Term.ApplyInfix(
+-                    Term.Name("s"),
+-                    Term.Name("!="),
++                    Term.ApplyInfix(
++                      Term.Name("s"),
++                      Term.Name("!="),
 <<< try and finally bodies, a leading infix line and a comment line in each
 object a:
   def f =
@@ -3731,6 +3753,17 @@ Idempotency violated
       finally s != c && s.p && s.q
 -       // c2
 +     // c2
+===
+           None,
+-          Term.Try(
+-            Term.Block(List(
++          Term.Block(List(
++            Term.Try(
+               Term.ApplyInfix(
+                 ))
+-              )
+-            )),
+-            None,
 <<< for-do body, a leading infix line and a comment line after it
 object a:
   def f =
@@ -3814,6 +3847,17 @@ Idempotency violated
       finally s != c && s.p && s.q
 -       // c2
 +     // c2
+===
+           None,
+-          Term.Try(
+-            Term.Block(List(
++          Term.Block(List(
++            Term.Try(
+               Term.ApplyInfix(
+                 ))
+-              )
+-            )),
+-            None,
 <<< braced lambda, a comment line after the infix, rewritten to a colon lambda
 rewrite.scala3.removeOptionalBraces.enabled = true
 rewrite.scala3.removeOptionalBraces.oldSyntaxToo = true
@@ -3849,6 +3893,17 @@ object a:
    // c2
    var y = s != c && s.p && s.q
    // c2
+===
+           None,
+-          Term.Block(List(
++          Term.ApplyInfix(
+             Term.ApplyInfix(
+               Term.ApplyInfix(
+-                Term.ApplyInfix(
+-                  Term.Name("s"),
+-                  Term.Name("!="),
+-                  Type.ArgClause(Nil),
+-                  Term.ArgClause(List(
 <<< assignment with the right side on the next line, a comment line after it
 object a:
   def f =
@@ -3860,6 +3915,17 @@ object a:
 object a:
    def f = x = s != c && s.p && s.q
    // c2
+===
+             Term.Name("x"),
+-            Term.Block(List(
++            Term.ApplyInfix(
+               Term.ApplyInfix(
+                 Term.ApplyInfix(
+-                  Term.ApplyInfix(
+-                    Term.Name("s"),
+-                    Term.Name("!="),
+-                    Type.ArgClause(Nil),
+-                    Term.ArgClause(List(
 <<< for enumerators with the right side on the next line, a comment line after each
 object a:
   def f =
@@ -3884,6 +3950,17 @@ object a:
         // c2
         z <- zs
      yield y
+===
+                 Pat.Var(Term.Name("x")),
+-                Term.Block(List(
++                Term.ApplyInfix(
+                   Term.ApplyInfix(
+                     Term.ApplyInfix(
+-                      Term.ApplyInfix(
+-                        Term.Name("s"),
+-                        Term.Name("!="),
+-                        Type.ArgClause(Nil),
+-                        Term.ArgClause(List(
 <<< for-yield body on the next line, a comment line after it
 object a:
   def f =
@@ -3903,6 +3980,17 @@ Idempotency violated
 -     // c2
 +   def f = for x <- xs yield s != c && s.p && s.q
 +   // c2
+===
+           None,
+-          Term.ForYield(
+-            Term.EnumeratorsBlock(List(
+-              Enumerator.Generator(
+-                Pat.Var(Term.Name("x")),
+-                Term.Name("xs")
+-              )
+-            )),
+-            Term.Block(List(
++          Term.Block(List(
 <<< lambda body on the next line, a comment line after the infix
 object a {
   xs.filter(s =>
@@ -3932,6 +4020,17 @@ object a {
     // c2
   )
 }
+===
+               )),
+-              Term.ApplyInfix(
++              Term.Block(List(
+                 Term.ApplyInfix(
+                   Term.ApplyInfix(
+-                    Term.Name("s"),
+-                    Term.Name("!="),
++                    Term.ApplyInfix(
++                      Term.Name("s"),
++                      Term.Name("!="),
 <<< trailing infix operator, lambda body on the next line, a comment line after it
 object a {
   xs.filter(s =>
@@ -3961,6 +4060,17 @@ object a {
     /* c2 */
   )
 }
+===
+               )),
+-              Term.ApplyInfix(
++              Term.Block(List(
+                 Term.ApplyInfix(
+                   Term.ApplyInfix(
+-                    Term.Name("s"),
+-                    Term.Name("!="),
++                    Term.ApplyInfix(
++                      Term.Name("s"),
++                      Term.Name("!="),
 <<< colon lambda with the body on the next line, a comment line after the infix
 object a:
   xs.filter: s =>

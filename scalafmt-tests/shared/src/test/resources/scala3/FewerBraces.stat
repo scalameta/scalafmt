@@ -3994,6 +3994,17 @@ object a {
     // c2
   )
 }
+===
+               )),
+-              Term.ApplyInfix(
++              Term.Block(List(
+                 Term.ApplyInfix(
+                   Term.ApplyInfix(
+-                    Term.Name("s"),
+-                    Term.Name("!="),
++                    Term.ApplyInfix(
++                      Term.Name("s"),
++                      Term.Name("!="),
 <<< leading infix line, a comment line after it, no trailing comment
 object a {
   xs.filter(s => s != c && s.p
@@ -4009,6 +4020,17 @@ object a {
     // c2
   )
 }
+===
+               )),
+-              Term.ApplyInfix(
++              Term.Block(List(
+                 Term.ApplyInfix(
+                   Term.ApplyInfix(
+-                    Term.Name("s"),
+-                    Term.Name("!="),
++                    Term.ApplyInfix(
++                      Term.Name("s"),
++                      Term.Name("!="),
 <<< try and finally bodies, a leading infix line and a comment line in each
 object a:
   def f =
@@ -4173,6 +4195,17 @@ object a:
      x = s != c && s.p
        && s.q
      // c2
+===
+           None,
+-          Term.Assign(
+-            Term.Name("x"),
+-            Term.Block(List(
++          Term.Block(List(
++            Term.Assign(
++              Term.Name("x"),
+               Term.ApplyInfix(
+               )
+-            ))
 <<< for enumerators with the right side on the next line, a comment line after each
 object a:
   def f =
@@ -4201,6 +4234,17 @@ object a:
         // c2
         z <- zs
      yield y
+===
+                 Pat.Var(Term.Name("x")),
+-                Term.Block(List(
++                Term.ApplyInfix(
+                   Term.ApplyInfix(
+                     Term.ApplyInfix(
+-                      Term.ApplyInfix(
+-                        Term.Name("s"),
+-                        Term.Name("!="),
+-                        Type.ArgClause(Nil),
+-                        Term.ArgClause(List(
 <<< for-yield body on the next line, a comment line after it
 object a:
   def f =
@@ -4216,6 +4260,17 @@ object a:
      yield s != c && s.p
        && s.q
      // c2
+===
+           None,
+-          Term.ForYield(
+-            Term.EnumeratorsBlock(List(
+-              Enumerator.Generator(
+-                Pat.Var(Term.Name("x")),
+-                Term.Name("xs")
+-              )
+-            )),
+-            Term.Block(List(
++          Term.Block(List(
 <<< lambda body on the next line, a comment line after the infix
 object a {
   xs.filter(s =>
@@ -4247,6 +4302,17 @@ object a {
     // c2
   )
 }
+===
+               )),
+-              Term.ApplyInfix(
++              Term.Block(List(
+                 Term.ApplyInfix(
+                   Term.ApplyInfix(
+-                    Term.Name("s"),
+-                    Term.Name("!="),
++                    Term.ApplyInfix(
++                      Term.Name("s"),
++                      Term.Name("!="),
 <<< trailing infix operator, lambda body on the next line, a comment line after it
 object a {
   xs.filter(s =>
@@ -4278,6 +4344,17 @@ object a {
     /* c2 */
   )
 }
+===
+               )),
+-              Term.ApplyInfix(
++              Term.Block(List(
+                 Term.ApplyInfix(
+                   Term.ApplyInfix(
+-                    Term.Name("s"),
+-                    Term.Name("!="),
++                    Term.ApplyInfix(
++                      Term.Name("s"),
++                      Term.Name("!="),
 <<< colon lambda with the body on the next line, a comment line after the infix
 object a:
   xs.filter: s =>

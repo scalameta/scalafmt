@@ -17,6 +17,7 @@ case class DiffTest(
     style: ScalafmtConfig,
     stateVisits: Option[Int] = None,
     stateVisits2: Option[Int] = None,
+    astDiff: String = "",
 ) {
   val file = PlatformCompat
     .relativize(AbsoluteFile(DiffTest.testDir), AbsoluteFile(loc.path))
