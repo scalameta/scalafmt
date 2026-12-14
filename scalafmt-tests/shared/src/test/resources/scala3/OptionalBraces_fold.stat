@@ -13779,7 +13779,12 @@ object a:
     case _ => bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
   )
 >>>
-test failed: requirement failed: Mismatched delims ([24]{, [150]))
+object a {
+  val y = (x.match {
+    case 1 => aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    case _ => bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+  })
+}
 <<< match with dot in braces, two long cases, insert.span.min
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.insert.span.min = 1
@@ -13847,7 +13852,17 @@ object a:
       case _ => bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
     ).toString
 >>>
-test failed: requirement failed: Mismatched delims ([28]{, [160]))
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,6 +1,6 @@
+ object a {
+-  def f = (x.match {
++  def f = x.match {
+     case 1 => aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+     case _ => bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+-  }).toString
++  }.toString
+ }
 <<< match in parens, two long cases, insert.span.min
 lineEndings = unix
 onTestFailure = "Mismatched delims"
@@ -13860,7 +13875,12 @@ object a:
     case _ => bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
   )
 >>>
-test failed: requirement failed: Mismatched delims ([24]{, [150]))
+object a {
+  val y = (x match {
+    case 1 => aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    case _ => bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+  })
+}
 <<< match with dot in parens before a select, two long cases, insert.span.min
 lineEndings = unix
 onTestFailure = "Mismatched delims"
@@ -13873,7 +13893,12 @@ object a:
     case _ => bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
   ).toString
 >>>
-test failed: requirement failed: Mismatched delims ([24]{, [150]))
+object a {
+  val y = (x.match {
+    case 1 => aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    case _ => bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+  }).toString
+}
 <<< match with dot in parens, two long cases, the paren after the last case, insert.span.min
 lineEndings = unix
 onTestFailure = "Mismatched delims"
@@ -13885,7 +13910,12 @@ object a:
     case 1 => aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
     case _ => bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb)
 >>>
-test failed: requirement failed: Mismatched delims ([24]{, [147]))
+object a {
+  val y = (x.match {
+    case 1 => aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    case _ => bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+  })
+}
 <<< match with dot in parens, two long cases, insert.span.max at the span of the cases
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.insert.span.min = 1
@@ -13898,10 +13928,10 @@ object a:
   )
 >>>
 object a:
-   val y = (x.match
-      case 1 => aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-      case _ => bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
-   )
+   val y = (x.match {
+     case 1 => aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+     case _ => bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+   })
 <<< match with dot, two long cases, a call in the last case, insert.span.min
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.insert.span.min = 1
