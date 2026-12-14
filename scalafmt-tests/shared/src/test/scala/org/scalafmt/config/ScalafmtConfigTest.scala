@@ -184,6 +184,70 @@ class ScalafmtConfigTest extends SharedFunSuiteBase {
     },
   )
 
+  // the output, or the configuration error
+  private def formatWithInsertBraces(endMarkerInsert: String): String =
+    ScalafmtConfig.fromHoconString(
+      s"""|runner.dialect = scala3
+          |rewrite.insertBraces.minLines = 2
+          |rewrite.scala3.endMarker.insert.$endMarkerInsert
+          |""".stripMargin,
+    ) match {
+      case Configured.Ok(style) => Scalafmt.format(
+          """|object a:
+             |  def g(xs: List[List[Int]]): Unit = {
+             |    for (x <- xs)
+             |      x.foreach { y =>
+             |        step(y)
+             |
+             |        log(y)
+             |      }
+             |    done()
+             |  }
+             |""".stripMargin,
+          style,
+        ).get
+      case Configured.NotOk(err) => err.msg
+    }
+
+  Seq(
+    "blankGaps.min = 1" ->
+      """|object a:
+         |  def g(xs: List[List[Int]]): Unit = {
+         |    for (x <- xs) {
+         |      x.foreach { y =>
+         |        step(y)
+         |
+         |        log(y)
+         |      }
+         |    end for
+         |    }
+         |    done()
+         |  }
+         |end a
+         |""".stripMargin,
+    "blankGaps.min = 0" ->
+      """|object a:
+         |  def g(xs: List[List[Int]]): Unit = {
+         |    for (x <- xs) {
+         |      x.foreach { y =>
+         |        step(y)
+         |
+         |        log(y)
+         |      }
+         |    end for
+         |    }
+         |    done()
+         |  }
+         |end a
+         |""".stripMargin,
+    "breaks.min = 0" ->
+      "can't use: [\n\trewrite.insertBraces.settings.minBreaks != 0 && rewrite.scala3.endMarker.insert.breaks.enabled\n]",
+  ).foreach { case (endMarkerInsert, expected) =>
+    test(s"rewrite.insertBraces with endMarker.insert.$endMarkerInsert")(
+      assertEquals(formatWithInsertBraces(endMarkerInsert), expected),
+    )
+  }
+
   Seq(
     "newlines.alwaysBeforeElseAfterCurlyIf = true" -> Newlines.unfold,
     "newlines.alwaysBeforeElseAfterCurlyIf = false" -> Newlines.keep,
