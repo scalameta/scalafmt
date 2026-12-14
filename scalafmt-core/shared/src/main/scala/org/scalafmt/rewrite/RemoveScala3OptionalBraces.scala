@@ -367,7 +367,7 @@ private class RemoveScala3OptionalBraces(implicit val ftoks: FormatTokens)
   private def isOldSyntax(owner: Tree, opener: T): Boolean = owner match {
     case t: Term.If => opener match {
         case _: T.RightParen => true
-        case _: T.KwElse => !ftoks.tokenAfter(t.cond).right.is[T.KwThen]
+        case _: T.KwElse => !ftoks.tokenBefore(t.thenp).left.is[T.KwThen]
         case _ => false
       }
     case _: Term.While => opener match {
