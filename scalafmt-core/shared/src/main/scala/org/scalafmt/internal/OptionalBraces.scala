@@ -33,7 +33,7 @@ object OptionalBraces {
 
   // Optional braces in templates after `:|with`
   // Optional braces after any token that can start indentation:
-  // )  =  =>  ?=>  <-  catch  do  else  finally  for
+  // )  }  =  =>  ?=>  <-  catch  do  else  finally  for
   // if  match  return  then  throw  try  while  yield
 
   def getWithBrace(ft: FT)(implicit
@@ -47,6 +47,7 @@ object OptionalBraces {
       case _: T.RightArrow => RightArrowImpl
       case _: T.ContextArrow => ContextArrowImpl
       case _: T.RightParen => RightParenImpl
+      case _: T.RightBrace => RightBraceImpl
       case _: T.KwFor => ForImpl
       case _: T.KwWhile => WhileImpl
       case _: T.KwDo => DoImpl
@@ -321,6 +322,41 @@ object OptionalBraces {
         case t: Term.While => createKwDo(t, t.body)
         case _ => null
       }
+    }
+  }
+
+  private object RightBraceImpl extends Factory {
+    def create(nft: FT)(implicit
+        style: ScalafmtConfig,
+        ft: FT,
+        ftoks: FormatTokens,
+    ): OptionalBraces = ft.meta.leftOwner match {
+      case t: Term.EnumeratorsBlock if !nft.right.is[T.KwDo] =>
+        t.parent match {
+          case Some(p: Term.For) =>
+            val body = p.body
+            def createImpl(indent: Option[Int]) = new OptionalBraces {
+              def owner: Tree = p
+              def block: Tree = body
+              def splits = {
+                val ss = getSplits(body, true, indentOpt = indent)
+                /* match the cost of a single-expression body (`checkComment`);
+                 * at 0, the enumerators would stay on the line of `{` */
+                if (ftoks.isAttachedCommentThenBreak(ft)) ss.penalize(1) else ss
+              }
+            }
+            // no region for a single expression: its own splits have the indent
+            if (!isTreeSingleExpr(body)) createImpl(None)
+            else body match {
+              case b: Term.Block if {
+                    val x = ftoks.getLastNotTrailingComment(b)
+                    (x ne null) && x.isLeft
+                  } => createImpl(Some(style.indent.main))
+              case _ => null
+            }
+          case _ => null
+        }
+      case _ => null
     }
   }
 
