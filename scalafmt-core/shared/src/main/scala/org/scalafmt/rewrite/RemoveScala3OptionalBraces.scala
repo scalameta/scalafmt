@@ -54,7 +54,8 @@ private class RemoveScala3OptionalBraces(implicit val ftoks: FormatTokens)
             isSingleStatBlock(t) && settings.isInsertEnabled &&
             (session.rule[RedundantBraces] ne null) && {
               val triple = getOptionalBraces(pft)
-              (triple ne null) && triple._3
+              (triple ne null) && triple._3 &&
+              (allowOldSyntax || !isOldSyntax(ownerOf(triple._1), pft.left))
             }
           ) Replacement(this, ft, ReplacementType.Replace, style)
           else null
@@ -100,7 +101,7 @@ private class RemoveScala3OptionalBraces(implicit val ftoks: FormatTokens)
       style: ScalafmtConfig,
   ): Replacement =
     if (!settings.isInsertEnabled || isOpenerReplacedByBrace(ft)) null
-    // `for {...}` without `do` is deprecated syntax (see `oldSyntaxToo`)
+    // `canInsert` is false for `for`, the only region at `}`; skip the lookup
     else if (ft.right.is[T.RightBrace] && !allowOldSyntax) null
     else insertOnToken(replaceOpener = false)
 
@@ -131,7 +132,7 @@ private class RemoveScala3OptionalBraces(implicit val ftoks: FormatTokens)
       if (skip) null
       else if (block.parent.is[Case]) if (replaceOpener) removeToken else null
       else if (isColonArgFunction(ob.owner)) null
-      else if (!canInsert(ob)) null
+      else if (!canInsert(ob, ft.right)) null
       else {
         val rb = ftoks.getLast(block)
         if (rb eq null) null
@@ -159,9 +160,16 @@ private class RemoveScala3OptionalBraces(implicit val ftoks: FormatTokens)
       }
     }
 
-  private def canInsert(ob: OptionalBraces)(implicit
+  private def canInsert(ob: OptionalBraces, opener: T)(implicit
       style: ScalafmtConfig,
-  ): Boolean = settings.insertFilters.forall(_.matchesOwner(ownerOf(ob)))
+  ): Boolean = {
+    val filters = settings.insertFilters
+    allowOldSyntax && filters.isEmpty || {
+      val owner = ownerOf(ob)
+      !isDisallowedOldSyntax(owner, opener) &&
+      filters.forall(_.matchesOwner(owner))
+    }
+  }
 
   private def ownerOf(ob: OptionalBraces): Tree = ob.owner ??
     ob.block.parentOrNull

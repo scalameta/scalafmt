@@ -13047,11 +13047,10 @@ if (c)
 
   log(x)
 >>>
-if (c) {
-  step(x)
+if (c)
+   step(x)
 
-  log(x)
-}
+   log(x)
 <<< while with parens, body with blank line, insert only
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
@@ -13061,11 +13060,10 @@ while (c)
 
   log(x)
 >>>
-while (c) {
-  step(x)
+while (c)
+   step(x)
 
-  log(x)
-}
+   log(x)
 <<< for with parens, body with blank line, insert only
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
@@ -13075,11 +13073,10 @@ for (x <- xs)
 
   log(x)
 >>>
-for (x <- xs) {
-  step(x)
+for (x <- xs)
+   step(x)
 
-  log(x)
-}
+   log(x)
 <<< if with parens, body with blank line, insert only, old syntax too
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.oldSyntaxToo = true
@@ -13192,11 +13189,10 @@ object a {
     log(x)
   }
   if (c) a
-  else {
-    step(x)
+  else
+     step(x)
 
-    log(x)
-  }
+     log(x)
 }
 <<< old syntax, else, insert only, old syntax too
 rewrite.scala3.optionalBraces.enabled = true
@@ -13230,39 +13226,25 @@ object a:
     stepWithLongName(xxxxxxxxxxxxxxxxxxxxxxxx, yyyyyyyyyyyyyyyyyyyyyyyy, zzzzzzzzzzzzzzzzzzzzzzzz)
     // stop(x)
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,23 +1,22 @@
- object a {
-   if (c) {
+object a {
+  if (c)
      step(x)
      log(x)
-   }
--  else
--    {
--      stepWithLongName(
--        xxxxxxxxxxxxxxxxxxxxxxxx,
--        yyyyyyyyyyyyyyyyyyyyyyyy,
--        zzzzzzzzzzzzzzzzzzzzzzzz
--      )
--    }
-+  else {
-+    stepWithLongName(
-+      xxxxxxxxxxxxxxxxxxxxxxxx,
-+      yyyyyyyyyyyyyyyyyyyyyyyy,
-+      zzzzzzzzzzzzzzzzzzzzzzzz
-+    )
-+  }
-   if (c) a
-   else {
+  else
+     stepWithLongName(
+       xxxxxxxxxxxxxxxxxxxxxxxx,
+       yyyyyyyyyyyyyyyyyyyyyyyy,
+       zzzzzzzzzzzzzzzzzzzzzzzz
+     )
+  if (c) a
+  else
      stepWithLongName(
        xxxxxxxxxxxxxxxxxxxxxxxx,
        yyyyyyyyyyyyyyyyyyyyyyyy,
        zzzzzzzzzzzzzzzzzzzzzzzz
      )
      // stop(x)
-   }
- }
+}
 <<< old syntax, single else, long stat, insert only, old syntax too
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.oldSyntaxToo = true
@@ -13354,13 +13336,12 @@ while (c) {
   stepWithLongName(xxxxxxxxxxxxxxxxxxxxxxxx, yyyyyyyyyyyyyyyyyyyyyyyy, zzzzzzzzzzzzzzzzzzzzzzzz)
 }
 >>>
-while (c) {
+while (c)
   stepWithLongName(
     xxxxxxxxxxxxxxxxxxxxxxxx,
     yyyyyyyyyyyyyyyyyyyyyyyy,
     zzzzzzzzzzzzzzzzzzzzzzzz
   )
-}
 <<< while with parens and braces, long single stat, insert and RedundantBraces, old syntax too
 rewrite.rules = [RedundantBraces]
 rewrite.redundantBraces.generalExpressions = true
@@ -13435,10 +13416,9 @@ object a:
     log(x)
 >>>
 object a {
-  if (c) {
-    step(x)
-    log(x)
-  }
+  if (c)
+     step(x)
+     log(x)
   else {
     stepWithLongName(
       xxxxxxxxxxxxxxxxxxxxxxxx,
@@ -13453,10 +13433,9 @@ object a {
       zzzzzzzzzzzzzzzzzzzzzzzz
     )
   }
-  else {
-    step(x)
-    log(x)
-  }
+  else
+     step(x)
+     log(x)
 }
 <<< if with parens and braces, long single stat, insert and RedundantBraces for if-else
 rewrite.rules = [RedundantBraces]
@@ -13479,35 +13458,26 @@ object a:
     step(x)
     log(x)
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,24 +1,22 @@
- object a {
-   if (c) {
+object a {
+  if (c)
      step(x)
      log(x)
-   }
--  else {
-+  else
+  else
      stepWithLongName(
        xxxxxxxxxxxxxxxxxxxxxxxx,
        yyyyyyyyyyyyyyyyyyyyyyyy,
        zzzzzzzzzzzzzzzzzzzzzzzz
      )
--  }
--  if (c) {
-+  if (c)
+  if (c)
      stepWithLongName(
        xxxxxxxxxxxxxxxxxxxxxxxx,
        yyyyyyyyyyyyyyyyyyyyyyyy,
        zzzzzzzzzzzzzzzzzzzzzzzz
      )
--  }
-   else {
+  else
      step(x)
      log(x)
-   }
- }
+}
 <<< for with parens to braces, insert only
 rewrite.rules = [PreferCurlyFors]
 rewrite.scala3.optionalBraces.enabled = true
@@ -13521,11 +13491,10 @@ for (x <- xs; y <- f(x))
 for {
   x <- xs
   y <- f(x)
-} {
-  step(x, y)
-
-  log(x, y)
 }
+   step(x, y)
+
+   log(x, y)
 <<< for with parens to braces, insert only, old syntax too
 rewrite.rules = [PreferCurlyFors]
 rewrite.scala3.optionalBraces.enabled = true
@@ -13556,13 +13525,12 @@ for (x <- xs; y <- f(x))
 for {
   x <- xs
   y <- f(x)
-} {
+}
   stepWithLongName(
     xxxxxxxxxxxxxxxxxxxxxxxx,
     yyyyyyyyyyyyyyyyyyyyyyyy,
     zzzzzzzzzzzzzzzzzzzzzzzz
   )
-}
 <<< if with or without then, braced else, remove always
 rewrite.scala3.optionalBraces.enabled = true
 ===
