@@ -131,7 +131,7 @@ private class RemoveScala3OptionalBraces(implicit val ftoks: FormatTokens)
       if (skip) null
       else if (block.parent.is[Case]) if (replaceOpener) removeToken else null
       else if (isColonArgFunction(ob.owner)) null
-      else if (!settings.insertFilters.forall(_.matchesOwner(ownerOf(ob)))) null
+      else if (!canInsert(ob)) null
       else {
         val rb = ftoks.getLast(block)
         if (rb eq null) null
@@ -158,6 +158,10 @@ private class RemoveScala3OptionalBraces(implicit val ftoks: FormatTokens)
         }
       }
     }
+
+  private def canInsert(ob: OptionalBraces)(implicit
+      style: ScalafmtConfig,
+  ): Boolean = settings.insertFilters.forall(_.matchesOwner(ownerOf(ob)))
 
   private def ownerOf(ob: OptionalBraces): Tree = ob.owner ??
     ob.block.parentOrNull
@@ -316,23 +320,24 @@ private class RemoveScala3OptionalBraces(implicit val ftoks: FormatTokens)
       val ok = pft.left match {
         case _: T.KwIf => true
         case _: T.KwThen => true
-        case _: T.KwElse => allowOldSyntax || isTreeSingleExpr(t.elsep) ||
-          ftoks.tokenAfter(t.cond).right.is[T.KwThen]
-        case _: T.RightParen => allowOldSyntax
+        case x: T.KwElse => isTreeSingleExpr(t.elsep) ||
+          !isDisallowedOldSyntax(t, x)
+        case x: T.RightParen => !isDisallowedOldSyntax(t, x)
         case _ => false
       }
       if (ok) removeToken else null
-    case _: Term.While =>
+    case t: Term.While =>
       val ok = pft.left match {
         case _: T.KwDo => true
-        case _: T.RightParen => allowOldSyntax
+        case x: T.RightParen => !isDisallowedOldSyntax(t, x)
         case _ => false
       }
       if (ok) removeToken else null
-    case _: Term.For =>
+    case t: Term.For =>
       val ok = pft.left match {
         case _: T.KwDo => true
-        case _: T.RightParen | _: T.RightBrace => allowOldSyntax
+        case x @ (_: T.RightParen | _: T.RightBrace) =>
+          !isDisallowedOldSyntax(t, x)
         case _ => false
       }
       if (ok) removeToken else null
@@ -355,6 +360,30 @@ private class RemoveScala3OptionalBraces(implicit val ftoks: FormatTokens)
       }
     case _ => null
   }
+
+  /** Whether `opener` opens a region of `owner` in deprecated control syntax
+    * (see `oldSyntaxToo`).
+    */
+  private def isOldSyntax(owner: Tree, opener: T): Boolean = owner match {
+    case t: Term.If => opener match {
+        case _: T.RightParen => true
+        case _: T.KwElse => !ftoks.tokenAfter(t.cond).right.is[T.KwThen]
+        case _ => false
+      }
+    case _: Term.While => opener match {
+        case _: T.RightParen => true
+        case _ => false
+      }
+    case _: Term.For => opener match {
+        case _: T.RightParen | _: T.RightBrace => true
+        case _ => false
+      }
+    case _ => false
+  }
+
+  private def isDisallowedOldSyntax(owner: Tree, opener: T)(implicit
+      style: ScalafmtConfig,
+  ): Boolean = !allowOldSyntax && isOldSyntax(owner, opener)
 
   private def shouldRewriteArgClauseWithLeftParen[A <: Rule](
       lp: T,
