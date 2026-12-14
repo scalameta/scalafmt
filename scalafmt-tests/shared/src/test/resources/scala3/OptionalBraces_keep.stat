@@ -13050,3 +13050,575 @@ object a {
       y <- ys
     } yield y
 }
+<<< if with parens, body with blank line, insert only
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
+===
+if (c)
+  step(x)
+
+  log(x)
+>>>
+if (c) {
+  step(x)
+
+  log(x)
+}
+<<< while with parens, body with blank line, insert only
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
+===
+while (c)
+  step(x)
+
+  log(x)
+>>>
+while (c) {
+  step(x)
+
+  log(x)
+}
+<<< for with parens, body with blank line, insert only
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
+===
+for (x <- xs)
+  step(x)
+
+  log(x)
+>>>
+for (x <- xs) {
+  step(x)
+
+  log(x)
+}
+<<< if with parens, body with blank line, insert only, old syntax too
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.oldSyntaxToo = true
+rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
+===
+if (c)
+  step(x)
+
+  log(x)
+>>>
+if (c) {
+  step(x)
+
+  log(x)
+}
+<<< while with parens, body with blank line, insert only, old syntax too
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.oldSyntaxToo = true
+rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
+===
+while (c)
+  step(x)
+
+  log(x)
+>>>
+while (c) {
+  step(x)
+
+  log(x)
+}
+<<< for with parens, body with blank line, insert only, old syntax too
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.oldSyntaxToo = true
+rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
+===
+for (x <- xs)
+  step(x)
+
+  log(x)
+>>>
+for (x <- xs) {
+  step(x)
+
+  log(x)
+}
+<<< if-then, body with blank line, insert only
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
+===
+if c then
+  step(x)
+
+  log(x)
+>>>
+if c then {
+  step(x)
+
+  log(x)
+}
+<<< old syntax, else and neighbours, insert only
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
+===
+object a:
+  extension (x: Int)
+    def a = x
+
+    def b = x
+  for (x <- xs) yield
+    step(x)
+
+    log(x)
+  if c then a
+  else
+    step(x)
+
+    log(x)
+  if (c) then a
+  else
+    step(x)
+
+    log(x)
+  if (c) a
+  else
+    step(x)
+
+    log(x)
+>>>
+object a {
+  extension (x: Int) {
+    def a = x
+
+    def b = x
+  }
+  for (x <- xs) yield {
+    step(x)
+
+    log(x)
+  }
+  if c then a
+  else {
+    step(x)
+
+    log(x)
+  }
+  if (c) then a
+  else {
+    step(x)
+
+    log(x)
+  }
+  if (c) a
+  else {
+    step(x)
+
+    log(x)
+  }
+}
+<<< old syntax, else, insert only, old syntax too
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.oldSyntaxToo = true
+rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
+===
+if (c) a
+else
+  step(x)
+
+  log(x)
+>>>
+if (c) a
+else {
+  step(x)
+
+  log(x)
+}
+<<< old syntax, single else, long stat, insert only
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+object a:
+  if (c)
+    step(x)
+    log(x)
+  else
+    stepWithLongName(xxxxxxxxxxxxxxxxxxxxxxxx, yyyyyyyyyyyyyyyyyyyyyyyy, zzzzzzzzzzzzzzzzzzzzzzzz)
+  if (c) a
+  else
+    stepWithLongName(xxxxxxxxxxxxxxxxxxxxxxxx, yyyyyyyyyyyyyyyyyyyyyyyy, zzzzzzzzzzzzzzzzzzzzzzzz)
+    // stop(x)
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,23 +1,22 @@
+ object a {
+   if (c) {
+     step(x)
+     log(x)
+   }
+-  else
+-    {
+-      stepWithLongName(
+-        xxxxxxxxxxxxxxxxxxxxxxxx,
+-        yyyyyyyyyyyyyyyyyyyyyyyy,
+-        zzzzzzzzzzzzzzzzzzzzzzzz
+-      )
+-    }
++  else {
++    stepWithLongName(
++      xxxxxxxxxxxxxxxxxxxxxxxx,
++      yyyyyyyyyyyyyyyyyyyyyyyy,
++      zzzzzzzzzzzzzzzzzzzzzzzz
++    )
++  }
+   if (c) a
+   else {
+     stepWithLongName(
+       xxxxxxxxxxxxxxxxxxxxxxxx,
+       yyyyyyyyyyyyyyyyyyyyyyyy,
+       zzzzzzzzzzzzzzzzzzzzzzzz
+     )
+     // stop(x)
+   }
+ }
+<<< old syntax, single else, long stat, insert only, old syntax too
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.oldSyntaxToo = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+object a:
+  if (c)
+    step(x)
+    log(x)
+  else
+    stepWithLongName(xxxxxxxxxxxxxxxxxxxxxxxx, yyyyyyyyyyyyyyyyyyyyyyyy, zzzzzzzzzzzzzzzzzzzzzzzz)
+  if (c) a
+  else
+    stepWithLongName(xxxxxxxxxxxxxxxxxxxxxxxx, yyyyyyyyyyyyyyyyyyyyyyyy, zzzzzzzzzzzzzzzzzzzzzzzz)
+    // stop(x)
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,23 +1,22 @@
+ object a {
+   if (c) {
+     step(x)
+     log(x)
+   }
+-  else
+-    {
+-      stepWithLongName(
+-        xxxxxxxxxxxxxxxxxxxxxxxx,
+-        yyyyyyyyyyyyyyyyyyyyyyyy,
+-        zzzzzzzzzzzzzzzzzzzzzzzz
+-      )
+-    }
++  else {
++    stepWithLongName(
++      xxxxxxxxxxxxxxxxxxxxxxxx,
++      yyyyyyyyyyyyyyyyyyyyyyyy,
++      zzzzzzzzzzzzzzzzzzzzzzzz
++    )
++  }
+   if (c) a
+   else {
+     stepWithLongName(
+       xxxxxxxxxxxxxxxxxxxxxxxx,
+       yyyyyyyyyyyyyyyyyyyyyyyy,
+       zzzzzzzzzzzzzzzzzzzzzzzz
+     )
+     // stop(x)
+   }
+ }
+<<< old syntax, single else, long stat, without insert
+rewrite.scala3.optionalBraces.enabled = true
+===
+object a:
+  if (c)
+    step(x)
+    log(x)
+  else
+    stepWithLongName(xxxxxxxxxxxxxxxxxxxxxxxx, yyyyyyyyyyyyyyyyyyyyyyyy, zzzzzzzzzzzzzzzzzzzzzzzz)
+  if (c) a
+  else
+    stepWithLongName(xxxxxxxxxxxxxxxxxxxxxxxx, yyyyyyyyyyyyyyyyyyyyyyyy, zzzzzzzzzzzzzzzzzzzzzzzz)
+    // stop(x)
+>>>
+object a:
+   if (c)
+      step(x)
+      log(x)
+   else
+      stepWithLongName(
+        xxxxxxxxxxxxxxxxxxxxxxxx,
+        yyyyyyyyyyyyyyyyyyyyyyyy,
+        zzzzzzzzzzzzzzzzzzzzzzzz
+      )
+   if (c) a
+   else
+      stepWithLongName(
+        xxxxxxxxxxxxxxxxxxxxxxxx,
+        yyyyyyyyyyyyyyyyyyyyyyyy,
+        zzzzzzzzzzzzzzzzzzzzzzzz
+      )
+      // stop(x)
+<<< while with parens and braces, long single stat, insert and RedundantBraces
+rewrite.rules = [RedundantBraces]
+rewrite.redundantBraces.generalExpressions = true
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+while (c) {
+  stepWithLongName(xxxxxxxxxxxxxxxxxxxxxxxx, yyyyyyyyyyyyyyyyyyyyyyyy, zzzzzzzzzzzzzzzzzzzzzzzz)
+}
+>>>
+while (c) {
+  stepWithLongName(
+    xxxxxxxxxxxxxxxxxxxxxxxx,
+    yyyyyyyyyyyyyyyyyyyyyyyy,
+    zzzzzzzzzzzzzzzzzzzzzzzz
+  )
+}
+<<< while with parens and braces, long single stat, insert and RedundantBraces, old syntax too
+rewrite.rules = [RedundantBraces]
+rewrite.redundantBraces.generalExpressions = true
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.oldSyntaxToo = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+while (c) {
+  stepWithLongName(xxxxxxxxxxxxxxxxxxxxxxxx, yyyyyyyyyyyyyyyyyyyyyyyy, zzzzzzzzzzzzzzzzzzzzzzzz)
+}
+>>>
+while (c) {
+  stepWithLongName(
+    xxxxxxxxxxxxxxxxxxxxxxxx,
+    yyyyyyyyyyyyyyyyyyyyyyyy,
+    zzzzzzzzzzzzzzzzzzzzzzzz
+  )
+}
+<<< while with parens and braces, long single stat, RedundantBraces without insert
+rewrite.rules = [RedundantBraces]
+rewrite.redundantBraces.generalExpressions = true
+rewrite.scala3.optionalBraces.enabled = true
+===
+while (c) {
+  stepWithLongName(xxxxxxxxxxxxxxxxxxxxxxxx, yyyyyyyyyyyyyyyyyyyyyyyy, zzzzzzzzzzzzzzzzzzzzzzzz)
+}
+>>>
+while (c)
+  stepWithLongName(
+    xxxxxxxxxxxxxxxxxxxxxxxx,
+    yyyyyyyyyyyyyyyyyyyyyyyy,
+    zzzzzzzzzzzzzzzzzzzzzzzz
+  )
+<<< for with braces, braced long single stat, insert and RedundantBraces
+rewrite.rules = [RedundantBraces]
+rewrite.redundantBraces.generalExpressions = true
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+for {
+  x <- xs
+} {
+  stepWithLongName(xxxxxxxxxxxxxxxxxxxxxxxx, yyyyyyyyyyyyyyyyyyyyyyyy, zzzzzzzzzzzzzzzzzzzzzzzz)
+}
+>>>
+for {
+  x <- xs
+}
+  stepWithLongName(
+    xxxxxxxxxxxxxxxxxxxxxxxx,
+    yyyyyyyyyyyyyyyyyyyyyyyy,
+    zzzzzzzzzzzzzzzzzzzzzzzz
+  )
+<<< if with parens and braces, long single stat, insert and RedundantBraces
+rewrite.rules = [RedundantBraces]
+rewrite.redundantBraces.generalExpressions = true
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+object a:
+  if (c)
+    step(x)
+    log(x)
+  else {
+    stepWithLongName(xxxxxxxxxxxxxxxxxxxxxxxx, yyyyyyyyyyyyyyyyyyyyyyyy, zzzzzzzzzzzzzzzzzzzzzzzz)
+  }
+  if (c) {
+    stepWithLongName(xxxxxxxxxxxxxxxxxxxxxxxx, yyyyyyyyyyyyyyyyyyyyyyyy, zzzzzzzzzzzzzzzzzzzzzzzz)
+  }
+  else
+    step(x)
+    log(x)
+>>>
+object a {
+  if (c) {
+    step(x)
+    log(x)
+  }
+  else {
+    stepWithLongName(
+      xxxxxxxxxxxxxxxxxxxxxxxx,
+      yyyyyyyyyyyyyyyyyyyyyyyy,
+      zzzzzzzzzzzzzzzzzzzzzzzz
+    )
+  }
+  if (c) {
+    stepWithLongName(
+      xxxxxxxxxxxxxxxxxxxxxxxx,
+      yyyyyyyyyyyyyyyyyyyyyyyy,
+      zzzzzzzzzzzzzzzzzzzzzzzz
+    )
+  }
+  else {
+    step(x)
+    log(x)
+  }
+}
+<<< if with parens and braces, long single stat, insert and RedundantBraces for if-else
+rewrite.rules = [RedundantBraces]
+rewrite.redundantBraces.generalExpressions = true
+rewrite.redundantBraces.ifElseExpressions = true
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+object a:
+  if (c)
+    step(x)
+    log(x)
+  else {
+    stepWithLongName(xxxxxxxxxxxxxxxxxxxxxxxx, yyyyyyyyyyyyyyyyyyyyyyyy, zzzzzzzzzzzzzzzzzzzzzzzz)
+  }
+  if (c) {
+    stepWithLongName(xxxxxxxxxxxxxxxxxxxxxxxx, yyyyyyyyyyyyyyyyyyyyyyyy, zzzzzzzzzzzzzzzzzzzzzzzz)
+  }
+  else
+    step(x)
+    log(x)
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,24 +1,22 @@
+ object a {
+   if (c) {
+     step(x)
+     log(x)
+   }
+-  else {
++  else
+     stepWithLongName(
+       xxxxxxxxxxxxxxxxxxxxxxxx,
+       yyyyyyyyyyyyyyyyyyyyyyyy,
+       zzzzzzzzzzzzzzzzzzzzzzzz
+     )
+-  }
+-  if (c) {
++  if (c)
+     stepWithLongName(
+       xxxxxxxxxxxxxxxxxxxxxxxx,
+       yyyyyyyyyyyyyyyyyyyyyyyy,
+       zzzzzzzzzzzzzzzzzzzzzzzz
+     )
+-  }
+   else {
+     step(x)
+     log(x)
+   }
+ }
+<<< for with parens to braces, insert only
+rewrite.rules = [PreferCurlyFors]
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
+===
+for (x <- xs; y <- f(x))
+  step(x, y)
+
+  log(x, y)
+>>>
+for {
+  x <- xs
+  y <- f(x)
+} {
+  step(x, y)
+
+  log(x, y)
+}
+<<< for with parens to braces, insert only, old syntax too
+rewrite.rules = [PreferCurlyFors]
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.oldSyntaxToo = true
+rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
+===
+for (x <- xs; y <- f(x))
+  step(x, y)
+
+  log(x, y)
+>>>
+for {
+  x <- xs
+  y <- f(x)
+} {
+  step(x, y)
+
+  log(x, y)
+}
+<<< for with parens to braces, long single stat, insert only
+rewrite.rules = [PreferCurlyFors]
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+for (x <- xs; y <- f(x))
+  stepWithLongName(xxxxxxxxxxxxxxxxxxxxxxxx, yyyyyyyyyyyyyyyyyyyyyyyy, zzzzzzzzzzzzzzzzzzzzzzzz)
+>>>
+for {
+  x <- xs
+  y <- f(x)
+} {
+  stepWithLongName(
+    xxxxxxxxxxxxxxxxxxxxxxxx,
+    yyyyyyyyyyyyyyyyyyyyyyyy,
+    zzzzzzzzzzzzzzzzzzzzzzzz
+  )
+}
+<<< if with or without then, braced else, remove always
+rewrite.scala3.optionalBraces.enabled = true
+===
+object a:
+  if c then a
+  else {
+    step(x)
+    log(x)
+  }
+  if (c) a
+  else {
+    step(x)
+    log(x)
+  }
+  if (c) then a
+  else {
+    step(x)
+    log(x)
+  }
+  if (a) x
+  else if (b) then y
+  else {
+    step(x)
+    log(x)
+  }
+>>>
+object a:
+   if c then a
+   else
+      step(x)
+      log(x)
+   if (c) a
+   else {
+     step(x)
+     log(x)
+   }
+   if (c) then a
+   else {
+     step(x)
+     log(x)
+   }
+   if (a) x
+   else if (b) then y
+   else {
+     step(x)
+     log(x)
+   }
