@@ -16750,3 +16750,136 @@ for {
   a <- as
   b <- bs
 } yield (a, b)
+<<< remove only, if with parens, else body of two statements
+rewrite.scala3.optionalBraces.enabled = true
+===
+object a:
+  if (c) a
+  else {
+    stop(x)
+    log(x)
+  }
+>>>
+object a:
+   if (c) a
+   else {
+     stop(x)
+     log(x)
+   }
+<<< remove only, if with then and parens, else body of one long statement
+rewrite.scala3.optionalBraces.enabled = true
+===
+object a:
+  if (c) then a
+  else {
+    stopAndReportTheFailureOfThisStep(xxxxxxxxxxxxxx, yyyyyyyyyyyyyyy, zzzzzzzzzzzzzzz)
+  }
+>>>
+object a:
+   if (c) then a
+   else
+      stopAndReportTheFailureOfThisStep(
+        xxxxxxxxxxxxxx,
+        yyyyyyyyyyyyyyy,
+        zzzzzzzzzzzzzzz
+      )
+<<< remove only, if with parens, then body of two statements, else body of one
+rewrite.scala3.optionalBraces.enabled = true
+===
+object a:
+  if (c) {
+    step(x)
+    log(x)
+  } else {
+    stop(x)
+  }
+>>>
+object a:
+   if (c) {
+     step(x)
+     log(x)
+   } else
+     stop(x)
+<<< remove only, if with parens, else body of one long statement, convert to new syntax
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.convertToNewSyntax = true
+===
+object a:
+  if (c) a
+  else {
+    stopAndReportTheFailureOfThisStep(xxxxxxxxxxxxxx, yyyyyyyyyyyyyyy, zzzzzzzzzzzzzzz)
+  }
+>>>
+object a:
+   if c then a
+   else
+      stopAndReportTheFailureOfThisStep(
+        xxxxxxxxxxxxxx,
+        yyyyyyyyyyyyyyy,
+        zzzzzzzzzzzzzzz
+      )
+<<< remove only, if with parens, else body of one long statement
+rewrite.scala3.optionalBraces.enabled = true
+===
+object a:
+  if (c) a
+  else {
+    stopAndReportTheFailureOfThisStep(xxxxxxxxxxxxxx, yyyyyyyyyyyyyyy, zzzzzzzzzzzzzzz)
+  }
+>>>
+object a:
+   if (c) a
+   else
+     stopAndReportTheFailureOfThisStep(
+       xxxxxxxxxxxxxx,
+       yyyyyyyyyyyyyyy,
+       zzzzzzzzzzzzzzz
+     )
+<<< remove only, if with then, else body of one long statement
+rewrite.scala3.optionalBraces.enabled = true
+===
+object a:
+  if c then a
+  else {
+    stopAndReportTheFailureOfThisStep(xxxxxxxxxxxxxx, yyyyyyyyyyyyyyy, zzzzzzzzzzzzzzz)
+  }
+>>>
+object a:
+   if c then a
+   else
+      stopAndReportTheFailureOfThisStep(
+        xxxxxxxxxxxxxx,
+        yyyyyyyyyyyyyyy,
+        zzzzzzzzzzzzzzz
+      )
+<<< remove only, if with parens, else body of one if
+rewrite.scala3.optionalBraces.enabled = true
+===
+object a:
+  if (c) a
+  else {
+    if (d) b else e
+  }
+>>>
+object a:
+   if (c) a
+   else if (d) b
+   else e
+<<< remove only, if with parens, else body of one long statement, old syntax too
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.oldSyntaxToo = true
+===
+object a:
+  if (c) a
+  else {
+    stopAndReportTheFailureOfThisStep(xxxxxxxxxxxxxx, yyyyyyyyyyyyyyy, zzzzzzzzzzzzzzz)
+  }
+>>>
+object a:
+   if (c) a
+   else
+     stopAndReportTheFailureOfThisStep(
+       xxxxxxxxxxxxxx,
+       yyyyyyyyyyyyyyy,
+       zzzzzzzzzzzzzzz
+     )
