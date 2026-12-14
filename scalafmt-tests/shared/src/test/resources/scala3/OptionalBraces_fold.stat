@@ -12952,13 +12952,11 @@ object a:
      log(x)
    }
    if (c) then a
-   else {
-     step(x)
-     log(x)
-   }
+   else
+      step(x)
+      log(x)
    if (a) x
    else if (b) then y
-   else {
-     step(x)
-     log(x)
-   }
+   else
+      step(x)
+      log(x)
