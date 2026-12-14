@@ -257,7 +257,7 @@ class FormatTokens(leftTok2tok: FormatTokens.TokenToIndexMap)(val arr: Array[FT]
     else getOnOrBeforeOwned(prevFt, tree)
   }
 
-  private def asNonBlockTerm(tree: Tree): Term = tree match {
+  def asNonBlockTerm(tree: Tree): Term = tree match {
     case _: Tree.Block => null
     case t: Term => t
     case _ => null

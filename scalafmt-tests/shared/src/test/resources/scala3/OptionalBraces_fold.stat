@@ -16685,17 +16685,13 @@ newlines.keywordAfterCurly = unfold
 object a:
   if (aaaaaaaaaaaaaaaa && bbbbbbbbbbbbbbbbbbbbbbbbb) f()
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,6 +1,7 @@
- object a {
-   if {
-     aaaaaaaaaaaaaaaa &&
-     bbbbbbbbbbbbbbbbbbbbbbbbb
--  } then f()
-+  }
-+  then f()
- }
+object a {
+  if {
+    aaaaaaaaaaaaaaaa &&
+    bbbbbbbbbbbbbbbbbbbbbbbbb
+  }
+  then f()
+}
 <<< convertToNewSyntax, if with a long infix condition, keywordAfterCurly = unfoldMultiline
 maxColumn = 40
 rewrite.scala3.convertToNewSyntax = true
@@ -16706,17 +16702,13 @@ newlines.keywordAfterCurly = unfoldMultiline
 object a:
   if (aaaaaaaaaaaaaaaa && bbbbbbbbbbbbbbbbbbbbbbbbb) f()
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,6 +1,7 @@
- object a {
-   if {
-     aaaaaaaaaaaaaaaa &&
-     bbbbbbbbbbbbbbbbbbbbbbbbb
--  } then f()
-+  }
-+  then f()
- }
+object a {
+  if {
+    aaaaaaaaaaaaaaaa &&
+    bbbbbbbbbbbbbbbbbbbbbbbbb
+  }
+  then f()
+}
 <<< convertToNewSyntax, if-then with a long call condition, keywordAfterCurly = unfold
 maxColumn = 40
 rewrite.scala3.convertToNewSyntax = true
@@ -16727,19 +16719,15 @@ newlines.keywordAfterCurly = unfold
 object a:
   if (cccccccccccccccc(xxxxxxxxx, yyyyyyyyyyyy)) then f()
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,8 +1,9 @@
- object a {
-   if {
-     cccccccccccccccc(
-       xxxxxxxxx,
-       yyyyyyyyyyyy
-     )
--  } then f()
-+  }
-+  then f()
- }
+object a {
+  if {
+    cccccccccccccccc(
+      xxxxxxxxx,
+      yyyyyyyyyyyy
+    )
+  }
+  then f()
+}
 <<< convertToNewSyntax, while with a long infix condition, keywordAfterCurly = unfold
 maxColumn = 40
 rewrite.scala3.convertToNewSyntax = true
@@ -16750,17 +16738,13 @@ newlines.keywordAfterCurly = unfold
 object a:
   while (aaaaaaaaaaaaaaaa && bbbbbbbbbbbbbbbbbbbbbbbbb) f()
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,6 +1,7 @@
- object a {
-   while {
-     aaaaaaaaaaaaaaaa &&
-     bbbbbbbbbbbbbbbbbbbbbbbbb
--  } do f()
-+  }
-+  do f()
- }
+object a {
+  while {
+    aaaaaaaaaaaaaaaa &&
+    bbbbbbbbbbbbbbbbbbbbbbbbb
+  }
+  do f()
+}
 <<< convertToNewSyntax, while-do with a long infix condition, keywordAfterCurly = unfold
 maxColumn = 40
 rewrite.scala3.convertToNewSyntax = true
@@ -16771,17 +16755,13 @@ newlines.keywordAfterCurly = unfold
 object a:
   while (aaaaaaaaaaaaaaaa && bbbbbbbbbbbbbbbbbbbbbbbbb) do f()
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,6 +1,7 @@
- object a {
-   while {
-     aaaaaaaaaaaaaaaa &&
-     bbbbbbbbbbbbbbbbbbbbbbbbb
--  } do f()
-+  }
-+  do f()
- }
+object a {
+  while {
+    aaaaaaaaaaaaaaaa &&
+    bbbbbbbbbbbbbbbbbbbbbbbbb
+  }
+  do f()
+}
 <<< convertToNewSyntax, if with a long infix condition, keywordAfterCurly default
 maxColumn = 40
 rewrite.scala3.convertToNewSyntax = true
@@ -16809,14 +16789,10 @@ object a:
 
     bbbbbbbb) f()
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,3 +1,4 @@
- object a {
--  if { aaaaaaaa && bbbbbbbb } then f()
-+  if { aaaaaaaa && bbbbbbbb }
-+  then f()
- }
+object a {
+  if { aaaaaaaa && bbbbbbbb }
+  then f()
+}
 <<< convertToNewSyntax, for with long enumerators, keywordAfterCurly = unfold
 maxColumn = 40
 rewrite.scala3.convertToNewSyntax = true
@@ -16857,17 +16833,13 @@ newlines.keywordAfterCurly = unfold
 object a:
   if (aaaaaaaaaaaaaaaa && xxxxxxxxx.exists { x => p(x) }) f()
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,6 +1,7 @@
- object a {
-   if {
-     aaaaaaaaaaaaaaaa &&
-     xxxxxxxxx.exists { x => p(x) }
--  } then f()
-+  }
-+  then f()
- }
+object a {
+  if {
+    aaaaaaaaaaaaaaaa &&
+    xxxxxxxxx.exists { x => p(x) }
+  }
+  then f()
+}
 <<< convertToNewSyntax, if with a long infix condition and dangling paren, keywordAfterCurly = unfold
 maxColumn = 40
 rewrite.scala3.convertToNewSyntax = true
@@ -16880,14 +16852,10 @@ object a:
     aaaaaaaaaaaaaaaa && bbbbbbbbbbbbbbbbbbbbbbbbb
   ) f()
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,6 +1,7 @@
- object a {
-   if {
-     aaaaaaaaaaaaaaaa &&
-     bbbbbbbbbbbbbbbbbbbbbbbbb
--  } then f()
-+  }
-+  then f()
- }
+object a {
+  if {
+    aaaaaaaaaaaaaaaa &&
+    bbbbbbbbbbbbbbbbbbbbbbbbb
+  }
+  then f()
+}
