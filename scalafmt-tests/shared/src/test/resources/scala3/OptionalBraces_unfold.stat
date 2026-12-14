@@ -13170,3 +13170,138 @@ object a {
       g(y)
     }
 }
+<<< insert, given with and indented definitions
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+given Ord[Int] with
+  def foo: Int = 1
+  def bar: Long = 2
+>>>
+given Ord[Int] with {
+  def foo: Int = 1
+  def bar: Long = 2
+}
+<<< insert, type alias of a refinement with colon and indented declarations
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+type T = A:
+  def foo: Int
+  def bar: Long
+>>>
+type T =
+  A {
+    def foo: Int
+    def bar: Long
+  }
+<<< insert, type alias of a refinement with, excluded owner
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+rewrite.scala3.optionalBraces.insert.excludeOwners = [{regex = "Type.Refine"}]
+===
+type T = A with
+  def foo: Int
+  def bar: Long
+>>>
+type T =
+  A with
+     def foo: Int
+     def bar: Long
+<<< insert, type alias of a refinement with, span not met
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1000
+===
+type T = A with
+  def foo: Int
+  def bar: Long
+>>>
+type T =
+  A with
+     def foo: Int
+     def bar: Long
+<<< insert, type alias of a refinement with and indented declarations
+lineEndings = unix
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+type T = A with
+  def foo: Int
+  def bar: Long
+>>>
+test does not parse: [dialect scala3] `identifier` expected but `{` found
+type T =
+  A with {
+         ^
+    def foo: Int
+    def bar: Long
+  }
+====== full result: ======
+type T =
+  A with {
+    def foo: Int
+    def bar: Long
+  }
+<<< insert, val type of a refinement with and indented declarations
+lineEndings = unix
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+object a:
+  val x: A with
+    def foo: Int
+    def bar: Long
+  = ???
+>>>
+test does not parse: [dialect scala3] `identifier` expected but `{` found
+object a {
+  val x: A with {
+                ^
+    def foo: Int
+    def bar: Long
+  } = ???
+====== full result: ======
+object a {
+  val x: A with {
+    def foo: Int
+    def bar: Long
+  } = ???
+}
+<<< insert, parameter type of a refinement with and indented declarations
+lineEndings = unix
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+def f(x: A with
+  def foo: Int
+  def bar: Long
+) = ???
+>>>
+test does not parse: [dialect scala3] `identifier` expected but `{` found
+def f(
+    x: A with {
+              ^
+      def foo: Int
+      def bar: Long
+    }
+====== full result: ======
+def f(
+    x: A with {
+      def foo: Int
+      def bar: Long
+    }
+) = ???
+<<< insert, type alias of a refinement in braces
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+type T = A {
+  def foo: Int
+  def bar: Long
+}
+>>>
+type T =
+  A {
+    def foo: Int
+    def bar: Long
+  }
