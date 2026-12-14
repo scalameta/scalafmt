@@ -6537,6 +6537,16 @@ object a:
    yield matrix(x)(0) += matrix(x - 1)(0)
    for x <- range
    yield matrix(x)(0) += matrix(x - 1)(0)
+<<< for-yield with a comment before yield
+object a:
+  def f(a: A) =
+    for (x <- a) // c
+    yield g(x)
+>>>
+object a:
+   def f(a: A) =
+     for (x <- a) // c
+       yield g(x)
 <<< #3034 for-do danglingParentheses
 danglingParentheses.ctrlSite = true
 ===

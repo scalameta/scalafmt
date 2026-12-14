@@ -1628,6 +1628,51 @@ object a {
   def a =
     for (a <- b; if cc < dd) yield a
 }
+<<< for-yield with a comment before yield
+object a {
+  def f(a: A) = for (x <- a) yield // c
+    g(x)
+  def f(a: A) =
+    for (x <- a) // c
+    yield g(x)
+  def f(a: A) =
+    for {
+      x <- a
+      y <- x
+    } // c
+    yield g(y)
+  def f(a: A) =
+    for (x <- a) // c
+    yield {
+      val y = g(x)
+      h(y)
+    }
+  def f(a: Option[A]) = a match {
+    case Some(x) => for (y <- x) // c
+      yield g(y)
+  }
+}
+>>>
+object a {
+  def f(a: A) = for (x <- a) yield // c
+    g(x)
+  def f(a: A) = for (x <- a) // c
+    yield g(x)
+  def f(a: A) = for {
+    x <- a
+    y <- x
+  } // c
+  yield g(y)
+  def f(a: A) = for (x <- a) // c
+    yield {
+      val y = g(x)
+      h(y)
+    }
+  def f(a: Option[A]) = a match {
+    case Some(x) => for (y <- x) // c
+        yield g(y)
+  }
+}
 <<< 7.2: enumerator short, guard long
 maxColumn = 28
 ===
