@@ -3,11 +3,7 @@ package org.scalafmt.internal
 import scala.meta.classifiers.*
 import scala.meta.tokens.Token as T
 
-class TokenRange private (val lt: FT, val rt: FT) {
-
-  def validateAfter(other: TokenRange): Unit = require(lt.idx > other.rt.idx)
-
-}
+class TokenRange private (val lt: FT, val rt: FT)
 
 class TokenRanges private (val ranges: Seq[TokenRange]) extends AnyVal {
 
@@ -16,9 +12,12 @@ class TokenRanges private (val ranges: Seq[TokenRange]) extends AnyVal {
   @inline
   def getIf(flag: Boolean): TokenRanges = if (flag) this else TokenRanges.empty
 
-  def append(range: TokenRange): TokenRanges = {
-    ranges.headOption.foreach(range.validateAfter)
-    new TokenRanges(range +: ranges)
+  def append(range: TokenRange)(implicit ftoks: FormatTokens): TokenRanges = {
+    val lastEnd = if (ranges.isEmpty) -1 else ranges.head.rt.idx
+    if (range.lt.idx > lastEnd) new TokenRanges(range +: ranges)
+    // the last range covers the split after its end; keep only what follows
+    else if (range.rt.idx <= lastEnd) this
+    else new TokenRanges(TokenRange(ftoks(lastEnd + 1), range.rt) +: ranges)
   }
 
   def filter(f: TokenRange => Boolean): TokenRanges =
