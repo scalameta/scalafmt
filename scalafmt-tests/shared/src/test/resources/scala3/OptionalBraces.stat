@@ -15768,3 +15768,1100 @@ object a {
     i
   }
 }
+<<< if with parens, body with blank line, convert and insert
+rewrite.scala3.convertToNewSyntax = true
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
+===
+if (c)
+  step(x)
+
+  log(x)
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,4 +1,5 @@
+-if c then
+-   step(x)
++if c then {
++  step(x)
+ ∙
+-   log(x)
++  log(x)
++}
+<<< if-then, body with blank line, convert and insert
+rewrite.scala3.convertToNewSyntax = true
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
+===
+if c then
+  step(x)
+
+  log(x)
+>>>
+if c then {
+  step(x)
+
+  log(x)
+}
+<<< while with parens, body with blank line, convert and insert
+rewrite.scala3.convertToNewSyntax = true
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
+===
+while (c)
+  step(x)
+
+  log(x)
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,4 +1,5 @@
+-while c do
+-   step(x)
++while c do {
++  step(x)
+ ∙
+-   log(x)
++  log(x)
++}
+<<< while-do, body with blank line, convert and insert
+rewrite.scala3.convertToNewSyntax = true
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
+===
+while c do
+  step(x)
+
+  log(x)
+>>>
+while c do {
+  step(x)
+
+  log(x)
+}
+<<< for with parens, body with blank line, convert and insert
+rewrite.scala3.convertToNewSyntax = true
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
+===
+for (x <- xs)
+  step(x)
+
+  log(x)
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,4 +1,5 @@
+-for x <- xs do
+-   step(x)
++for x <- xs do {
++  step(x)
+ ∙
+-   log(x)
++  log(x)
++}
+<<< for-do, body with blank line, convert and insert
+rewrite.scala3.convertToNewSyntax = true
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
+===
+for x <- xs do
+  step(x)
+
+  log(x)
+>>>
+for x <- xs do {
+  step(x)
+
+  log(x)
+}
+<<< for with braces, body with blank line, remove and insert, old syntax too
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.oldSyntaxToo = true
+rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
+rewrite.scala3.optionalBraces.remove.blankGaps.max = 0
+===
+for {
+  x <- xs
+}
+  step(x)
+
+  log(x)
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,5 +1,6 @@
+ for x <- xs
+-do
+-   step(x)
++do {
++  step(x)
+ ∙
+-   log(x)
++  log(x)
++}
+<<< for-do with braces, body with blank line, remove and insert, old syntax too
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.oldSyntaxToo = true
+rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
+rewrite.scala3.optionalBraces.remove.blankGaps.max = 0
+===
+for {
+  x <- xs
+} do
+  step(x)
+
+  log(x)
+>>>
+for x <- xs
+do {
+  step(x)
+
+  log(x)
+}
+<<< if with parens and braces, convert and remove with excludeOwners naming an if
+rewrite.scala3.convertToNewSyntax = true
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.remove.blankGaps.max = 1000
+rewrite.scala3.optionalBraces.remove.excludeOwners = [{regex = "Term.If"}]
+===
+if (c) {
+  step(x)
+  log(x)
+}
+>>>
+if c then
+   step(x)
+   log(x)
+<<< if-then with braces, convert and remove with excludeOwners naming an if
+rewrite.scala3.convertToNewSyntax = true
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.remove.blankGaps.max = 1000
+rewrite.scala3.optionalBraces.remove.excludeOwners = [{regex = "Term.If"}]
+===
+if c then {
+  step(x)
+  log(x)
+}
+>>>
+if c then {
+  step(x)
+  log(x)
+}
+<<< if with parens and braces, long single stat, convert, insert and RedundantBraces
+rewrite.rules = [RedundantBraces]
+rewrite.redundantBraces.ifElseExpressions = true
+rewrite.scala3.convertToNewSyntax = true
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+if (c) {
+  step(aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb)
+}
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,5 +1,6 @@
+-if c then
+-   step(
+-     aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,
+-     bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+-   )
++if c then {
++  step(
++    aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,
++    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
++  )
++}
+<<< if-then with braces, long single stat, convert, insert and RedundantBraces
+rewrite.rules = [RedundantBraces]
+rewrite.redundantBraces.ifElseExpressions = true
+rewrite.scala3.convertToNewSyntax = true
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+if c then {
+  step(aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb)
+}
+>>>
+if c then {
+  step(
+    aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,
+    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+  )
+}
+<<< if with parens around a call, body with blank line, convert and insert
+rewrite.scala3.convertToNewSyntax = true
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
+===
+if (f(c))
+  step(x)
+
+  log(x)
+>>>
+if f(c) then {
+  step(x)
+
+  log(x)
+}
+<<< while with parens and braces, convert and remove with excludeOwners naming a while
+rewrite.scala3.convertToNewSyntax = true
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.remove.blankGaps.max = 1000
+rewrite.scala3.optionalBraces.remove.excludeOwners = [{regex = "Term.While"}]
+===
+while (c) {
+  step(x)
+  log(x)
+}
+>>>
+while c do
+   step(x)
+   log(x)
+<<< while-do with braces, convert and remove with excludeOwners naming a while
+rewrite.scala3.convertToNewSyntax = true
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.remove.blankGaps.max = 1000
+rewrite.scala3.optionalBraces.remove.excludeOwners = [{regex = "Term.While"}]
+===
+while c do {
+  step(x)
+  log(x)
+}
+>>>
+while c do {
+  step(x)
+  log(x)
+}
+<<< for with parens and braces, convert and remove with excludeOwners naming a for
+rewrite.scala3.convertToNewSyntax = true
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.remove.blankGaps.max = 1000
+rewrite.scala3.optionalBraces.remove.excludeOwners = [{regex = "Term.For"}]
+===
+for (x <- xs) {
+  step(x)
+  log(x)
+}
+>>>
+for x <- xs do
+   step(x)
+   log(x)
+<<< for-do with braces, convert and remove with excludeOwners naming a for
+rewrite.scala3.convertToNewSyntax = true
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.remove.blankGaps.max = 1000
+rewrite.scala3.optionalBraces.remove.excludeOwners = [{regex = "Term.For"}]
+===
+for x <- xs do {
+  step(x)
+  log(x)
+}
+>>>
+for x <- xs do {
+  step(x)
+  log(x)
+}
+<<< for with braces, braced body, remove with excludeOwners naming a for, old syntax too
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.oldSyntaxToo = true
+rewrite.scala3.optionalBraces.remove.blankGaps.max = 1000
+rewrite.scala3.optionalBraces.remove.excludeOwners = [{regex = "Term.For"}]
+===
+for {
+  x <- xs
+} {
+  step(x)
+  log(x)
+}
+>>>
+for x <- xs
+do
+   step(x)
+   log(x)
+<<< for-do with braces, braced body, remove with excludeOwners naming a for, old syntax too
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.oldSyntaxToo = true
+rewrite.scala3.optionalBraces.remove.blankGaps.max = 1000
+rewrite.scala3.optionalBraces.remove.excludeOwners = [{regex = "Term.For"}]
+===
+for {
+  x <- xs
+} do {
+  step(x)
+  log(x)
+}
+>>>
+for x <- xs
+do {
+  step(x)
+  log(x)
+}
+<<< if with parens, long single stat, convert, insert
+rewrite.scala3.convertToNewSyntax = true
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+if (c)
+  step(aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb)
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,5 +1,6 @@
+-if c then
+-   step(
+-     aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,
+-     bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+-   )
++if c then {
++  step(
++    aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,
++    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
++  )
++}
+<<< if-then, long single stat, convert, insert
+rewrite.scala3.convertToNewSyntax = true
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+if c then
+  step(aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb)
+>>>
+if c then {
+  step(
+    aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,
+    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+  )
+}
+<<< if with parens around a call, long single stat, convert, insert
+rewrite.scala3.convertToNewSyntax = true
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+if (f(c))
+  step(aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb)
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,5 +1,6 @@
+-if f(c) then
+-   step(
+-     aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,
+-     bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+-   )
++if f(c) then {
++  step(
++    aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,
++    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
++  )
++}
+<<< if with parens around a call and braces, long single stat, convert, insert and RedundantBraces
+rewrite.rules = [RedundantBraces]
+rewrite.redundantBraces.ifElseExpressions = true
+rewrite.scala3.convertToNewSyntax = true
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+if (f(c)) {
+  step(aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb)
+}
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,5 +1,6 @@
+-if f(c) then
+-   step(
+-     aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,
+-     bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+-   )
++if f(c) then {
++  step(
++    aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,
++    bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
++  )
++}
+<<< if with parens around a call and braces, single stat, convert and remove with excludeOwners naming an if
+rewrite.scala3.convertToNewSyntax = true
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.remove.blankGaps.max = 1000
+rewrite.scala3.optionalBraces.remove.excludeOwners = [{regex = "Term.If"}]
+===
+if (f(c)) {
+  step(x)
+}
+>>>
+if f(c) then step(x)
+<<< for with parens to braces, last enumerator without parens, insert, old syntax too
+rewrite.rules = [PreferCurlyFors]
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.oldSyntaxToo = true
+rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
+===
+for (x <- xs; y <- ys)
+  step(x, y)
+
+  log(x, y)
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,7 +1,8 @@
+ for {
+   x <- xs
+   y <- ys
+-}
+-   step(x, y)
++} {
++  step(x, y)
+ ∙
+-   log(x, y)
++  log(x, y)
++}
+<<< for with parens to braces, last enumerator without parens, insert only
+rewrite.rules = [PreferCurlyFors]
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
+===
+for (x <- xs; y <- ys)
+  step(x, y)
+
+  log(x, y)
+>>>
+for {
+  x <- xs
+  y <- ys
+}
+   step(x, y)
+
+   log(x, y)
+<<< for with parens to braces, braced single stat, remove, excluded owner
+rewrite.rules = [PreferCurlyFors]
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.oldSyntaxToo = true
+rewrite.scala3.optionalBraces.remove.blankGaps.max = 1000
+rewrite.scala3.optionalBraces.remove.excludeOwners = [{regex = "Term.For"}]
+===
+for (x <- xs; y <- f(x)) {
+  step(x, y)
+}
+>>>
+for {
+  x <- xs
+  y <- f(x)
+} {
+  step(x, y)
+}
+<<< for with parens to braces, last enumerator without parens, braced body, remove, excluded owner
+rewrite.rules = [PreferCurlyFors]
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.oldSyntaxToo = true
+rewrite.scala3.optionalBraces.remove.blankGaps.max = 1000
+rewrite.scala3.optionalBraces.remove.excludeOwners = [{regex = "Term.For"}]
+===
+for (x <- xs; y <- ys) {
+  step(x, y)
+  log(x, y)
+}
+>>>
+for {
+  x <- xs
+  y <- ys
+}
+   step(x, y)
+   log(x, y)
+<<< for with parens to braces, last enumerator without parens, braced single stat, remove, excluded owner
+rewrite.rules = [PreferCurlyFors]
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.oldSyntaxToo = true
+rewrite.scala3.optionalBraces.remove.blankGaps.max = 1000
+rewrite.scala3.optionalBraces.remove.excludeOwners = [{regex = "Term.For"}]
+===
+for (x <- xs; y <- ys) {
+  step(x, y)
+}
+>>>
+for {
+  x <- xs
+  y <- ys
+}
+  step(x, y)
+<<< for with parens to braces, long single stat, insert, old syntax too
+rewrite.rules = [PreferCurlyFors]
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.oldSyntaxToo = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+for (x <- xs; y <- f(x))
+  stepWithLongName(xxxxxxxxxxxxxxxxxxxxxxxx, yyyyyyyyyyyyyyyyyyyyyyyy, zzzzzzzzzzzzzzzzzzzzzzzz)
+>>>
+for {
+  x <- xs
+  y <- f(x)
+} {
+  stepWithLongName(
+    xxxxxxxxxxxxxxxxxxxxxxxx,
+    yyyyyyyyyyyyyyyyyyyyyyyy,
+    zzzzzzzzzzzzzzzzzzzzzzzz
+  )
+}
+<<< for with parens to braces, last enumerator without parens, long single stat, insert, old syntax too
+rewrite.rules = [PreferCurlyFors]
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.oldSyntaxToo = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+for (x <- xs; y <- ys)
+  stepWithLongName(xxxxxxxxxxxxxxxxxxxxxxxx, yyyyyyyyyyyyyyyyyyyyyyyy, zzzzzzzzzzzzzzzzzzzzzzzz)
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,9 +1,10 @@
+ for {
+   x <- xs
+   y <- ys
+-}
++} {
+   stepWithLongName(
+     xxxxxxxxxxxxxxxxxxxxxxxx,
+     yyyyyyyyyyyyyyyyyyyyyyyy,
+     zzzzzzzzzzzzzzzzzzzzzzzz
+   )
++}
+<<< for with parens to braces, last enumerator without parens, braced long single stat, insert and RedundantBraces
+rewrite.rules = [PreferCurlyFors, RedundantBraces]
+rewrite.redundantBraces.generalExpressions = true
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+for (x <- xs; y <- ys) {
+  stepWithLongName(xxxxxxxxxxxxxxxxxxxxxxxx, yyyyyyyyyyyyyyyyyyyyyyyy, zzzzzzzzzzzzzzzzzzzzzzzz)
+}
+>>>
+for {
+  x <- xs
+  y <- ys
+}
+  stepWithLongName(
+    xxxxxxxxxxxxxxxxxxxxxxxx,
+    yyyyyyyyyyyyyyyyyyyyyyyy,
+    zzzzzzzzzzzzzzzzzzzzzzzz
+  )
+<<< for with parens to braces, braced long single stat, insert and RedundantBraces, old syntax too
+rewrite.rules = [PreferCurlyFors, RedundantBraces]
+rewrite.redundantBraces.generalExpressions = true
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.oldSyntaxToo = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+for (x <- xs; y <- f(x)) {
+  stepWithLongName(xxxxxxxxxxxxxxxxxxxxxxxx, yyyyyyyyyyyyyyyyyyyyyyyy, zzzzzzzzzzzzzzzzzzzzzzzz)
+}
+>>>
+for {
+  x <- xs
+  y <- f(x)
+} {
+  stepWithLongName(
+    xxxxxxxxxxxxxxxxxxxxxxxx,
+    yyyyyyyyyyyyyyyyyyyyyyyy,
+    zzzzzzzzzzzzzzzzzzzzzzzz
+  )
+}
+<<< for with parens to braces, last enumerator without parens, braced long single stat, insert and RedundantBraces, old syntax too
+rewrite.rules = [PreferCurlyFors, RedundantBraces]
+rewrite.redundantBraces.generalExpressions = true
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.oldSyntaxToo = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+for (x <- xs; y <- ys) {
+  stepWithLongName(xxxxxxxxxxxxxxxxxxxxxxxx, yyyyyyyyyyyyyyyyyyyyyyyy, zzzzzzzzzzzzzzzzzzzzzzzz)
+}
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,9 +1,10 @@
+ for {
+   x <- xs
+   y <- ys
+-}
++} {
+   stepWithLongName(
+     xxxxxxxxxxxxxxxxxxxxxxxx,
+     yyyyyyyyyyyyyyyyyyyyyyyy,
+     zzzzzzzzzzzzzzzzzzzzzzzz
+   )
++}
+<<< else after converted if, single expressions, remove, excluded owner
+runner.dialect = scala3
+rewrite.scala3.convertToNewSyntax = true
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.remove.blankGaps.max = 1000
+rewrite.scala3.optionalBraces.remove.excludeOwners = [{regex = "Term.If"}]
+===
+object a:
+  if (c) x
+  else {
+    step(x)
+  }
+>>>
+object a:
+   if c then x
+   else step(x)
+<<< else after written then, single expressions, remove, excluded owner
+runner.dialect = scala3
+rewrite.scala3.convertToNewSyntax = true
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.remove.blankGaps.max = 1000
+rewrite.scala3.optionalBraces.remove.excludeOwners = [{regex = "Term.If"}]
+===
+object a:
+  if c then x
+  else {
+    step(x)
+  }
+>>>
+object a:
+   if c then x
+   else {
+     step(x)
+   }
+<<< else after converted if, multi-stat then, remove, excluded owner
+runner.dialect = scala3
+rewrite.scala3.convertToNewSyntax = true
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.remove.blankGaps.max = 1000
+rewrite.scala3.optionalBraces.remove.excludeOwners = [{regex = "Term.If"}]
+===
+object a:
+  if (c)
+    a
+    b
+  else {
+    step(x)
+  }
+>>>
+object a:
+   if c then
+      a
+      b
+   else {
+     step(x)
+   }
+<<< else after converted if, braced then, remove, excluded owner
+runner.dialect = scala3
+rewrite.scala3.convertToNewSyntax = true
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.remove.blankGaps.max = 1000
+rewrite.scala3.optionalBraces.remove.excludeOwners = [{regex = "Term.If"}]
+===
+object a:
+  if (c) {
+    x
+  } else {
+    step(x)
+  }
+>>>
+object a:
+   if c then x
+   else step(x)
+<<< else after converted if, braced multi-stat then, remove, excluded owner
+runner.dialect = scala3
+rewrite.scala3.convertToNewSyntax = true
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.remove.blankGaps.max = 1000
+rewrite.scala3.optionalBraces.remove.excludeOwners = [{regex = "Term.If"}]
+===
+object a:
+  if (c) {
+    a
+    b
+  } else {
+    step(x)
+  }
+>>>
+object a:
+   if c then
+      a
+      b
+   else step(x)
+<<< else after converted if, multi-stat else, remove, excluded owner
+runner.dialect = scala3
+rewrite.scala3.convertToNewSyntax = true
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.remove.blankGaps.max = 1000
+rewrite.scala3.optionalBraces.remove.excludeOwners = [{regex = "Term.If"}]
+===
+object a:
+  if (c) x
+  else {
+    a
+    b
+  }
+>>>
+object a:
+   if c then x
+   else {
+     a
+     b
+   }
+<<< else after converted if, long else, insert
+runner.dialect = scala3
+rewrite.scala3.convertToNewSyntax = true
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+object a:
+  if (c) x
+  else
+    stepWithLongName(xxxxxxxxxxxxxxxxxxxxxxxx, yyyyyyyyyyyyyyyyyyyyyyyy, zzzzzzzzzzzzzzzzzzzzzzzz)
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,9 +1,10 @@
+ object a {
+   if c then x
+-  else
+-     stepWithLongName(
+-       xxxxxxxxxxxxxxxxxxxxxxxx,
+-       yyyyyyyyyyyyyyyyyyyyyyyy,
+-       zzzzzzzzzzzzzzzzzzzzzzzz
+-     )
++  else {
++    stepWithLongName(
++      xxxxxxxxxxxxxxxxxxxxxxxx,
++      yyyyyyyyyyyyyyyyyyyyyyyy,
++      zzzzzzzzzzzzzzzzzzzzzzzz
++    )
++  }
+ }
+<<< else after converted if, blank-gapped else, common
+runner.dialect = scala3
+rewrite.scala3.preset = "common"
+===
+object a:
+  if (c) x
+  else
+    step(
+      x,
+
+      y
+    )
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,9 +1,10 @@
+ object a {
+   if c then x
+-  else
+-     step(
+-       x,
++  else {
++    step(
++      x,
+ ∙
+-       y
+-     )
++      y
++    )
++  }
+ }
+<<< else after converted if, braced long else, insert
+runner.dialect = scala3
+rewrite.scala3.convertToNewSyntax = true
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+object a:
+  if (c) x
+  else {
+    stepWithLongName(xxxxxxxxxxxxxxxxxxxxxxxx, yyyyyyyyyyyyyyyyyyyyyyyy, zzzzzzzzzzzzzzzzzzzzzzzz)
+  }
+>>>
+object a {
+  if c then x
+  else {
+    stepWithLongName(
+      xxxxxxxxxxxxxxxxxxxxxxxx,
+      yyyyyyyyyyyyyyyyyyyyyyyy,
+      zzzzzzzzzzzzzzzzzzzzzzzz
+    )
+  }
+}
+<<< else after converted if, braced long else, insert and RedundantBraces
+runner.dialect = scala3
+rewrite.scala3.convertToNewSyntax = true
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+rewrite.rules = [RedundantBraces]
+rewrite.redundantBraces.ifElseExpressions = true
+===
+object a:
+  if (c) x
+  else {
+    stepWithLongName(xxxxxxxxxxxxxxxxxxxxxxxx, yyyyyyyyyyyyyyyyyyyyyyyy, zzzzzzzzzzzzzzzzzzzzzzzz)
+  }
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,9 +1,10 @@
+ object a {
+   if c then x
+-  else
+-     stepWithLongName(
+-       xxxxxxxxxxxxxxxxxxxxxxxx,
+-       yyyyyyyyyyyyyyyyyyyyyyyy,
+-       zzzzzzzzzzzzzzzzzzzzzzzz
+-     )
++  else {
++    stepWithLongName(
++      xxxxxxxxxxxxxxxxxxxxxxxx,
++      yyyyyyyyyyyyyyyyyyyyyyyy,
++      zzzzzzzzzzzzzzzzzzzzzzzz
++    )
++  }
+ }
+<<< else-if chain after converted ifs, remove, excluded owner
+runner.dialect = scala3
+rewrite.scala3.convertToNewSyntax = true
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.remove.blankGaps.max = 1000
+rewrite.scala3.optionalBraces.remove.excludeOwners = [{regex = "Term.If"}]
+===
+object a:
+  if (a) x
+  else if (b) y
+  else {
+    step(y)
+  }
+>>>
+object a:
+   if a then x
+   else if b then y
+   else step(y)
+<<< else of an if in a converted then, remove, excluded owner
+runner.dialect = scala3
+rewrite.scala3.convertToNewSyntax = true
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.remove.blankGaps.max = 1000
+rewrite.scala3.optionalBraces.remove.excludeOwners = [{regex = "Term.If"}]
+===
+object a:
+  if (a)
+    if (b) x
+    else {
+      step(x)
+    }
+  else z
+>>>
+object a:
+   if a then
+      if b then x
+      else step(x)
+   else z
+<<< else after old-syntax if, remove, excluded owner, old syntax too
+runner.dialect = scala3
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.oldSyntaxToo = true
+rewrite.scala3.optionalBraces.remove.blankGaps.max = 1000
+rewrite.scala3.optionalBraces.remove.excludeOwners = [{regex = "Term.If"}]
+===
+object a:
+  if (c) x
+  else {
+    step(x)
+  }
+>>>
+object a:
+   if (c) x
+   else
+     step(x)
+<<< else-if after old-syntax braced then, remove, excluded owner, old syntax too
+runner.dialect = scala3
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.oldSyntaxToo = true
+rewrite.scala3.optionalBraces.remove.blankGaps.max = 1000
+rewrite.scala3.optionalBraces.remove.excludeOwners = [{regex = "Term.If"}]
+===
+object a:
+  if (a) {
+    x
+  } else if (b)
+    y
+    z
+  else w
+>>>
+object a:
+   if (a) {
+     x
+   } else if (b)
+      y
+      z
+   else w
+<<< else after removed then braces, long else, insert and remove, old syntax too
+runner.dialect = scala3
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.oldSyntaxToo = true
+rewrite.scala3.optionalBraces.insert.span.min = 80
+rewrite.scala3.optionalBraces.remove.span.max = 1000
+===
+object a:
+  if (c) {
+    a
+    b
+  } else
+    stepWithLongName(xxxxxxxxxxxxxxxxxxxxxxxx, yyyyyyyyyyyyyyyyyyyyyyyy, zzzzzzzzzzzzzzzzzzzzzzzz)
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,11 +1,12 @@
+ object a {
+   if (c)
+      a
+      b
+-  else
+-     stepWithLongName(
+-       xxxxxxxxxxxxxxxxxxxxxxxx,
+-       yyyyyyyyyyyyyyyyyyyyyyyy,
+-       zzzzzzzzzzzzzzzzzzzzzzzz
+-     )
++  else {
++    stepWithLongName(
++      xxxxxxxxxxxxxxxxxxxxxxxx,
++      yyyyyyyyyyyyyyyyyyyyyyyy,
++      zzzzzzzzzzzzzzzzzzzzzzzz
++    )
++  }
+ }
+<<< else after removed then braces, long else, insert and remove, control off
+runner.dialect = scala3
+rewrite.scala3.convertToNewSyntax = true
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.newSyntax.control = false
+rewrite.scala3.optionalBraces.insert.span.min = 80
+rewrite.scala3.optionalBraces.remove.span.max = 1000
+===
+object a:
+  if (c) {
+    a
+    b
+  } else
+    stepWithLongName(xxxxxxxxxxxxxxxxxxxxxxxx, yyyyyyyyyyyyyyyyyyyyyyyy, zzzzzzzzzzzzzzzzzzzzzzzz)
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,11 +1,12 @@
+ object a {
+   if (c)
+      a
+      b
+-  else
+-     stepWithLongName(
+-       xxxxxxxxxxxxxxxxxxxxxxxx,
+-       yyyyyyyyyyyyyyyyyyyyyyyy,
+-       zzzzzzzzzzzzzzzzzzzzzzzz
+-     )
++  else {
++    stepWithLongName(
++      xxxxxxxxxxxxxxxxxxxxxxxx,
++      yyyyyyyyyyyyyyyyyyyyyyyy,
++      zzzzzzzzzzzzzzzzzzzzzzzz
++    )
++  }
+ }
+<<< RemoveSemicolons, converted for-yield with parens
+runner.dialect = scala3
+rewrite.scala3.convertToNewSyntax = true
+rewrite.rules = [RemoveSemicolons]
+===
+for (a <- as; b <- bs) yield (a, b)
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,1 +1,4 @@
+-for a <- as; b <- bs yield (a, b)
++for
++   a <- as
++   b <- bs
++yield (a, b)
+<<< RemoveSemicolons, converted for-do with parens
+runner.dialect = scala3
+rewrite.scala3.convertToNewSyntax = true
+rewrite.rules = [RemoveSemicolons]
+===
+for (a <- as; b <- bs) f(a, b)
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,1 +1,4 @@
+-for a <- as; b <- bs do f(a, b)
++for
++   a <- as
++   b <- bs
++do f(a, b)
+<<< RemoveSemicolons, for-yield without parens
+runner.dialect = scala3
+rewrite.scala3.convertToNewSyntax = true
+rewrite.rules = [RemoveSemicolons]
+===
+for a <- as; b <- bs yield (a, b)
+>>>
+for
+   a <- as
+   b <- bs
+yield (a, b)
+<<< RemoveSemicolons, converted for-yield with a guard
+runner.dialect = scala3
+rewrite.scala3.convertToNewSyntax = true
+rewrite.rules = [RemoveSemicolons]
+===
+for (a <- as; if p; b <- bs) yield (a, b)
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,1 +1,4 @@
+-for a <- as if p; b <- bs yield (a, b)
++for
++   a <- as if p
++   b <- bs
++yield (a, b)
+<<< RemoveSemicolons, converted for-yield with parens, insert
+runner.dialect = scala3
+rewrite.scala3.convertToNewSyntax = true
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+rewrite.rules = [RemoveSemicolons]
+===
+for (a <- as; b <- bs) yield (a, b)
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,1 +1,4 @@
+-for { a <- as; b <- bs } yield (a, b)
++for {
++  a <- as
++  b <- bs
++} yield (a, b)
+<<< RemoveSemicolons, for-yield with parens, not converted
+runner.dialect = scala3
+rewrite.rules = [RemoveSemicolons]
+===
+for (a <- as; b <- bs) yield (a, b)
+>>>
+for (a <- as; b <- bs) yield (a, b)
+<<< PreferCurlyFors and RemoveSemicolons, trailing semicolons only
+runner.dialect = scala3
+rewrite.rules = [PreferCurlyFors, RemoveSemicolons]
+rewrite.preferCurlyFors.removeTrailingSemicolonsOnly = true
+===
+for (a <- as; b <- bs) yield (a, b)
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,1 +1,4 @@
+-for { a <- as; b <- bs } yield (a, b)
++for {
++  a <- as
++  b <- bs
++} yield (a, b)
