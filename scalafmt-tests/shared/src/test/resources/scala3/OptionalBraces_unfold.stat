@@ -14488,19 +14488,12 @@ def f(x: Int) =
 
       g(y)
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,7 +1,6 @@
- def f(x: Int) =
--  x.match {
--    case 1 =>
--      val y = x
-+  x.match { case 1 =>
-+    val y = x
- ∙
--      g(y)
-+    g(y)
-   }
+def f(x: Int) =
+  x.match { case 1 =>
+    val y = x
+
+    g(y)
+  }
 <<< match with dot, one case of two statements in braces, insert.blankGaps.min
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
@@ -14596,20 +14589,15 @@ val b = c + d.match
   case false => false
 + e
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,10 +1,9 @@
- val b =
-   c +
-     d.match {
-       case true =>
-         true
- ∙
-       case false =>
-         false
--    }
--    + e
-+    } + e
+val b =
+  c +
+    d.match {
+      case true =>
+        true
+
+      case false =>
+        false
+    } + e
 <<< match with dot in braces before an infix operator, blank line between cases, insert.blankGaps.min
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
@@ -14716,9 +14704,16 @@ val y = xs.map(f).match
   case _ => 1
 .toString
 >>> a.stat
-test failed: a.stat:1: error: Unable to format file due to bug in scalafmt
-val y = xs.map(f).match
-                  ^
+val y =
+  xs.map(f)
+    .match {
+      case Nil =>
+        0
+
+      case _ =>
+        1
+    }
+    .toString
 <<< match with dot in braces on a call before a select, blank line between cases, insert.blankGaps.min
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.insert.blankGaps.min = 1

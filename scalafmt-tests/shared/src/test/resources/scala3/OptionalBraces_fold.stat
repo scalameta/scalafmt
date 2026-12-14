@@ -13407,13 +13407,7 @@ rewrite.scala3.optionalBraces.insert.span.min = 10
 type T = X match
   case Int => A
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,3 +1,1 @@
--type T = X match {
--  case Int => A
--}
-+type T = X match { case Int => A }
+type T = X match { case Int => A }
 <<< type match with two short cases, insert.span.min
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.insert.span.min = 10
@@ -13479,18 +13473,11 @@ def f(x: Int) =
 
       g(y)
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,6 +1,5 @@
--def f(x: Int) = x.match {
--  case 1 =>
--    val y = x
-+def f(x: Int) = x.match { case 1 =>
-+  val y = x
- ∙
--    g(y)
-+  g(y)
- }
+def f(x: Int) = x.match { case 1 =>
+  val y = x
+
+  g(y)
+}
 <<< match with dot, one case of two statements in braces, insert.blankGaps.min
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
@@ -13574,16 +13561,11 @@ val b = c + d.match
   case false => false
 + e
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,6 +1,5 @@
- val b = c + d.match {
-   case true => true
- ∙
-   case false => false
--}
--+ e
-+} + e
+val b = c + d.match {
+  case true => true
+
+  case false => false
+} + e
 <<< match with dot in braces before an infix operator, blank line between cases, insert.blankGaps.min
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
@@ -13636,15 +13618,11 @@ object a:
   given Ord[Int] with
     def compare(x: Int, y: Int) = x - y
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,3 +1,5 @@
- object a {
--  given Ord[Int] with { def compare(x: Int, y: Int) = x - y }
-+  given Ord[Int] with {
-+    def compare(x: Int, y: Int) = x - y
-+  }
- }
+object a {
+  given Ord[Int] with {
+    def compare(x: Int, y: Int) = x - y
+  }
+}
 <<< given with one member in braces in an object, insert.span.min
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.insert.span.min = 10
@@ -13685,16 +13663,11 @@ val y = xs.map(f).match
   case _ => 1
 .toString
 >>> a.stat
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,6 +1,5 @@
- val y = xs.map(f).match {
-   case Nil => 0
- ∙
-   case _ => 1
--}
--.toString
-+}.toString
+val y = xs.map(f).match {
+  case Nil => 0
+
+  case _ => 1
+}.toString
 <<< match with dot in braces on a call before a select, blank line between cases, insert.blankGaps.min
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
@@ -13738,17 +13711,12 @@ object a:
       case _ => bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
     .toString
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,7 +1,6 @@
- object a {
-   def f = x.match {
-     case 1 => aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-     case _ => bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
--  }
--  .toString
-+  }.toString
- }
+object a {
+  def f = x.match {
+    case 1 => aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    case _ => bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+  }.toString
+}
 <<< match with dot in braces, two long cases before a select
 object a {
   def f =

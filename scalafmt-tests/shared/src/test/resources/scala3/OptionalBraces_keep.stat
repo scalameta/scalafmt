@@ -14246,16 +14246,12 @@ val b = c + d.match
   case false => false
 + e
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,6 +1,6 @@
- val b = c + d.match {
-   case true => true
- ∙
-   case false => false
- }
--+ e
-+  + e
+val b = c + d.match {
+  case true => true
+
+  case false => false
+}
+  + e
 <<< match with dot in braces before an infix operator, blank line between cases, insert.blankGaps.min
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
@@ -14356,16 +14352,12 @@ val y = xs.map(f).match
   case _ => 1
 .toString
 >>> a.stat
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,6 +1,6 @@
- val y = xs.map(f).match {
-   case Nil => 0
- ∙
-   case _ => 1
- }
--.toString
-+  .toString
+val y = xs.map(f).match {
+  case Nil => 0
+
+  case _ => 1
+}
+  .toString
 <<< match with dot in braces on a call before a select, blank line between cases, insert.blankGaps.min
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
@@ -14411,18 +14403,14 @@ object a:
       case _ => bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
     .toString
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,8 +1,8 @@
- object a {
-   def f =
-     x.match {
-       case 1 => aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-       case _ => bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
-     }
--    .toString
-+      .toString
- }
+object a {
+  def f =
+    x.match {
+      case 1 => aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+      case _ => bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+    }
+      .toString
+}
 <<< match with dot in braces, two long cases before a select
 object a {
   def f =
