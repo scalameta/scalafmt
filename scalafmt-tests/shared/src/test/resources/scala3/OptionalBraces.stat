@@ -14077,3 +14077,369 @@ list.map { x =>
   val a = x
   a
 }
+<<< type match with one short case, insert.span.min
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 10
+===
+type T = X match
+  case Int => A
+>>>
+type T = X match {
+  case Int => A
+}
+<<< type match with two short cases, insert.span.min
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 10
+===
+type T = X match
+  case Int => A
+  case Long => B
+>>>
+type T = X match {
+  case Int  => A
+  case Long => B
+}
+<<< catch with one short case, insert.span.min
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 10
+===
+try f
+catch
+  case 1 => a
+>>>
+try f
+catch case 1 => a
+<<< type match with one short case in braces, insert.span.min
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 10
+===
+type T = X match {
+  case Int => A
+}
+>>>
+type T = X match {
+  case Int => A
+}
+<<< type match with one short case in an object, insert.span.min
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 10
+===
+object a:
+  type T = X match
+    case Int => A
+>>>
+object a {
+  type T = X match {
+    case Int => A
+  }
+}
+<<< catch with one longer case, insert.span.min
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 10
+===
+try f
+catch
+  case 1 => abcdef
+>>>
+try f
+catch {
+  case 1 => abcdef
+}
+<<< match with dot, one case of two statements, insert.blankGaps.min
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
+===
+def f(x: Int) =
+  x.match
+    case 1 =>
+      val y = x
+
+      g(y)
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,7 +1,6 @@
+ def f(x: Int) =
+-  x.match {
+-    case 1 =>
+-      val y = x
++  x.match { case 1 =>
++    val y = x
+ ∙
+-      g(y)
++    g(y)
+   }
+<<< match with dot, one case of two statements in braces, insert.blankGaps.min
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
+===
+def f(x: Int) =
+  x.match {
+    case 1 =>
+      val y = x
+
+      g(y)
+  }
+>>>
+def f(x: Int) =
+  x.match { case 1 =>
+    val y = x
+
+    g(y)
+  }
+<<< match with dot, two cases and a blank line, insert.blankGaps.min
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
+===
+def f(x: Int) =
+  x.match
+    case 1 => a
+
+    case 2 => b
+>>>
+def f(x: Int) =
+  x.match {
+    case 1 => a
+
+    case 2 => b
+  }
+<<< match as try body before catch, includeOwners naming the match
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
+rewrite.scala3.optionalBraces.insert.includeOwners = [{regex = "Term.Match"}]
+===
+def f =
+  try x match
+    case 1 => a
+
+    case 2 => b
+  catch case _ => c
+>>>
+def f =
+  try
+     x match {
+       case 1 => a
+
+       case 2 => b
+     }
+  catch case _ => c
+<<< match in braces as try body before catch, includeOwners naming the match
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
+rewrite.scala3.optionalBraces.insert.includeOwners = [{regex = "Term.Match"}]
+===
+def f =
+  try x match {
+    case 1 => a
+
+    case 2 => b
+  }
+  catch case _ => c
+>>>
+def f =
+  try
+     x match {
+       case 1 => a
+
+       case 2 => b
+     }
+  catch case _ => c
+<<< match with dot before an infix operator, blank line between cases, insert.blankGaps.min
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
+===
+val b = c + d.match
+  case true => true
+
+  case false => false
++ e
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,6 +1,6 @@
+ val b = c + d.match {
+   case true => true
+ ∙
+   case false => false
+ }
+-+ e
++  + e
+<<< match with dot in braces before an infix operator, blank line between cases, insert.blankGaps.min
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
+===
+val b = c + d.match {
+  case true => true
+
+  case false => false
+}
++ e
+>>>
+val b = c + d.match {
+  case true => true
+
+  case false => false
+}
+  + e
+<<< match as try body before catch, insert.blankGaps.min
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
+lineEndings = unix
+===
+def f =
+  try x match
+    case 1 => a
+
+    case 2 => b
+  catch case _ => c
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,10 +1,9 @@
+ def f =
+-  try
+-    {
+-      x match {
+-        case 1 => a
++  try {
++    x match {
++      case 1 => a
+ ∙
+-        case 2 => b
+-      }
++      case 2 => b
+     }
++  }
+   catch case _ => c
+<<< given with one member in an object, insert.span.min
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 10
+===
+object a:
+  given Ord[Int] with
+    def compare(x: Int, y: Int) = x - y
+>>>
+object a {
+  given Ord[Int] with {
+    def compare(x: Int, y: Int) = x - y
+  }
+}
+<<< given with one member in braces in an object, insert.span.min
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 10
+===
+object a:
+  given Ord[Int] with {
+    def compare(x: Int, y: Int) = x - y
+  }
+>>>
+object a {
+  given Ord[Int] with {
+    def compare(x: Int, y: Int) = x - y
+  }
+}
+<<< given with two members in an object, insert.span.min
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 10
+===
+object a:
+  given Ord[Int] with
+    def compare(x: Int, y: Int) = x - y
+    def max(x: Int, y: Int) = x
+>>>
+object a {
+  given Ord[Int] with {
+    def compare(x: Int, y: Int) = x - y
+    def max(x: Int, y: Int) = x
+  }
+}
+<<< match with dot on a call before a select, blank line between cases, insert.blankGaps.min
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
+onTestFailure = "PreciseIncomplete"
+===
+val y = xs.map(f).match
+  case Nil => 0
+
+  case _ => 1
+.toString
+>>> a.stat
+test failed: a.stat:1: error: Unable to format file due to bug in scalafmt
+val y = xs.map(f).match
+                  ^
+<<< match with dot in braces on a call before a select, blank line between cases, insert.blankGaps.min
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
+===
+val y = xs.map(f).match {
+  case Nil => 0
+
+  case _ => 1
+}
+.toString
+>>>
+val y = xs
+  .map(f)
+  .match {
+    case Nil => 0
+
+    case _ => 1
+  }
+  .toString
+<<< match with dot, two long cases ending a def body, insert.span.min
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+object a:
+  def f =
+    x.match
+      case 1 => aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+      case _ => bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+>>>
+object a {
+  def f =
+    x.match {
+      case 1 => aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+      case _ => bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+    }
+}
+<<< match with dot, two long cases before a select, insert.span.min
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+object a:
+  def f =
+    x.match
+      case 1 => aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+      case _ => bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+    .toString
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,8 +1,7 @@
+ object a {
+   def f =
+     x.match {
+       case 1 => aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+       case _ => bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+-    }
+-    .toString
++    }.toString
+ }
+<<< match with dot in braces, two long cases before a select
+object a {
+  def f =
+    x.match {
+      case 1 => aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+      case _ => bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+    }
+    .toString
+}
+>>>
+object a {
+  def f =
+    x.match {
+      case 1 => aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+      case _ => bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+    }.toString
+}
