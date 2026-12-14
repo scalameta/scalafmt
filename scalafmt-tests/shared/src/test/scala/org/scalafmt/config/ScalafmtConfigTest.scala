@@ -211,37 +211,11 @@ class ScalafmtConfigTest extends SharedFunSuiteBase {
 
   Seq(
     "blankGaps.min = 1" ->
-      """|object a:
-         |  def g(xs: List[List[Int]]): Unit = {
-         |    for (x <- xs) {
-         |      x.foreach { y =>
-         |        step(y)
-         |
-         |        log(y)
-         |      }
-         |    end for
-         |    }
-         |    done()
-         |  }
-         |end a
-         |""".stripMargin,
+      "can't use: [\n\trewrite.insertBraces.settings.minBreaks != 0 && rewrite.scala3.endMarker.insert.enabled\n]",
     "blankGaps.min = 0" ->
-      """|object a:
-         |  def g(xs: List[List[Int]]): Unit = {
-         |    for (x <- xs) {
-         |      x.foreach { y =>
-         |        step(y)
-         |
-         |        log(y)
-         |      }
-         |    end for
-         |    }
-         |    done()
-         |  }
-         |end a
-         |""".stripMargin,
+      "can't use: [\n\trewrite.insertBraces.settings.minBreaks != 0 && rewrite.scala3.endMarker.insert.enabled\n]",
     "breaks.min = 0" ->
-      "can't use: [\n\trewrite.insertBraces.settings.minBreaks != 0 && rewrite.scala3.endMarker.insert.breaks.enabled\n]",
+      "can't use: [\n\trewrite.insertBraces.settings.minBreaks != 0 && rewrite.scala3.endMarker.insert.enabled\n]",
   ).foreach { case (endMarkerInsert, expected) =>
     test(s"rewrite.insertBraces with endMarker.insert.$endMarkerInsert")(
       assertEquals(formatWithInsertBraces(endMarkerInsert), expected),

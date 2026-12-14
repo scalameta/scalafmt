@@ -200,11 +200,6 @@ class FormatWriter(formatOps: FormatOps) {
       minBlockStats: Int,
   ): Tree = {
     implicit val style = floc.style
-    // the end marker would land inside braces that insertBraces adds after `}`
-    if (
-      style.rewrite.insertBraces.isEnabled &&
-      floc.formatToken.left.is[T.RightBrace]
-    ) return null
     val ob = OptionalBraces.get(floc.formatToken)
     if (ob eq null) return null
     val res = ob.owner
