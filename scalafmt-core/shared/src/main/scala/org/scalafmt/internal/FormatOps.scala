@@ -268,9 +268,13 @@ class FormatOps(
 
   def getBreakBeforeElsePolicy(
       term: Term.If,
-  )(implicit cfg: ScalafmtConfig): Policy = getElseToken(term) match {
-    case null | (_, null) => Policy.NoPolicy
-    case (_, els) => getBreakBeforeElsePolicy(els)
+  )(implicit cfg: ScalafmtConfig): Policy = {
+    val ftElsep = tokenJustBefore(term.elsep)
+    if (null eq ftElsep) Policy.NoPolicy
+    else {
+      val elsOpt = getElseToken(term, ftElsep)
+      if (null eq elsOpt) Policy.NoPolicy else getBreakBeforeElsePolicy(elsOpt)
+    }
   }
 
   def getBreaksBeforeElseChainPolicy(
@@ -286,39 +290,40 @@ class FormatOps(
     }
   }
 
-  private final def getElseToken(term: Term.If)(implicit
+  private final def getElseToken(term: Term.If, ftElsep: FT)(implicit
       cfg: ScalafmtConfig,
-  ): (FT, FT) = tokenJustBefore(term.elsep).nnMap { ftElsep =>
-    val elsOpt = prevBeforeNonComment(ftElsep) match {
-      case ft @ FT(_, _: T.KwElse, _) =>
-        def ok = cfg.newlines.keywordAfterCurlyBreaks(ft.hasBreak) || ! {
-          ft.leftOwner.is[Term.Block] && ft.left.is[T.RightBrace] &&
-          !prevNonCommentSameLineBefore(ft).left.is[T.LeftBrace] && {
-            val lb = matchingLeftOrNull(ft)
-            (lb ne null) && prev(lb).left.start < term.thenp.begOffset
-          }
-        }
-        val keep = !cfg.newlines.sourceIgnored && isParenWithNextKeyword(ft)
-        if (if (keep) ft.hasBreak else ok) ft else null
-      case _ => null
+  ): FT = {
+    val ft = prevBeforeNonComment(ftElsep)
+    val breakBeforeElse = ft.right.is[T.KwElse] && {
+      if (!cfg.newlines.sourceIgnored && isParenWithNextKeyword(ft)) ft.hasBreak
+      else cfg.newlines.keywordAfterCurlyBreaks(ft.hasBreak) ||
+      !ft.left.is[T.RightBrace] || !ft.leftOwner.is[Term.Block] ||
+      prevNonCommentSameLineBefore(ft).left.is[T.LeftBrace] || {
+        val lb = matchingLeftOrNull(ft)
+        (null eq lb) || prev(lb).left.start >= term.thenp.begOffset
+      }
     }
-    (ftElsep, elsOpt)
+    if (breakBeforeElse) ft else null
   }
 
   @tailrec
   private final def getElseChain(term: Term.If, res: List[FT])(implicit
       cfg: ScalafmtConfig,
-  ): List[FT] = getElseToken(term) match {
-    case null => res
-    case (ftElsep, elsOpt) =>
+  ): List[FT] = {
+    val ftElsep = tokenJustBefore(term.elsep)
+    if (null eq ftElsep) res
+    else {
+      val elsOpt = getElseToken(term, ftElsep)
       val newRes = if (elsOpt eq null) res else elsOpt :: res
       term.elsep match {
         case t: Term.If => getElseChain(t, newRes)
-        case b @ Term.Block((t: Term.If) :: Nil)
-            if matchingRightOrNull(ftElsep).orHas(_ ne getLast(b)) =>
-          getElseChain(t, newRes)
+        case b @ Term.Block((t: Term.If) :: Nil) if {
+              val rb = matchingRightOrNull(ftElsep)
+              (rb eq null) || (rb ne getLast(b))
+            } => getElseChain(t, newRes)
         case _ => newRes
       }
+    }
   }
 
   def insideInfixSplit(

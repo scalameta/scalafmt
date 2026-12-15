@@ -78,9 +78,16 @@ class FormatTokens(leftTok2tok: FormatTokens.TokenToIndexMap)(val arr: Array[FT]
   @inline
   def next(ft: FT): FT = apply(ft, 1)
 
+  // built once; passing `next` or `prev` itself allocates a closure per call
+  private val toNext: FT => FT = next
+  private val toPrev: FT => FT = prev
+
   @inline
-  private def matching(idx: Int, tok: => T): FT = matchingDelims.get(idx) ??
-    FormatTokens.throwNoToken(tok, "Missing matching token index")
+  private def matching(idx: Int, tok: T): FT = {
+    val ft = matchingDelims.get(idx)
+    if (ft ne null) ft
+    else FormatTokens.throwNoToken(tok, "Missing matching token index")
+  }
   @inline
   def matchingLeft(ft: FT): FT = matching(ft.idx, ft.left)
   @inline
@@ -92,12 +99,15 @@ class FormatTokens(leftTok2tok: FormatTokens.TokenToIndexMap)(val arr: Array[FT]
   @inline
   def matchingRightOrNull(ft: FT): FT = matchingOrNull(ft.idx + 1)
 
-  def getHeadAndLastIfEnclosed(tree: Tree): (FT, FT) = getHead(tree).nnMap(h =>
-    h -> matchingLeftOrNull(h).nnMap { other =>
-      val last = getLastNonTrivial(tree)
-      if (last eq other) last else null
-    },
-  )
+  def getHeadAndLastIfEnclosed(tree: Tree): (FT, FT) = {
+    val head = getHead(tree)
+    if (head eq null) null
+    else {
+      val other = matchingLeftOrNull(head)
+      val enclosed = (other ne null) && (getLastNonTrivial(tree) eq other)
+      head -> (if (enclosed) other else null)
+    }
+  }
 
   def getDelimsIfEnclosed(tree: Tree): (FT, FT) = getHeadAndLastIfEnclosed(tree)
     .nnIf(_.nnHas(_._2 ne null))
@@ -140,26 +150,36 @@ class FormatTokens(leftTok2tok: FormatTokens.TokenToIndexMap)(val arr: Array[FT]
     if (innerMatched && last.left.is[T.RightParen]) Right(prev(last))
     else {
       val afterLast = nextNonComment(last)
-      if (matchingRightOrNull(afterLast) =!= prevNonCommentBefore(head))
+      val outer = matchingRightOrNull(afterLast)
+      if ((outer eq null) || (outer ne prevNonCommentBefore(head)))
         if (innerMatched) Left(prev(last)) else null
-      else Either.cond(afterLast.right.is[T.RightParen], afterLast, afterLast)
+      else if (afterLast.right.is[T.RightParen]) Right(afterLast)
+      else Left(afterLast)
     }
   }
 
-  def getClosingIfWithinParensOrBraces(tree: Tree): Either[FT, FT] =
-    getHead(tree).nnMap(getClosingIfWithinParensOrBraces(getLastNonTrivial(tree)))
+  def getClosingIfWithinParensOrBraces(tree: Tree): Either[FT, FT] = {
+    val head = getHead(tree)
+    if (head eq null) null
+    else getClosingIfWithinParensOrBraces(getLastNonTrivial(tree))(head)
+  }
 
   def getLastExceptParen(tree: Tree): FT = {
     val last = getLast(tree)
-    getClosingIfWithinParens(prevNonComment(last))(getHead(tree)) ?? last
+    val closing = getClosingIfWithinParens(prevNonComment(last))(getHead(tree))
+    if (closing ne null) closing else last
   }
 
   // a paren which closes the entire previous part, followed by its keyword
-  def isParenWithNextKeyword(ft: FT): Boolean = ft.left.is[T.RightParen] &&
-    ft.rightOwner.children.exists(x =>
-      (getClosingIfWithinParens(x) eq ft) || (getLastNonTrivial(x) eq ft) &&
-        isEnclosedInMatching(x),
-    )
+  def isParenWithNextKeyword(ft: FT): Boolean = ft.left.is[T.RightParen] && {
+    @tailrec
+    def iter(xs: List[Tree]): Boolean = xs match {
+      case x :: rest => (getClosingIfWithinParens(x) eq ft) ||
+        (getLastNonTrivial(x) eq ft) && isEnclosedInMatching(x) || iter(rest)
+      case _ => false
+    }
+    iter(ft.rightOwner.children)
+  }
 
   // `f` drives the scan: `Right(a)` stops with the found `a`, `Left(nextFt)`
   // advances to `nextFt` (may jump), `null` stops empty. Returns the found `a`,
@@ -186,7 +206,7 @@ class FormatTokens(leftTok2tok: FormatTokens.TokenToIndexMap)(val arr: Array[FT]
   }
 
   final def nextNonCommentSameLine(curr: FT): FT =
-    findToken(curr, next)(ft => ft.hasBreak || !ft.right.is[T.Comment])
+    findToken(curr, toNext)(ft => ft.hasBreak || !ft.right.is[T.Comment])
 
   final def nextNonCommentSameLineAfter(curr: FT): FT =
     nextNonCommentSameLine(next(curr))
@@ -195,7 +215,7 @@ class FormatTokens(leftTok2tok: FormatTokens.TokenToIndexMap)(val arr: Array[FT]
     next(nextNonCommentSameLine(curr))
 
   final def nextNonComment(curr: FT): FT =
-    findToken(curr, next)(!_.right.is[T.Comment])
+    findToken(curr, toNext)(!_.right.is[T.Comment])
 
   final def nextNonComment(curr: FT.Meta): FT = nextNonComment(arr(curr.idx))
 
@@ -206,10 +226,10 @@ class FormatTokens(leftTok2tok: FormatTokens.TokenToIndexMap)(val arr: Array[FT]
   final def nextAfterNonComment(curr: FT): FT = next(nextNonComment(curr))
 
   final def prevNonCommentSameLine(curr: FT): FT =
-    findToken(curr, prev)(ft => ft.hasBreak || !ft.left.is[T.Comment])
+    findToken(curr, toPrev)(ft => ft.hasBreak || !ft.left.is[T.Comment])
 
   final def prevNonComment(curr: FT): FT =
-    findToken(curr, prev)(!_.left.is[T.Comment])
+    findToken(curr, toPrev)(!_.left.is[T.Comment])
 
   @inline
   final def prevNonCommentBefore(curr: FT): FT = prevNonComment(prev(curr))
@@ -261,10 +281,15 @@ class FormatTokens(leftTok2tok: FormatTokens.TokenToIndexMap)(val arr: Array[FT]
   // `tree.tokens` slice; so there's no `(tokens: Tokens, tree)` overload to let
   // callers reuse a slice -- there's nothing to reuse.
 
-  def getRawHead(tree: Tree): FT = TreeOps.headTokenOrNull(tree).nnMap(after)
+  def getRawHead(tree: Tree): FT = {
+    val head = TreeOps.headTokenOrNull(tree)
+    if (head eq null) null else after(head)
+  }
 
-  def getHead(tree: Tree): FT = getRawHead(tree)
-    .nnMap(getOnOrBeforeOwned(_, tree))
+  def getHead(tree: Tree): FT = {
+    val head = getRawHead(tree)
+    if (head eq null) null else getOnOrBeforeOwned(head, tree)
+  }
 
   def getOnOrAfterLast(tree: Tree): FT = {
     val last = findLastVisibleToken(tree)
@@ -275,14 +300,25 @@ class FormatTokens(leftTok2tok: FormatTokens.TokenToIndexMap)(val arr: Array[FT]
     if (ok) next(res) else res
   }
 
-  def getRawLast(tree: Tree): FT = findLastVisibleTokenOrNull(tree).nnMap(apply)
+  def getRawLast(tree: Tree): FT = {
+    val last = findLastVisibleTokenOrNull(tree)
+    if (last eq null) null else apply(last)
+  }
 
-  def getLast(tree: Tree): FT = getRawLast(tree).nnMap(getOnOrAfterOwned(_, tree))
+  def getLast(tree: Tree): FT = {
+    val last = getRawLast(tree)
+    if (last eq null) null else getOnOrAfterOwned(last, tree)
+  }
 
-  def getLastNonTrivial(tree: Tree): FT = getLast(tree).nnMap(prevNonComment)
+  def getLastNonTrivial(tree: Tree): FT = {
+    val last = getLast(tree)
+    if (last eq null) null else prevNonComment(last)
+  }
 
-  def getLastNotTrailingComment(tree: Tree): Either[FT, FT] = getLast(tree)
-    .nnMap(prevNotTrailingComment)
+  def getLastNotTrailingComment(tree: Tree): Either[FT, FT] = {
+    val last = getLast(tree)
+    if (last eq null) null else prevNotTrailingComment(last)
+  }
 
   /* the following methods return the first format token such that
    * its `right` is after the parameter and is not a comment */
@@ -290,7 +326,10 @@ class FormatTokens(leftTok2tok: FormatTokens.TokenToIndexMap)(val arr: Array[FT]
   def tokenAfter(ft: FT): FT = nextNonComment(ft)
   @inline
   def tokenAfter(token: T): FT = tokenAfter(before(token))
-  def tokenAfter(tree: Tree): FT = getLast(tree).nnMap(nextNonComment)
+  def tokenAfter(tree: Tree): FT = {
+    val last = getLast(tree)
+    if (last eq null) null else nextNonComment(last)
+  }
   def tokenAfter(trees: Seq[Tree]): FT =
     if (trees.isEmpty) null else tokenAfter(trees.last)
 
@@ -300,12 +339,17 @@ class FormatTokens(leftTok2tok: FormatTokens.TokenToIndexMap)(val arr: Array[FT]
   def justBefore(token: T): FT = apply(token, -1)
   @inline
   def tokenJustBefore(ft: FT): FT = prev(ft)
-  def tokenJustBefore(tree: Tree): FT = getHead(tree).nnMap(prev)
+  def tokenJustBefore(tree: Tree): FT = {
+    val head = getHead(tree)
+    if (head eq null) null else prev(head)
+  }
   def tokenJustBefore(trees: Seq[Tree]): FT =
     if (trees.isEmpty) null else tokenJustBefore(trees.head)
 
-  def isTokenHeadOf(tok: => T, tree: Tree): Boolean = getHead(tree)
-    .nnHas(_.left eq tok)
+  def isTokenHeadOf(tok: T, tree: Tree): Boolean = {
+    val head = getHead(tree)
+    (head ne null) && (head.left eq tok)
+  }
 
   def isJustBeforeTree(ft: FT)(tree: Tree): Boolean =
     isTokenHeadOf(ft.right, tree)
@@ -318,7 +362,10 @@ class FormatTokens(leftTok2tok: FormatTokens.TokenToIndexMap)(val arr: Array[FT]
   def tokenBefore(ft: FT): FT = prevNonCommentBefore(ft)
   @inline
   def tokenBefore(token: T): FT = prevNonComment(justBefore(token))
-  def tokenBefore(tree: Tree): FT = tokenJustBefore(tree).nnMap(prevNonComment)
+  def tokenBefore(tree: Tree): FT = {
+    val ft = tokenJustBefore(tree)
+    if (ft eq null) null else prevNonComment(ft)
+  }
   def tokenBefore(trees: Seq[Tree]): FT =
     if (trees.isEmpty) null else tokenBefore(trees.head)
 
@@ -345,8 +392,10 @@ class FormatTokens(leftTok2tok: FormatTokens.TokenToIndexMap)(val arr: Array[FT]
   def isAttachedCommentThenBreak(ft: FT): Boolean = ft.noBreak &&
     isRightCommentThenBreak(ft)
 
-  def isEmpty(tree: Tree): Boolean = getRawHead(tree)
-    .orHas(_.left.end > TreeOps.lastTokenOrNull(tree).end)
+  def isEmpty(tree: Tree): Boolean = {
+    val head = getRawHead(tree)
+    (head eq null) || head.left.end > TreeOps.lastTokenOrNull(tree).end
+  }
 
   // Maps token to number of non-whitespace bytes before the token's position.
   private final lazy val offsets: Array[FormatTokens.Offsets] = {
