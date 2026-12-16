@@ -4402,6 +4402,7 @@ object a:
         x <- xs
       }
         step(x)
+      end for
       done()
    end f
 <<< for with braces without do, end marker, multi-stat body
@@ -5652,6 +5653,7 @@ object a:
       for {
         x <- xs
       } log(x)
+      end for
       done()
    end f
    def g(xs: List[Int]): Unit =
@@ -5664,6 +5666,7 @@ object a:
           zzzzzzzzzzzzzzzzzzzz,
           wwwwwwwwwwwwwwwwwwww
         )
+      end for
       done()
    end g
    def h(xs: List[Int], ys: List[Int]): Unit =
@@ -5674,6 +5677,7 @@ object a:
           y <- ys
         }
           step(x, y)
+      end for
       done()
    end h
 <<< for with braces without do, single expression, parens to braces, end marker
@@ -5697,6 +5701,7 @@ object a:
         y <- ys
       }
         step(x, y)
+      end for
       done()
    end f
    def g(xs: List[Int]): Unit =
@@ -5772,14 +5777,13 @@ object a:
    def f(xs: List[Int]): Unit =
       for {
         x <- xs
-      } {
+      }
         step(
           xxxxxxxxxxxxxxxxxxxx,
           yyyyyyyyyyyyyyyyyyyy,
           zzzzzzzzzzzzzzzzzzzz,
           wwwwwwwwwwwwwwwwwwww
         )
-      }
       done()
    def g(xs: List[Int]): Unit =
       for (x <- xs)
@@ -5852,14 +5856,13 @@ object a:
   def f(xs: List[Int]): Unit =
     for {
       x <- xs
-    } {
+    }
       step(
         xxxxxxxxxxxxxxxxxxxx,
         yyyyyyyyyyyyyyyyyyyy,
         zzzzzzzzzzzzzzzzzzzz,
         wwwwwwwwwwwwwwwwwwww
       )
-    }
     done()
   def g(xs: List[Int]): Unit =
     for (x <- xs)
@@ -5891,13 +5894,14 @@ object a {
   def f(xs: List[Int]): Unit = {
     for {
       x <- xs
-    }
+    } {
       step(
         xxxxxxxxxxxxxxxxxxxx,
         yyyyyyyyyyyyyyyyyyyy,
         zzzzzzzzzzzzzzzzzzzz,
         wwwwwwwwwwwwwwwwwwww
       )
+    }
     done()
   }
   def g(xs: List[Int]): Unit = {
@@ -6019,13 +6023,14 @@ object a {
   def f(xs: List[Int]): Unit = {
     for {
       x <- xs
-    }
+    } {
       step(
         xxxxxxxxxxxxxxxxxxxx,
         yyyyyyyyyyyyyyyyyyyy,
         zzzzzzzzzzzzzzzzzzzz,
         wwwwwwwwwwwwwwwwwwww
       )
+    }
     done()
   }
   def g(xs: List[Int]): Unit = {
@@ -6103,8 +6108,9 @@ object a:
         x <- xs
 
         y <- ys
-      }
+      } {
         step(x, y)
+      }
       done()
    def g(xs: List[Int], ys: List[Int]): Unit =
       for (x <- xs; y <- ys) {
@@ -6139,8 +6145,9 @@ object a:
         x <- xs
 
         y <- ys
-      }
+      } {
         step(x, y)
+      }
       done()
    def g(xs: List[Int], ys: List[Int]): Unit =
       for (x <- xs; y <- ys) {
@@ -6211,6 +6218,7 @@ object a:
         y <- ys
       }
         step(x, y)
+      end for
       done()
    end f
    def g(xs: List[Int], ys: List[Int]): Unit =
