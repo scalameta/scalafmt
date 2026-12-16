@@ -169,16 +169,14 @@ class FormatTokensRewrite(
     val tokens = session.tokens
     val leftDelimIndex = new mutable.ListBuffer[Int]()
     val formatOffStack = new mutable.ListBuffer[Boolean]()
-    val afterRightIdxStack = new mutable.ListBuffer[(Int, Int)]()
+    val afterRightStack = new mutable.ListBuffer[Replacement]()
     arr.foreach { implicit ft =>
       val formatOff = ft.meta.formatOff
       implicit val style = if (formatOff) null else styleMap.at(ft.right)
 
       def applyRules: Int = session.applyRules(rules)
-      def afterRight(repl: Replacement, claimedIdx: Int): Unit = {
-        val fx = repl.afterRight
-        if (fx >= 0) afterRightIdxStack.prepend((claimedIdx, fx))
-      }
+      def afterRight(repl: Replacement): Unit =
+        if (repl.afterRight >= 0) afterRightStack.prepend(repl)
 
       ft.right match {
         case _: T.OpenDelim =>
@@ -207,7 +205,7 @@ class FormatTokensRewrite(
 
         case _ if !formatOff =>
           val tx = applyRules
-          if (tx >= 0) afterRight(tokens(tx), tx)
+          if (tx >= 0) afterRight(tokens(tx))
 
         case _: T.Comment => // formatOff gets set only by comment
           if (formatOffStack.nonEmpty) formatOffStack.update(0, true)
@@ -219,36 +217,41 @@ class FormatTokensRewrite(
 
       val ftAfterIdx = ft.idx + 1
       while (
-        afterRightIdxStack.nonEmpty && afterRightIdxStack.head._2 == ftAfterIdx
+        afterRightStack.nonEmpty &&
+        afterRightStack.head.afterRight == ftAfterIdx
       ) {
-        val leftIdx = afterRightIdxStack.remove(0)._1
-        val left = tokens(leftIdx)
-        if (left ne null)
-          if (formatOff) session(leftIdx) = null
+        val left = afterRightStack.remove(0)
+        if (session.contains(left))
+          if (formatOff) session(left) = null
           else {
             val (ltRepl, rtRepl) = left.onRightOrNull(hasFormatOff = false)
-            session(leftIdx) = ltRepl
+            session(left) = ltRepl
             if (rtRepl ne null) {
-              assert(rtRepl.how.isInstanceOf[ReplacementType.AppendAfter])
-              session.append(rtRepl)
+              if (!rtRepl.how.isInstanceOf[ReplacementType.AppendAfter])
+                throw Error.InvariantViolated(rtRepl.ft)(
+                  s"closing with a non-append at ${rtRepl.idx}",
+                )
+              session.appendOnRight(rtRepl)
             }
           }
       }
 
       if (!formatOff) session.applyAppendRules(rules).nnFor { repl =>
-        session.append(repl)
-        afterRight(repl, tokens.length - 1)
+        session.appendOnRight(repl)
+        afterRight(repl)
       }
     }
     new Replacements {
       private var idx = 0
+      private var repl: Replacement = null
       def next(): Replacement = {
-        var repl: Replacement = null
         while ((repl eq null) && idx < tokens.length) {
           repl = tokens(idx)
           idx += 1
         }
-        repl
+        val res = repl
+        if (res ne null) repl = res.nextAppend
+        res
       }
     }
   }
@@ -396,27 +399,92 @@ object FormatTokensRewrite {
     private def slotOf(ftIdx: Int): Int =
       if (ftIdx < 0 || ftIdx >= claimed.length) -1 else claimed(ftIdx)
 
+    /** replace the head of the entry in slot `idx`, keeping its appends */
     def update(idx: Int, repl: Replacement): Unit = {
-      def getBlankGapDelta(r: Replacement) =
-        if ((r ne null) && mergingBlanks(r)) -1 else 0
       val orepl = tokens(idx)
-      if (orepl ne repl) {
+      if ((null eq orepl) || !orepl.isAppend) replace(idx, null, orepl, repl)
+      else if ((repl ne null) && (repl ne orepl)) {
+        repl.nextAppend = orepl
         tokens(idx) = repl
-        val delta = getSpanDelta(repl) - getSpanDelta(orepl)
-        val blankGapDelta = getBlankGapDelta(repl) - getBlankGapDelta(orepl)
-        spanShift += delta
-        blankGapId += blankGapDelta
-        if ((repl ne null) && (orepl ne null)) repl
-          .copySpanFrom(orepl, delta, blankGapDelta)
+        addSpan(repl)
       }
     }
 
-    def append(repl: Replacement): Unit = {
+    /** replace `left`, the head or an append; remove it if `repl` is null */
+    def update(left: Replacement, repl: Replacement): Unit = if (left ne repl) {
+      val idx = slotOf(left.idx)
+      if (idx >= 0) {
+        var prev: Replacement = null
+        var orepl = tokens(idx)
+        while ((orepl ne null) && (orepl ne left)) {
+          prev = orepl
+          orepl = orepl.nextAppend
+        }
+        if (orepl ne null) replace(idx, prev, orepl, repl)
+      }
+    }
+
+    /** put `repl` in place of `orepl`, which follows `prev` or heads slot `idx`
+      */
+    private def replace(
+        idx: Int,
+        prev: Replacement,
+        orepl: Replacement,
+        repl: Replacement,
+    ): Unit = if (orepl ne repl) {
+      def getBlankGapDelta(r: Replacement) =
+        if ((r ne null) && mergingBlanks(r)) -1 else 0
+      val next = if (orepl eq null) null else orepl.nextAppend
+      val node =
+        if (repl eq null) next
+        else {
+          repl.nextAppend = next
+          repl
+        }
+      if (prev eq null) tokens(idx) = node else prev.nextAppend = node
+      val delta = getSpanDelta(repl) - getSpanDelta(orepl)
+      val blankGapDelta = getBlankGapDelta(repl) - getBlankGapDelta(orepl)
+      spanShift += delta
+      blankGapId += blankGapDelta
+      if ((repl ne null) && (orepl ne null)) repl
+        .copySpanFrom(orepl, delta, blankGapDelta)
+    }
+
+    /** whether `repl` is still the head or an append of its entry */
+    def contains(repl: Replacement): Boolean = {
+      val idx = slotOf(repl.idx)
+      idx >= 0 && {
+        var x = tokens(idx)
+        while ((x ne null) && (x ne repl)) x = x.nextAppend
+        x ne null
+      }
+    }
+
+    private def append(repl: Replacement): Unit = {
       tokens.append(repl)
-      if (repl ne null) {
-        spanShift += repl.getSpanDelta
-        if (mergingBlanks(repl)) blankGapId -= 1
-        repl.copySpanFrom(this)
+      if (repl ne null) addSpan(repl)
+    }
+
+    private def addSpan(repl: Replacement): Unit = {
+      spanShift += repl.getSpanDelta
+      if (mergingBlanks(repl)) blankGapId -= 1
+      repl.copySpanFrom(this)
+    }
+
+    /** add `repl`, an `AppendAfter` built from `ft`, after the right of `ft` */
+    def appendOnRight(repl: Replacement)(implicit ft: FT): Unit = {
+      val ftIdx = ft.idx
+      if (repl.idx != ftIdx) throw Error
+        .InvariantViolated(ft)(s"appending after ${repl.idx} at $ftIdx")
+      val head = claimedRule(ftIdx)
+      if ((head eq null) || head.idx != ftIdx) {
+        claimed(ftIdx) = tokens.length
+        append(repl)
+      } else {
+        var last = head
+        while (last.nextAppend ne null) last = last.nextAppend
+        last.nextAppend = repl
+        addSpan(repl)
       }
     }
 
@@ -451,6 +519,8 @@ object FormatTokensRewrite {
               this(oidx) = repl.copy(ft = repl.ft.withIdx(rt.idx))
             case _ =>
           }
+        case _: ReplacementType.AppendAfter => throw Error
+            .InvariantViolated(repl.ft)(s"claiming an append at ${repl.idx}")
         case _ =>
       }
       justClaim(ft.idx)(repl)
@@ -572,8 +642,15 @@ object FormatTokensRewrite {
       blankGapId = other.blankGapId + gap
     }
 
+    /** the next append of the same entry; mutable, since the stack and the
+      * callbacks hold appends by identity while their regions are open
+      */
+    private[FormatTokensRewrite] var nextAppend: Replacement = null
+
     @inline
     def isRemove: Boolean = how eq ReplacementType.Remove
+    @inline
+    def isAppend: Boolean = how.isInstanceOf[ReplacementType.AppendAfter]
     @inline
     def idx: Int = ft.meta.idx
 
