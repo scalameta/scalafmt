@@ -95,7 +95,7 @@ class RedundantParens(implicit val ftoks: FormatTokens)
       session: Session,
       style: ScalafmtConfig,
   ): Replacement = ft.right match {
-    case _: T.LeftParen if okToReplace => removeToken
+    case _: T.LeftParen if okToReplace(insertedBraces = true) => removeToken
     case _ => null
   }
 
@@ -106,13 +106,29 @@ class RedundantParens(implicit val ftoks: FormatTokens)
   ): (Replacement, Replacement) =
     if (
       left.isRemove && RewriteTrailingCommas.checkIfPrevious &&
-      RedundantBraces.okCommentBeforeClose(ft)
+      RedundantBraces.okCommentBeforeClose(ft) && okInsertedBraces(left)
     ) (left, removeToken)
     else null
 
-  private def okToReplaceWithCount(numParens: Int, tree: Tree, lpOuter: FT)(
-      implicit style: ScalafmtConfig,
-  ): Boolean = tree match {
+  // recheck the removal against the braces that `insert` added to the match
+  private def okInsertedBraces(
+      left: Replacement,
+  )(implicit ft: FT, session: Session): Boolean = ft.meta.rightOwner match {
+    case t: Term.SelectMatch
+        if !hasBraces(t) &&
+          RemoveScala3OptionalBraces.isInsertEnabled(left.style) =>
+      val beforeMatch = ftoks.prev(ftoks.tokenBefore(t.casesBlock))
+      val insertedBraces = session.appendedOnRight(beforeMatch.idx) ne null
+      okToReplace(insertedBraces)(left.ft, left.style)
+    case _ => true
+  }
+
+  private def okToReplaceWithCount(
+      numParens: Int,
+      tree: Tree,
+      lpOuter: FT,
+      insertedBraces: Boolean,
+  )(implicit style: ScalafmtConfig): Boolean = tree match {
     case _: Lit.Unit => numParens >= 3
     case _: Member.Tuple => numParens >=
         (if (lpOuter.rightOwner.is[Member.SyntaxValuesClause]) 3 else 2)
@@ -157,19 +173,25 @@ class RedundantParens(implicit val ftoks: FormatTokens)
         case pia: Member.Infix => okToReplaceInfix(pia, t)
         case p: Tree.WithDeclTpe if p.decltpe eq t => okToReplaceDeclTpe(p, t)
         case p: Tree.WithDeclTpeOpt if p.decltpe.contains(t) => true
-        case _ => okToReplaceOther(t)
+        case _ => okToReplaceOther(t, insertedBraces)
       }
   }
 
-  private def okToReplaceOther(t: Tree): Boolean = t match {
+  private def okToReplaceOther(t: Tree, insertedBraces: Boolean)(implicit
+      style: ScalafmtConfig,
+  ): Boolean = t match {
     case _: Lit => t.tokens.length == 1 || !t.parent.is[Term.Ref]
     case _: Term.ApplyUnary => !t.parent.is[Term.Ref]
     case _: Member.Apply | _: Term.Interpolate | _: Term.PartialFunction => true
     case _: Term.SelectPostfix => false
     case _: Ref => true // Ref must be after SelectPostfix and ApplyUnary
-    case t: Term.SelectMatch => ftoks.getHead(t.casesBlock).left.is[T.LeftBrace]
+    case t: Term.SelectMatch => hasBraces(t) ||
+      insertedBraces && RemoveScala3OptionalBraces.isInsertEnabled
     case _ => false
   }
+
+  private def hasBraces(t: Term.SelectMatch): Boolean = ftoks
+    .getHead(t.casesBlock).left.is[T.LeftBrace]
 
   private def okToReplaceArgClause(
       ac: Member.ArgClause,
@@ -221,7 +243,13 @@ class RedundantParens(implicit val ftoks: FormatTokens)
     case _ => true
   }
 
-  private def okToReplace(implicit ft: FT, style: ScalafmtConfig): Boolean = {
+  /** @param insertedBraces
+    *   whether `insert` added braces to a braceless match; true if the outcome
+    *   of `insert` is not known yet
+    */
+  private def okToReplace(
+      insertedBraces: Boolean,
+  )(implicit ft: FT, style: ScalafmtConfig): Boolean = {
     // counts consecutive paren pairs starting with the given one as the innermost
     // the parens could belong to tree they are enclosing, or its parent
     @tailrec
@@ -233,7 +261,7 @@ class RedundantParens(implicit val ftoks: FormatTokens)
             ) => iter(ftoks.prev(prev), ftoks.next(next), cnt + 1)
         case _ => TreeOps
             .findEnclosedBetweenParens(lt.right, rt.left, ft.rightOwner)
-            .nnHas(okToReplaceWithCount(cnt, _, lt))
+            .nnHas(okToReplaceWithCount(cnt, _, lt, insertedBraces))
       }
 
     ftoks.matchingRightOrNull(ft).nnHas(iter(ft, _, 1))

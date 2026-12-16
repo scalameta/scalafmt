@@ -21,6 +21,9 @@ object RemoveScala3OptionalBraces extends FormatTokensRewrite.RuleFactory {
   override def enabled(implicit style: ScalafmtConfig): Boolean =
     style.dialect.allowSignificantIndentation && settings.enabled
 
+  def isInsertEnabled(implicit style: ScalafmtConfig): Boolean = enabled &&
+    settings.isInsertEnabled
+
   override def create(implicit ftoks: FormatTokens): FormatTokensRewrite.Rule =
     new RemoveScala3OptionalBraces
 
