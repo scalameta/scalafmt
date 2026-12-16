@@ -14506,17 +14506,12 @@ object a:
       case _ => bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
     ).toString
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,6 +1,6 @@
- object a {
--  def f = (x.match {
-+  def f = x.match {
-     case 1 => aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-     case _ => bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
--  }).toString
-+  }.toString
- }
+object a {
+  def f = x.match {
+    case 1 => aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    case _ => bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+  }.toString
+}
 <<< match in parens, two long cases, insert.span.min
 lineEndings = unix
 onTestFailure = "Mismatched delims"
@@ -16099,17 +16094,12 @@ object a:
       case 1 => aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
       case _ => bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb).toString
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,6 +1,6 @@
- object a {
--  def f = (x.match {
-+  def f = x.match {
-     case 1 => aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-     case _ => bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
--  }).toString
-+  }.toString
- }
+object a {
+  def f = x.match {
+    case 1 => aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    case _ => bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+  }.toString
+}
 <<< match with dot in braces in parens before a select, two long cases, the paren after the last case, RedundantParens, insert.span.min
 rewrite.rules = [RedundantParens]
 rewrite.scala3.optionalBraces.enabled = true

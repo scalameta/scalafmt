@@ -488,6 +488,14 @@ object FormatTokensRewrite {
       }
     }
 
+    /** the first append after the right of the FT at `ftIdx`, or null */
+    def appendedOnRight(ftIdx: Int): Replacement = {
+      val head = claimedRule(ftIdx)
+      if ((head eq null) || head.idx != ftIdx) null
+      else if (head.isAppend) head
+      else head.nextAppend
+    }
+
     def getClaimed(ftIdx: Int): (Int, Replacement) = {
       val x = slotOf(ftIdx)
       if (x < 0) null
