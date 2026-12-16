@@ -55,7 +55,12 @@ class FormatTokensRewrite(
       }
     }
 
-    getRewrittenTokens.foreach { repl =>
+    val rewrittenTokens = getRewrittenTokens
+    var repl: Replacement = null
+    while ({
+      repl = rewrittenTokens.next()
+      null ne repl
+    }) {
       val ft = repl.ft
       val idx = ft.meta.idx
       val ftOld = arr(idx)
@@ -159,7 +164,7 @@ class FormatTokensRewrite(
    *   a format:off anywhere between the two braces makes them non-optional
    * - for standalone tokens, simply invoke the rule and record any rewrites
    */
-  private def getRewrittenTokens: Iterable[Replacement] = {
+  private def getRewrittenTokens: Replacements = {
     implicit val session: Session = new Session(rules, arr)
     val tokens = session.tokens
     val leftDelimIndex = new mutable.ListBuffer[Int]()
@@ -170,7 +175,7 @@ class FormatTokensRewrite(
       implicit val style = if (formatOff) null else styleMap.at(ft.right)
 
       def applyRules: Int = session.applyRules(rules)
-      def afterRight(repl: Replacement, claimedIdx: => Int): Unit = {
+      def afterRight(repl: Replacement, claimedIdx: Int): Unit = {
         val fx = repl.afterRight
         if (fx >= 0) afterRightIdxStack.prepend((claimedIdx, fx))
       }
@@ -214,31 +219,38 @@ class FormatTokensRewrite(
 
       val ftAfterIdx = ft.idx + 1
       while (
-        afterRightIdxStack.headOption match {
-          case Some((leftIdx, `ftAfterIdx`)) =>
-            afterRightIdxStack.remove(0)
-            val left = tokens(leftIdx)
-            if (left ne null)
-              if (formatOff) session(leftIdx) = null
-              else {
-                val (ltRepl, rtRepl) = left.onRightOrNull(hasFormatOff = false)
-                session(leftIdx) = ltRepl
-                if (rtRepl ne null) {
-                  assert(rtRepl.how.isInstanceOf[ReplacementType.AppendAfter])
-                  session.append(rtRepl)
-                }
-              }
-            true
-          case _ => false
-        }
-      ) {}
+        afterRightIdxStack.nonEmpty && afterRightIdxStack.head._2 == ftAfterIdx
+      ) {
+        val leftIdx = afterRightIdxStack.remove(0)._1
+        val left = tokens(leftIdx)
+        if (left ne null)
+          if (formatOff) session(leftIdx) = null
+          else {
+            val (ltRepl, rtRepl) = left.onRightOrNull(hasFormatOff = false)
+            session(leftIdx) = ltRepl
+            if (rtRepl ne null) {
+              assert(rtRepl.how.isInstanceOf[ReplacementType.AppendAfter])
+              session.append(rtRepl)
+            }
+          }
+      }
 
       if (!formatOff) session.applyAppendRules(rules).nnFor { repl =>
         session.append(repl)
         afterRight(repl, tokens.length - 1)
       }
     }
-    tokens.filter(_ != null)
+    new Replacements {
+      private var idx = 0
+      def next(): Replacement = {
+        var repl: Replacement = null
+        while ((repl eq null) && idx < tokens.length) {
+          repl = tokens(idx)
+          idx += 1
+        }
+        repl
+      }
+    }
   }
 
 }
@@ -273,7 +285,7 @@ object FormatTokensRewrite {
     ): Replacement = removeToken(Nil)
 
     protected final def removeToken(
-        claim: Iterable[Int] = Nil,
+        claim: List[Int] = Nil,
     )(implicit ft: FT, style: ScalafmtConfig): Replacement =
       Replacement(this, ft, ReplacementType.Remove, style, claim)
 
@@ -283,7 +295,7 @@ object FormatTokensRewrite {
     protected final def replaceToken(
         text: String,
         owner: Tree = null,
-        claim: Iterable[Int] = Nil,
+        claim: List[Int] = Nil,
         rtype: ReplacementType = ReplacementType.Replace,
         afterRight: Int = -1,
     )(tok: T)(implicit ft: FT, style: ScalafmtConfig): Replacement = {
@@ -296,7 +308,7 @@ object FormatTokensRewrite {
     protected final def replaceTokenBy(
         text: String,
         owner: Tree = null,
-        claim: Iterable[Int] = Nil,
+        claim: List[Int] = Nil,
         rtype: ReplacementType = ReplacementType.Replace,
     )(f: T => T)(implicit ft: FT, style: ScalafmtConfig): Replacement =
       replaceToken(text, owner, claim, rtype)(f(ft.right))
@@ -361,7 +373,8 @@ object FormatTokensRewrite {
 
     private implicit val implicitSession: Session = this
     // map FT index to index in tokens below
-    private val claimed = new mutable.HashMap[Int, Int]()
+    private val claimed = new Array[Int](arr.length)
+    java.util.Arrays.fill(claimed, -1)
     private[FormatTokensRewrite] val tokens =
       new mutable.ArrayBuffer[Replacement]()
     private[FormatTokensRewrite] var maxClaimed = -1
@@ -379,6 +392,9 @@ object FormatTokensRewrite {
 
     private def mergingBlanks(repl: Replacement) = repl.isRemove && arr(repl.idx)
       .hasBlankLine && arr(repl.idx + 1).hasBlankLine
+
+    private def slotOf(ftIdx: Int): Int =
+      if (ftIdx < 0 || ftIdx >= claimed.length) -1 else claimed(ftIdx)
 
     def update(idx: Int, repl: Replacement): Unit = {
       def getBlankGapDelta(r: Replacement) =
@@ -404,12 +420,14 @@ object FormatTokensRewrite {
       }
     }
 
-    def getClaimed(ftIdx: Int): (Int, Replacement) = claimed.get(ftIdx) match {
-      case Some(x) =>
+    def getClaimed(ftIdx: Int): (Int, Replacement) = {
+      val x = slotOf(ftIdx)
+      if (x < 0) null
+      else {
         val repl = tokens(x)
         val ok = (repl eq null) || repl.idx == ftIdx
         if (ok) (x, repl) else null
-      case _ => null
+      }
     }
 
     @inline
@@ -419,9 +437,9 @@ object FormatTokensRewrite {
     def claimedRuleOnLeft(ft: FT): Replacement = claimedRule(ft.meta.idx - 1)
 
     @inline
-    def claimedRule(ftIdx: Int): Replacement = claimed.get(ftIdx) match {
-      case Some(idx) => tokens(idx)
-      case _ => null
+    def claimedRule(ftIdx: Int): Replacement = {
+      val idx = slotOf(ftIdx)
+      if (idx < 0) null else tokens(idx)
     }
 
     @inline
@@ -441,8 +459,8 @@ object FormatTokensRewrite {
     private def justClaim(ftIdx: Int)(repl: Replacement): Int = {
       advanceSpanTo(ftIdx)
       val idx = tokens.length
-      val claimedIdx = claimed.getOrElseUpdate(ftIdx, idx)
-      val preClaimed = claimedIdx < idx
+      val claimedIdx = claimed(ftIdx)
+      val preClaimed = claimedIdx >= 0
       if (
         preClaimed && {
           val oldrepl = tokens(claimedIdx)
@@ -454,7 +472,7 @@ object FormatTokensRewrite {
       } else {
         require(ftIdx > maxClaimed, s"claiming token at $ftIdx <= $maxClaimed")
         maxClaimed = ftIdx
-        if (preClaimed) claimed.update(ftIdx, idx)
+        claimed(ftIdx) = idx
         append(repl)
         idx
       }
@@ -468,7 +486,12 @@ object FormatTokensRewrite {
         if (repl eq null) -1
         else {
           val idx = claim(repl)
-          repl.claim.foreach(claimed.getOrElseUpdate(_, idx))
+          var xs = repl.claim
+          while (xs.nonEmpty) {
+            val x = xs.head
+            if (claimed(x) < 0) claimed(x) = idx
+            xs = xs.tail
+          }
           idx
         }
       } else -1
@@ -540,7 +563,7 @@ object FormatTokensRewrite {
       how: ReplacementType,
       style: ScalafmtConfig,
       // list of FT indices, with the claimed token on the **right**
-      claim: Iterable[Int] = Nil,
+      claim: List[Int] = Nil,
       afterRight: Int = -1,
   ) extends WithSpan {
     def getSpanDelta(implicit session: Session): Int = how.getSpanDelta(ft)
@@ -578,6 +601,10 @@ object FormatTokensRewrite {
       session(leftIdx) = ltRepl
       session.claim(rtRepl)
     }
+  }
+
+  private[rewrite] trait Replacements {
+    def next(): Replacement // null when done
   }
 
   private[rewrite] sealed trait ReplacementType {
