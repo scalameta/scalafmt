@@ -871,15 +871,17 @@ object OptionalBraces {
 
   private def isThenPWithOptionalBraces(
       tree: Term.If,
-  )(implicit ftoks: FormatTokens): Boolean = {
+  )(implicit ftoks: FormatTokens, rewrites: Rewrites): Boolean = {
     import ftoks.*
     val thenp = tree.thenp
     val before = tokenJustBeforeWithBraces(thenp)
-    prevNonComment(before).left match {
+    // a rule may have turned `)` into `then`, or removed the `{` of `thenp`
+    rewrites.rewrittenOnLeft(prevNonComment(before)).nnMap(_.left) match {
       case _: T.KwThen => true
       case _: T.LeftBrace => false
       case _ => !isTreeSingleExpr(thenp) &&
-        (!before.right.is[T.LeftBrace] || {
+        (!rewrites.rewrittenOnLeft(next(before))
+          .nnHas(_.left.is[T.LeftBrace]) || {
           val m = matchingRightOrNull(before)
           (m ne null) && m.left.end < thenp.endOffset
         })
@@ -889,7 +891,7 @@ object OptionalBraces {
   @tailrec
   private def isElsePWithOptionalBraces(
       tree: Term.If,
-  )(implicit ftoks: FormatTokens): Boolean = {
+  )(implicit ftoks: FormatTokens, rewrites: Rewrites): Boolean = {
     val elsep = tree.elsep
     !ftoks.tokenJustBeforeWithBraces(elsep).right.is[T.LeftBrace] &&
     (elsep match {

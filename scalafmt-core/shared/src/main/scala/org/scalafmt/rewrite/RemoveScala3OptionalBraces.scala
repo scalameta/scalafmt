@@ -116,10 +116,8 @@ private class RemoveScala3OptionalBraces(implicit val ftoks: FormatTokens)
       session: Session,
       style: ScalafmtConfig,
   ): (OptionalBraces, FT, Boolean) = {
-    val r = session.claimedRule(ft.idx - 1)
-    val leftFt =
-      if ((null eq r) || (r.how ne ReplacementType.Replace)) null
-      else ft.copy(left = r.ft.left)
+    // a replacement may change the owner, such as `do` of a `for`
+    val leftFt = session.rewrittenOnLeft(ft)
     OptionalBraces
       .getWithBrace(if (leftFt eq null) ft else leftFt, nextFt, session)
   }
