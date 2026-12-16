@@ -357,7 +357,7 @@ object FormatTokensRewrite {
   }
 
   private[rewrite] class Session(rules: Seq[Rule], arr: Array[FT])
-      extends WithSpan {
+      extends WithSpan with OptionalBraces.Rewrites {
 
     private implicit val implicitSession: Session = this
     // map FT index to index in tokens below
@@ -518,6 +518,19 @@ object FormatTokensRewrite {
 
     def isRemovedOnLeft(x: FT, ok: Boolean): Boolean = isRemovedOnLeftOpt(x)
       .getBoolean(!ok) == ok
+
+    def rewrittenOnLeft(ft: FT): FT = {
+      val ftIdx = ft.meta.idx - 1
+      val repl = claimedRule(ftIdx)
+      if ((repl eq null) || repl.idx != ftIdx) ft
+      else if (repl.isRemove) null
+      else if (repl.how ne ReplacementType.Replace) ft
+      else {
+        val rft = repl.ft
+        if (rft.right eq ft.left) ft
+        else ft.copy(left = rft.right, meta = ft.meta.copy(left = rft.meta.right))
+      }
+    }
 
   }
 
