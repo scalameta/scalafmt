@@ -351,23 +351,26 @@ object OptionalBraces {
         t.parent match {
           case Some(p: Term.For) =>
             val body = p.body
+            def getBlockSplits(indent: Int) = {
+              val ss = getSplits(body, true, indentOpt = indent)
+              /* match the cost of a single-expression body (`checkComment`);
+               * at 0, the enumerators would stay on the line of `{` */
+              if (ftoks.isAttachedCommentThenBreak(ft)) ss.penalize(1) else ss
+            }
             def createImpl(indent: Int) = new OptionalBraces {
               def owner: Tree = p
               def block: Tree = body
-              def splits = {
-                val ss = getSplits(body, true, indentOpt = indent)
-                /* match the cost of a single-expression body (`checkComment`);
-                 * at 0, the enumerators would stay on the line of `{` */
-                if (ftoks.isAttachedCommentThenBreak(ft)) ss.penalize(1) else ss
-              }
+              def splits = getBlockSplits(indent)
             }
             // no region for a single expression: its own splits have the indent
-            if (!isTreeSingleExpr(body)) createImpl(-1)
-            else body match {
-              case b: Term.Block if {
-                    val x = ftoks.getLastNotTrailingComment(b)
-                    (x ne null) && x.isLeft
-                  } => createImpl(style.indent.main)
+            body match {
+              case b: Term.Block =>
+                if (!isTreeSingleExpr(b)) createImpl(-1)
+                else {
+                  val x = ftoks.getLastNotTrailingComment(b)
+                  if ((null eq x) || x.isRight) null
+                  else createImpl(style.indent.main)
+                }
               case _ => null
             }
           case _ => null
