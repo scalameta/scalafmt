@@ -26,6 +26,12 @@ object Error {
         pos
           .formatMessage("error", "Unable to format file due to bug in scalafmt"),
       )
+  case class InvariantViolated(pos: Position, msg: String)
+      extends Error(pos.formatMessage("error", s"Bug in scalafmt: $msg"))
+  object InvariantViolated {
+    def apply(ft: FT)(msg: String): InvariantViolated =
+      InvariantViolated(ft.right.pos, msg)
+  }
   case class CantFindDefnToken(what: String, tree: Tree)
       extends Error(s"Expected keyword of type $what in tree $tree")
 
