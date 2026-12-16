@@ -31,8 +31,15 @@ class RemoveSemicolons(implicit val ftoks: FormatTokens)
     val skip = ft.right.is[T.Semicolon] &&
       (ft.rightOwner match {
         case t: Term.EnumeratorsBlock => t.enums.lengthCompare(1) == 0 ||
-          ftoks.nextNonCommentAfter(ft).right.is[T.KwIf] ||
-          !ftoks.isEnclosedWithinParens(t)
+          ftoks.nextNonCommentAfter(ft).right.is[T.KwIf] || {
+            val head = ftoks.getHead(t)
+            val last = ftoks.getLastNonTrivial(t)
+            (ftoks.getClosingIfWithinParens(last)(head) eq null) || {
+              // a rule may have removed the parens or replaced them with braces
+              val lp = session.rewrittenOnLeft(head)
+              (lp eq null) || !lp.left.is[T.LeftParen]
+            }
+          }
         case _: Tree.Block | _: Case => true
         case _ => false
       })
