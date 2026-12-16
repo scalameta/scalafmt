@@ -2266,7 +2266,9 @@ object SplitsAfterMatch extends Splits {
   ): Seq[Split] = {
     import fo.*, tokens.*, ft.*
     if (!leftOwner.is[Term.Name]) { // exclude end marker
-      val indentLen = cfg.indent.matchSite.fold(0)(_ - cfg.indent.main)
+      val indentMatchSite = cfg.indent.matchSite
+      val indentLen =
+        if (indentMatchSite < 0) 0 else indentMatchSite - cfg.indent.main
       def expire = getLastNonTrivial(leftOwner) // should be rbrace
       Seq(Split(Space, 0).withIndent(indentLen, expire, ExpiresOn.Before))
     } else Nil
