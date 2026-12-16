@@ -117,10 +117,11 @@ private class RemoveScala3OptionalBraces(implicit val ftoks: FormatTokens)
       style: ScalafmtConfig,
   ): (OptionalBraces, FT, Boolean) = {
     val r = session.claimedRule(ft.idx - 1)
-    val left =
-      if ((r ne null) && (r.how eq ReplacementType.Replace)) r.ft.left else null
+    val leftFt =
+      if ((null eq r) || (r.how ne ReplacementType.Replace)) null
+      else ft.copy(left = r.ft.left)
     OptionalBraces
-      .getWithBrace(if (left eq null) ft else ft.copy(left = left), nextFt)
+      .getWithBrace(if (leftFt eq null) ft else leftFt, nextFt, session)
   }
 
   private def insertOnToken(replaceOpener: Boolean)(implicit

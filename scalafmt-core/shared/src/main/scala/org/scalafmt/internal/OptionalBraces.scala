@@ -23,11 +23,30 @@ abstract class OptionalBraces {
 
 object OptionalBraces {
 
+  trait Rewrites {
+
+    /** `ft` with the rewrite's replacement of `ft.left`, or null if the rewrite
+      * removed `ft.left`
+      */
+    def rewrittenOnLeft(ft: FT): FT
+
+  }
+
+  object Rewrites {
+
+    /** the tokens themselves, outside a rewrite */
+    object Source extends Rewrites {
+      def rewrittenOnLeft(ft: FT): FT = ft
+    }
+
+  }
+
   private trait Factory {
     def create(nft: FT)(implicit
         style: ScalafmtConfig,
         ft: FT,
         ftoks: FormatTokens,
+        rewrites: Rewrites,
     ): OptionalBraces
   }
 
@@ -36,7 +55,11 @@ object OptionalBraces {
   // )  }  =  =>  ?=>  <-  catch  do  else  finally  for
   // if  match  return  then  throw  try  while  yield
 
-  def getWithBrace(ft: FT, nextFt: FT = null)(implicit
+  def getWithBrace(
+      ft: FT,
+      nextFt: FT = null,
+      rewrites: Rewrites = Rewrites.Source,
+  )(implicit
       style: ScalafmtConfig,
       ftoks: FormatTokens,
   ): (OptionalBraces, FT, Boolean) = {
@@ -66,6 +89,7 @@ object OptionalBraces {
     if (impl eq null) null
     else {
       implicit val ift: FT = ft
+      implicit val irewrites: Rewrites = rewrites
       val nft = if (nextFt ne null) nextFt else ftoks.nextNonComment(ft)
       impl.create(nft).nnMap { ob =>
         val skip = nft.right.is[T.LeftBrace] && nft.meta.rightOwner == ob.block
@@ -93,7 +117,7 @@ object OptionalBraces {
   def getAfterColon(
       ft: FT,
   )(implicit style: ScalafmtConfig, ftoks: FormatTokens): OptionalBraces =
-    ColonEolImpl.create(ft)(style, ft, ftoks)
+    ColonEolImpl.create(ft)(style, ft, ftoks, Rewrites.Source)
 
   private def getSplits(
       tree: Tree,
@@ -150,6 +174,7 @@ object OptionalBraces {
         style: ScalafmtConfig,
         ft: FT,
         ftoks: FormatTokens,
+        rewrites: Rewrites,
     ): OptionalBraces = {
       import ftoks.*
       val lo = ft.meta.leftOwner
@@ -254,6 +279,7 @@ object OptionalBraces {
         style: ScalafmtConfig,
         ft: FT,
         ftoks: FormatTokens,
+        rewrites: Rewrites,
     ): OptionalBraces = {
       val lo = ft.meta.leftOwner
       def createImpl(tb: Tree.Block, ownerOpt: => Tree) =
@@ -279,6 +305,7 @@ object OptionalBraces {
         style: ScalafmtConfig,
         ft: FT,
         ftoks: FormatTokens,
+        rewrites: Rewrites,
     ): OptionalBraces = {
       val leftOwner = ft.meta.leftOwner
       findTreeWithParentSimple(nft.meta.rightOwner)(_ eq leftOwner) match {
@@ -296,6 +323,7 @@ object OptionalBraces {
         style: ScalafmtConfig,
         ft: FT,
         ftoks: FormatTokens,
+        rewrites: Rewrites,
     ): OptionalBraces = {
       import ftoks.*
       def createImpl[A <: Tree](ownerTree: A, blockTree: Tree)(
@@ -346,6 +374,7 @@ object OptionalBraces {
         style: ScalafmtConfig,
         ft: FT,
         ftoks: FormatTokens,
+        rewrites: Rewrites,
     ): OptionalBraces = ft.meta.leftOwner match {
       case t: Term.EnumeratorsBlock if !nft.right.is[T.KwDo] =>
         t.parent match {
@@ -382,6 +411,7 @@ object OptionalBraces {
         style: ScalafmtConfig,
         ft: FT,
         ftoks: FormatTokens,
+        rewrites: Rewrites,
     ): OptionalBraces = ft.meta.leftOwner match {
       case t: Case => // unsupported except for right brace, or when ends in comment
         new OptionalBraces {
@@ -408,6 +438,7 @@ object OptionalBraces {
         style: ScalafmtConfig,
         ft: FT,
         ftoks: FormatTokens,
+        rewrites: Rewrites,
     ): OptionalBraces = ft.leftOwner match {
       case t: Term.FunctionLike => FunctionArrowImpl.get(t)
       case _ => BlockImpl.create(nft)
@@ -443,6 +474,7 @@ object OptionalBraces {
         style: ScalafmtConfig,
         ft: FT,
         ftoks: FormatTokens,
+        rewrites: Rewrites,
     ): OptionalBraces = ft.meta.leftOwner match {
       case t @ Tree.WithEnums(x) if isSeqMulti(x) =>
         WithStats(nft, x.head, x.last, t, nlOnly = false)
@@ -455,6 +487,7 @@ object OptionalBraces {
         style: ScalafmtConfig,
         ft: FT,
         ftoks: FormatTokens,
+        rewrites: Rewrites,
     ): OptionalBraces = ft.meta.leftOwner match {
       case t: Term.While => t.expr match {
           case b: Term.Block
@@ -480,6 +513,7 @@ object OptionalBraces {
         style: ScalafmtConfig,
         ft: FT,
         ftoks: FormatTokens,
+        rewrites: Rewrites,
     ): OptionalBraces = {
       val lo = ft.meta.leftOwner
       def createImpl(body: Tree) = new OptionalBraces {
@@ -499,6 +533,7 @@ object OptionalBraces {
         style: ScalafmtConfig,
         ft: FT,
         ftoks: FormatTokens,
+        rewrites: Rewrites,
     ): OptionalBraces = ft.meta.leftOwner match {
       case t: Ctor.Secondary =>
         if (t.body.stats.isEmpty) null
@@ -520,6 +555,7 @@ object OptionalBraces {
         style: ScalafmtConfig,
         ft: FT,
         ftoks: FormatTokens,
+        rewrites: Rewrites,
     ): OptionalBraces = {
       val lo = ft.meta.leftOwner
       def createImpl(expr: Term, finallyp: Option[Term], usesOB: => Boolean) =
@@ -551,6 +587,7 @@ object OptionalBraces {
         style: ScalafmtConfig,
         ft: FT,
         ftoks: FormatTokens,
+        rewrites: Rewrites,
     ): OptionalBraces = ft.meta.leftOwner match {
       case t: Term.Try => t.catchClause match {
           case Some(cb: Term.CasesBlock) =>
@@ -590,6 +627,7 @@ object OptionalBraces {
         style: ScalafmtConfig,
         ft: FT,
         ftoks: FormatTokens,
+        rewrites: Rewrites,
     ): OptionalBraces = {
       val lo = ft.meta.leftOwner
       def createImpl(usingOB: => Boolean)(finallyExpr: Tree) = {
@@ -624,6 +662,7 @@ object OptionalBraces {
         style: ScalafmtConfig,
         ft: FT,
         ftoks: FormatTokens,
+        rewrites: Rewrites,
     ): OptionalBraces = ft.meta.leftOwner match {
       case t @ Tree.WithCasesBlock(x) => WithStats
           .fromStats(nft, x.cases, t, t, indentOpt = style.indent.matchSite)
@@ -636,6 +675,7 @@ object OptionalBraces {
         style: ScalafmtConfig,
         ft: FT,
         ftoks: FormatTokens,
+        rewrites: Rewrites,
     ): OptionalBraces = ft.meta.leftOwner match {
       case t: Term.If => new OptionalBraces {
           def owner: Tree = t
@@ -651,6 +691,7 @@ object OptionalBraces {
         style: ScalafmtConfig,
         ft: FT,
         ftoks: FormatTokens,
+        rewrites: Rewrites,
     ): OptionalBraces = ft.meta.leftOwner match {
       case t: Term.If => t.cond match {
           case b: Term.Block
@@ -676,6 +717,7 @@ object OptionalBraces {
         style: ScalafmtConfig,
         ft: FT,
         ftoks: FormatTokens,
+        rewrites: Rewrites,
     ): OptionalBraces = ft.meta.leftOwner match {
       case t: Term.If =>
         val forceNL = getTreeSingleExpr(t.elsep) match {
