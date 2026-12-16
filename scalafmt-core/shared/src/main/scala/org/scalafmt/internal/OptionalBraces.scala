@@ -99,7 +99,7 @@ object OptionalBraces {
       tree: Tree,
       forceNL: Boolean,
       danglingKeyword: Boolean = true,
-      indentOpt: Option[Int] = None,
+      indentOpt: Int = -1,
       forceNLIfTrailingStandaloneComments: Boolean = true,
       nlModOpt: NewlineT = null,
   )(implicit
@@ -129,7 +129,8 @@ object OptionalBraces {
       if (!couldBeTucked) decideNewlinesOnlyAfterClose(close)
       else decideNewlinesOnlyAfterToken(rank = 1, ifAny = true)(close)
     }
-    val indentLen = indentOpt.getOrElse(style.indent.getSignificant)
+    val indentLen =
+      if (indentOpt >= 0) indentOpt else style.indent.getSignificant
     val indent = Indent(indentLen, close, ExpiresOn.After)
     def nlOnly = forceNLIfTrailingStandaloneComments &&
       slbExpire.right.is[T.Comment] && slbExpire.idx < close.idx
@@ -208,23 +209,22 @@ object OptionalBraces {
           Split(Space, 0).withSingleLine(afterArrow).andPolicy(policy)
         }
       }
-      val indent = ac.parent match {
-        case Some(p: Term.Apply) =>
-          @tailrec
-          def isSelect(ma: Member.Apply): Boolean = ma.fun match {
-            case x: Member.Apply => isSelect(x)
-            case x => x.is[Term.Select]
-          }
-          val ok =
-            (style.getFewerBraces() match {
-              case Indents.FewerBraces.never => true
-              case Indents.FewerBraces.always => false
-              case Indents.FewerBraces.beforeSelect => !p.parent.is[Term.Select]
-            }) || isSelect(p)
-          if (ok) None // select is taken care off elsewhere
-          else Some(style.indent.main + style.indent.getSignificant)
-        case _ => None
+      @tailrec
+      def isSelect(ma: Member.Apply): Boolean = ma.fun match {
+        case x: Member.Apply => isSelect(x)
+        case x => x.is[Term.Select]
       }
+      val useIndent = ac.parent match {
+        case Some(p: Term.Apply) =>
+          (style.getFewerBraces() match {
+            case Indents.FewerBraces.never => false
+            case Indents.FewerBraces.always => true
+            case Indents.FewerBraces.beforeSelect => p.parent.is[Term.Select]
+          }) && !isSelect(p) // select is taken care off elsewhere
+        case _ => false
+      }
+      val indent =
+        if (useIndent) style.indent.main + style.indent.getSignificant else -1
       new OptionalBraces {
         def owner = ac.parentOrNull
         def block: Tree = ac
@@ -312,7 +312,7 @@ object OptionalBraces {
             if (!isTreeSingleExpr(t)) getSplits(t, forceNL = true)
             // the block exists only for the comment line; indent as without it
             else if (getLastNotTrailingComment(t).nnHas(_.isLeft))
-              getSplits(t, forceNL = true, indentOpt = Some(style.indent.main))
+              getSplits(t, forceNL = true, indentOpt = style.indent.main)
             else Nil
           case _ => Nil
         })
@@ -351,7 +351,7 @@ object OptionalBraces {
         t.parent match {
           case Some(p: Term.For) =>
             val body = p.body
-            def createImpl(indent: Option[Int]) = new OptionalBraces {
+            def createImpl(indent: Int) = new OptionalBraces {
               def owner: Tree = p
               def block: Tree = body
               def splits = {
@@ -362,12 +362,12 @@ object OptionalBraces {
               }
             }
             // no region for a single expression: its own splits have the indent
-            if (!isTreeSingleExpr(body)) createImpl(None)
+            if (!isTreeSingleExpr(body)) createImpl(-1)
             else body match {
               case b: Term.Block if {
                     val x = ftoks.getLastNotTrailingComment(b)
                     (x ne null) && x.isLeft
-                  } => createImpl(Some(style.indent.main))
+                  } => createImpl(style.indent.main)
               case _ => null
             }
           case _ => null
@@ -624,9 +624,8 @@ object OptionalBraces {
         ft: FT,
         ftoks: FormatTokens,
     ): OptionalBraces = ft.meta.leftOwner match {
-      case t @ Tree.WithCasesBlock(x) =>
-        val ind = style.indent.matchSite
-        WithStats.fromStats(nft, x.cases, t, t, indentOpt = ind)
+      case t @ Tree.WithCasesBlock(x) => WithStats
+          .fromStats(nft, x.cases, t, t, indentOpt = style.indent.matchSite)
       case _ => null
     }
   }
@@ -760,7 +759,7 @@ object OptionalBraces {
       body: Tree,
       val owner: Tree,
       nlOnly: Boolean,
-      indentOpt: Option[Int],
+      indentOpt: Int,
   )(implicit
       fileLine: FileLine,
       style: ScalafmtConfig,
@@ -781,7 +780,7 @@ object OptionalBraces {
         body: => Tree,
         owner: => Tree,
         nlOnly: Boolean = true,
-        indentOpt: Option[Int] = None,
+        indentOpt: Int = -1,
     )(implicit
         fileLine: FileLine,
         style: ScalafmtConfig,
@@ -798,7 +797,7 @@ object OptionalBraces {
         body: => Tree,
         owner: => Tree,
         nlOnly: Boolean = true,
-        indentOpt: Option[Int] = None,
+        indentOpt: Int = -1,
     )(implicit
         fileLine: FileLine,
         style: ScalafmtConfig,

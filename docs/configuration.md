@@ -519,7 +519,7 @@ class A(
 
 > Since v3.4.4.
 
-If set, applies custom indentation to `case` clauses in `match` expressions.
+If non-negative, applies custom indentation to `case` clauses in `match` expressions.
 
 ```scala mdoc:defaults
 indent.matchSite

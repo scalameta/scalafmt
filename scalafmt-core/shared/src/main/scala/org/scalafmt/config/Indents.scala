@@ -41,7 +41,7 @@ case class Indents(
     private[config] val defnSite: Int = 4,
     binPackDefnSite: Option[Int] = None,
     caseSite: Int = 4,
-    matchSite: Option[Int] = None,
+    matchSite: Int = -1,
     private[config] val ctorSite: Option[Int] = None,
     extraBeforeOpenParenDefnSite: Int = 0,
     relativeToLhsLastLine: Seq[Indents.RelativeToLhs] = Nil,
