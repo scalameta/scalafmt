@@ -14,6 +14,11 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  SBT_OPTS: -Dsbt.override.build.repos=true -Dsbt.repository.config=${{ github.workspace }}/.github/sbt-repositories
+  # the same chain for coursier outside sbt, such as scalafmt-dynamic
+  COURSIER_REPOSITORIES: ivy2Local|https://maven-central.storage-download.googleapis.com/maven2|central
+
 # ─────────────────────────────────────────────────────────────────────────
 # One definition, two views. The five `w*` jobs carry the whole PR gate as
 # ~11-min balanced buckets and have NO event guard, so they run on both
