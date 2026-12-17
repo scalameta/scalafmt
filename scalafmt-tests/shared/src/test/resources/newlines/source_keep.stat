@@ -19329,3 +19329,35 @@ object a:
   for (x <- xs)
     yield x
   for (x <- xs) yield x
+<<< Scala 2: `return`, value on the next line, a comment line after the value
+object a {
+  def f: Boolean =
+    return
+      s != c
+      // c
+}
+>>>
+object a {
+  def f: Boolean =
+    return
+  s != c
+  // c
+}
+<<< braced one-stat block in parentheses, a comment line after its stat
+object a {
+  val x =
+    ({
+      if (c) a
+      else b
+      // c
+    })
+}
+>>>
+object a {
+  val x =
+    ({
+      if (c) a
+      else b
+      // c
+    })
+}

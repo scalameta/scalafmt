@@ -4074,3 +4074,74 @@ object a:
      try a
      // c0
      finally s != c && s.p && s.q
+<<< colon argument with a sole `if` stat, after a long signature
+maxColumn = 80
+===
+object a:
+  private def allInheritedOverriddenSymbols(sym: Symbol)(using Context): List[Symbol] =
+    locally:
+      if (!sym.owner.isClass) Nil
+      else sym.allOverriddenSymbols.toList.filter(_ != NoSymbol) //TODO: could also be `sym.owner.allOverrid..`
+>>>
+object a:
+   private def allInheritedOverriddenSymbols(
+       sym: Symbol
+   )(using Context): List[Symbol] = locally:
+      if (!sym.owner.isClass) Nil
+      else sym.allOverriddenSymbols.toList
+        .filter(_ != NoSymbol) // TODO: could also be `sym.owner.allOverrid..`
+<<< colon argument with a sole `if` stat
+maxColumn = 80
+===
+object a:
+  def f(sym: Symbol): List[Symbol] =
+    locally:
+      if (!sym.owner.isClass) Nil
+      else sym.allOverriddenSymbols.toList.filter(_ != NoSymbol) //TODO: could also be `sym.owner.allOverrid..`
+>>>
+object a:
+   def f(sym: Symbol): List[Symbol] = locally:
+      if (!sym.owner.isClass) Nil
+      else sym.allOverriddenSymbols.toList
+        .filter(_ != NoSymbol) // TODO: could also be `sym.owner.allOverrid..`
+<<< colon argument with a sole `if` stat, after a long signature, inserting braces
+maxColumn = 80
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+object a:
+  private def allInheritedOverriddenSymbols(sym: Symbol)(using Context): List[Symbol] =
+    locally:
+      if (!sym.owner.isClass) Nil
+      else sym.allOverriddenSymbols.toList.filter(_ != NoSymbol) //TODO: could also be `sym.owner.allOverrid..`
+>>>
+object a {
+  private def allInheritedOverriddenSymbols(
+      sym: Symbol
+  )(using Context): List[Symbol] = locally {
+    if (!sym.owner.isClass) Nil
+    else sym.allOverriddenSymbols.toList
+      .filter(_ != NoSymbol) // TODO: could also be `sym.owner.allOverrid..`
+  }
+}
+<<< braced argument with a sole `if` stat, after a long signature, inserting braces
+maxColumn = 80
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+object a:
+  private def allInheritedOverriddenSymbols(sym: Symbol)(using Context): List[Symbol] =
+    locally {
+      if (!sym.owner.isClass) Nil
+      else sym.allOverriddenSymbols.toList.filter(_ != NoSymbol) //TODO: could also be `sym.owner.allOverrid..`
+    }
+>>>
+object a {
+  private def allInheritedOverriddenSymbols(
+      sym: Symbol
+  )(using Context): List[Symbol] = locally {
+    if (!sym.owner.isClass) Nil
+    else sym.allOverriddenSymbols.toList
+      .filter(_ != NoSymbol) // TODO: could also be `sym.owner.allOverrid..`
+  }
+}
