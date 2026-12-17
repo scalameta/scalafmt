@@ -41,6 +41,8 @@ case class FormatToken(left: T, right: T, meta: FT.Meta) {
   def inside(range: Set[Range]): Boolean =
     if (range.isEmpty) true else range.exists(_.contains(right.pos.endLine))
 
+  def withBetween(bw: Array[T]): FormatToken =
+    copy(meta = meta.copy(between = bw))
   def between = meta.between
   lazy val newlinesBetween: Int = {
     val nl = meta.newlinesBetween
