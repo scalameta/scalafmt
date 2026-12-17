@@ -20363,3 +20363,16 @@ object a:
     yield x
   for (x <- xs)
     yield x
+<<< Scala 2: `return`, value on the next line, a comment line after the value
+object a {
+  def f: Boolean =
+    return
+      s != c
+      // c
+}
+>>>
+object a {
+  def f: Boolean = return
+  s != c
+  // c
+}

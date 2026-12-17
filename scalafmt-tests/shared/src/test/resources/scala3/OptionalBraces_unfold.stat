@@ -18596,3 +18596,147 @@ object a {
       }
     }
 }
+<<< `return`, value on the next line, a comment line after the value
+object a:
+  def f: Boolean =
+    return
+      s != c
+      // c
+>>>
+object a:
+   def f: Boolean = return s != c
+   // c
+<<< `return` in a block, value on the next line, a comment line after the value
+object a:
+  def f: Boolean =
+    g()
+    return
+      s != c
+      // c
+    h()
+>>>
+object a:
+   def f: Boolean =
+      g()
+      return s != c
+      // c
+      h()
+<<< `return`, value on the next line
+object a:
+  def f: Boolean =
+    return
+      s != c
+>>>
+object a:
+   def f: Boolean = return s != c
+<<< `return`, value on the next line, a comment line at the indent of `return`
+object a:
+  def f: Boolean =
+    return
+      s != c
+    // c
+>>>
+object a:
+   def f: Boolean = return s != c
+   // c
+<<< `return` in a block, value on the next line
+object a:
+  def f: Boolean =
+    g()
+    return
+      s != c
+    h()
+>>>
+object a:
+   def f: Boolean =
+      g()
+      return s != c
+      h()
+<<< `then` and `else`, value on the next line, a comment line after it, after a long line
+maxColumn = 80
+===
+object a:
+  def f(sym: Symbol)(using Context): List[Symbol] =
+    if !sym.owner.isClass && sym.allOverriddenSymbols.toList.exists(_ != NoSymbol) then
+      sym.allOverriddenSymbols.toList.filter(_ != NoSymbol)
+      // c
+    else
+      sym.owner.ancestors.map(sym.overriddenSymbol).filter(_ != NoSymbol)
+      // d
+>>>
+object a:
+   def f(sym: Symbol)(using Context): List[Symbol] =
+     if !sym.owner.isClass &&
+        sym.allOverriddenSymbols.toList.exists(_ != NoSymbol)
+     then
+        sym.allOverriddenSymbols.toList.filter(_ != NoSymbol)
+        // c
+     else
+        sym.owner.ancestors.map(sym.overriddenSymbol).filter(_ != NoSymbol)
+        // d
+<<< `<-` in a middle enumerator, value on the next line, a comment line after it, after a long line
+maxColumn = 80
+===
+object a:
+  def f(sym: Symbol)(using Context): List[Symbol] =
+    for
+      x <- sym.allOverriddenSymbols.toList.filter(_ != NoSymbol).flatMap(_.owner.ancestors)
+      y <-
+        x.allOverriddenSymbols.toList.filter(_ != NoSymbol)
+        // c
+      z <- y.owner.ancestors
+    yield z
+>>>
+object a:
+   def f(sym: Symbol)(using Context): List[Symbol] =
+     for
+        x <- sym
+          .allOverriddenSymbols
+          .toList
+          .filter(_ != NoSymbol)
+          .flatMap(_.owner.ancestors)
+        y <- x.allOverriddenSymbols.toList.filter(_ != NoSymbol)
+        // c
+        z <- y.owner.ancestors
+     yield z
+<<< `=>` of a lambda in a colon argument, value on the next line, a comment line after it, after a long line
+maxColumn = 80
+===
+object a:
+  def f(sym: Symbol)(using Context): List[Symbol] =
+    sym.allOverriddenSymbols.toList.filter(_ != NoSymbol).flatMap: (overridden: Symbol) =>
+      overridden.owner.ancestors.map(sym.overriddenSymbol)
+      // c
+>>>
+object a:
+   def f(sym: Symbol)(using Context): List[Symbol] = sym
+     .allOverriddenSymbols
+     .toList
+     .filter(_ != NoSymbol)
+     .flatMap:
+        (overridden: Symbol) =>
+           overridden.owner.ancestors.map(sym.overriddenSymbol)
+           // c
+<<< then with a long call and a comment line, and else, insert.span.min = 1
+maxColumn = 40
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.span.min = 1
+===
+object a:
+  def f(c: Boolean) =
+    if c then
+      ggggggggggggggggggg(xxxxxxxxx, yyyyyyyyyyyy)
+      // c
+    else h
+>>>
+object a {
+  def f(c: Boolean) =
+    if c then {
+      ggggggggggggggggggg(
+        xxxxxxxxx,
+        yyyyyyyyyyyy
+      )
+      // c
+    } else
+       h
+}

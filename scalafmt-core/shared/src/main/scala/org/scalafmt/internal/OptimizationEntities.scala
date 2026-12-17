@@ -171,13 +171,6 @@ object OptimizationEntities {
       case t: Ctor.Secondary =>
         addDefn[T.KwDef](t.mods, t)
         addAllStmts(t.body.stats)
-      // special handling for rewritten blocks
-      case t @ Term.Block(_ :: Nil)
-          // ignore single-stat block if opening brace was removed
-          if {
-            val h = TreeOps.headTokenOrNull(t)
-            (h ne null) && h.is[T.LeftBrace] && ftoks(h).left.ne(h)
-          } =>
       case t: Term.EnumeratorsBlock =>
         var wasGuard = false
         def iter(prev: FT, curr: Enumerator): FT = {
@@ -196,7 +189,8 @@ object OptimizationEntities {
           case x => addAllStmts(x)
         }
       case t @ Term.Block(s) =>
-        if (t.parent.is[CaseTree]) addAllStmts(
+        if (TreeOps.isSingleStatBlock(t) && TreeOps.isBlockWithoutBraces(t)) {}
+        else if (t.parent.is[CaseTree]) addAllStmts(
           if (TreeOps.getSingleStatExceptEndMarker(s) eq null) s else s.drop(1),
         )
         else s match {
