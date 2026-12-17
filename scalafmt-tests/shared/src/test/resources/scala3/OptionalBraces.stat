@@ -12871,8 +12871,8 @@ object a {
   def f = {
     val x = 1
 
-    g(x)
-  } // c
+    g(x) // c
+  }
   def h = 1
 }
 <<< def body with a blank line, a trailing block comment on its last line, inserting braces
@@ -12890,8 +12890,8 @@ object a {
   def f = {
     val x = 1
 
-    g(x)
-  } /* c */
+    g(x) /* c */
+  }
   def h = 1
 }
 <<< object body with a blank line, a trailing comment on its last line, inserting braces
@@ -12906,8 +12906,8 @@ object a:
 object a {
   def f = 1
 
-  def h = 1
-} // c
+  def h = 1 // c
+}
 <<< if-then-else, each part with a blank line and a trailing comment on its last line, inserting braces
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
@@ -12928,14 +12928,14 @@ object a {
     if c then {
       val x = 1
 
-      g(x)
-    } // c1
+      g(x) // c1
+    }
     else {
       val y = 2
 
-      g(y)
+      g(y) // c2
     }
-} // c2
+}
 <<< match with a blank line between cases, a trailing comment after the last case, inserting braces
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
@@ -12952,9 +12952,9 @@ object a {
     x match {
       case 1 => g(1)
 
-      case _ => g(2)
+      case _ => g(2) // c
     }
-} // c
+}
 <<< def body with a blank line, a comment line after its last line, inserting braces
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
@@ -13018,10 +13018,10 @@ object a {
     else {
       h(1)
 
-      h(2)
+      h(2) // h(3)
 
     }
-} // h(3)
+}
 <<< else after a blank line, a comment line after its last line, inserting braces
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
@@ -13059,8 +13059,11 @@ object a:
 >>>
 object a {
   def f(c: Boolean) =
-    if c then g(x)
-} // a comment long enough that g(x) and the comment together reach maxColumn = 80
+    if c then
+       g(
+         x
+       ) // a comment long enough that g(x) and the comment together reach maxColumn = 80
+}
 <<< def body with two stats, a trailing comment on its last line, insert.span.min just above the code
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.insert.span.min = 11
@@ -13073,8 +13076,8 @@ object a:
 object a {
   def f =
      val x = 1
-     g(x)
-} // c
+     g(x) // c
+}
 <<< remove with excludeOwners naming the case
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.remove.blankGaps.max = 1000
@@ -17563,11 +17566,10 @@ object a:
 >>>
 object a {
   val y = (x match {
-      case 1 => a
+    case 1 => a
 
-      case 2 => b
-    } // c
-  )
+    case 2 => b // c
+  })
 }
 <<< match in parens, blank line between cases, a block comment before the closing paren, inserting braces
 rewrite.scala3.optionalBraces.enabled = true
@@ -17583,8 +17585,8 @@ object a {
   val y = (x match {
     case 1 => a
 
-    case 2 => b
-  } /* c */ )
+    case 2 => b /* c */
+  })
 }
 <<< match in parens, blank line between cases, the closing paren and a trailing comment on the last case, inserting braces
 rewrite.scala3.optionalBraces.enabled = true
@@ -17601,8 +17603,8 @@ object a {
     case 1 => a
 
     case 2 => b
-  })
-} // c
+  }) // c
+}
 <<< match in parens, blank line between cases, a comment line before the closing paren, inserting braces
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
@@ -17641,9 +17643,8 @@ object a {
     x.match {
       case 1 => a
 
-      case 2 => b
-    } // c
-      .toString
+      case 2 => b // c
+    }.toString
 }
 <<< match with dot in parens before a select, two short cases, a trailing comment on the last case, RedundantParens, inserting braces
 rewrite.rules = [RedundantParens]
@@ -17679,6 +17680,6 @@ x match {
     y match {
       case a => f
 
-      case b => g
-    } // c
+      case b => g // c
+    }
 }
