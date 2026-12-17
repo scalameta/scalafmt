@@ -1165,9 +1165,13 @@ object TreeOps {
 
   def isBlockWithoutBraces(
       t: Term.Block,
-  )(implicit ftoks: FormatTokens): Boolean = headTokenOrNull(t) match {
-    case lb: T.LeftBrace => lb ne ftoks.before(lb).left
-    case _ => true
+  )(implicit ftoks: FormatTokens): Boolean = {
+    val head = ftoks.getRawHead(t)
+    (head eq null) ||
+    (head.left match {
+      case _: T.LeftBrace if head.leftOwner eq t => false
+      case _ => null eq ftoks.getInsertedLeftBraceBefore(head, t)
+    })
   }
 
   def existsBlockIfWithoutElse(t: Term.If)(implicit

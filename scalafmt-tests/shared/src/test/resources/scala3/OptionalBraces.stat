@@ -8589,9 +8589,9 @@ object a:
     //else sym.owner.ancestors map (sym overriddenSymbol _) filter (_ != NoSymbol)
 >>>
 object a:
-   private def allInheritedOverriddenSymbols(sym: Symbol)(using
-       Context
-   ): List[Symbol] =
+   private def allInheritedOverriddenSymbols(
+       sym: Symbol
+   )(using Context): List[Symbol] =
      if (!sym.owner.isClass) Nil
      else
        sym.allOverriddenSymbols.toList.filter(
@@ -18239,17 +18239,10 @@ object a:
       s != c
       // c
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,5 +1,5 @@
- object a:
-    def f: Boolean =
--     return
--     s != c
--     // c
-+      return
-+      s != c
-+      // c
+object a:
+   def f: Boolean =
+     return s != c
+     // c
 <<< `return` in a block, value on the next line, a comment line after the value
 object a:
   def f: Boolean =
@@ -18262,8 +18255,7 @@ object a:
 object a:
    def f: Boolean =
       g()
-      return
-      s != c
+      return s != c
       // c
       h()
 <<< `return`, value on the next line

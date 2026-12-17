@@ -41,10 +41,10 @@ class OptimizationEntitiesTest extends munit.FunSuite {
        |""".stripMargin
 
   test("comment-made block after return")(
-    assertEquals(isStatementStart(returnWithComment), true),
+    assertEquals(isStatementStart(returnWithComment), false),
   )
 
-  test("colon argument")(assertEquals(isStatementStart(colonArgument), true))
+  test("colon argument")(assertEquals(isStatementStart(colonArgument), false))
 
   test("colon argument, inserting braces")(
     assertEquals(isStatementStart(colonArgument, insert), true),

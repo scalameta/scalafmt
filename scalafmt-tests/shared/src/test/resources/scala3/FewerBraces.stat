@@ -4415,9 +4415,9 @@ object a:
       else sym.allOverriddenSymbols.toList.filter(_ != NoSymbol) //TODO: could also be `sym.owner.allOverrid..`
 >>>
 object a:
-   private def allInheritedOverriddenSymbols(sym: Symbol)(using
-       Context
-   ): List[Symbol] =
+   private def allInheritedOverriddenSymbols(
+       sym: Symbol
+   )(using Context): List[Symbol] =
      locally:
         if (!sym.owner.isClass) Nil
         else

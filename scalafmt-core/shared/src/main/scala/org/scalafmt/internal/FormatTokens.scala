@@ -280,7 +280,10 @@ class FormatTokens(leftTok2tok: FormatTokens.TokenToIndexMap)(val arr: Array[FT]
   }
 
   @tailrec
-  private def getInsertedLeftBraceBefore(ft: FT, tree: Tree): FT = {
+  private[scalafmt] final def getInsertedLeftBraceBefore(
+      ft: FT,
+      tree: Tree,
+  ): FT = {
     val prevFt = prevNonCommentBefore(ft)
     // assume that only an inserted brace can be owned by tree yet come before it
     if ((prevFt eq ft) || (prevFt.leftOwner ne tree)) null

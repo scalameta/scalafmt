@@ -17223,8 +17223,7 @@ object a:
       // c
 >>>
 object a:
-   def f: Boolean = return
-   s != c
+   def f: Boolean = return s != c
    // c
 <<< `return` in a block, value on the next line, a comment line after the value
 object a:
@@ -17238,8 +17237,7 @@ object a:
 object a:
    def f: Boolean =
       g()
-      return
-      s != c
+      return s != c
       // c
       h()
 <<< `return`, value on the next line
