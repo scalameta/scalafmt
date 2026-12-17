@@ -55,6 +55,18 @@ class FormatTokensRewrite(
       }
     }
 
+    def append(xft: FT): Unit = {
+      appended += 1
+      result += xft
+    }
+    def appendAllNew(xft: FT, xfts: Seq[FT]): Unit = {
+      append(xft)
+      if (xfts.nonEmpty) {
+        val it = xfts.iterator
+        while (it.hasNext) append(it.next())
+      }
+    }
+
     val rewrittenTokens = getRewrittenTokens
     var repl: Replacement = null
     while ({
@@ -76,10 +88,6 @@ class FormatTokensRewrite(
         tokenMap.add(dstidx)(rtOld)
       }
 
-      def append(xft: FT): Unit = {
-        appended += 1
-        result += xft
-      }
       def replace(): Unit = {
         advance()
         append(ft)
@@ -92,8 +100,7 @@ class FormatTokensRewrite(
         val nextFt = ftoks.at(nextIdx)
         val rtMeta = nextFt.meta
         val bw = mergeWhitespaceLeftToRight(ftOld.meta, rtMeta)
-        if (bw ne null)
-          arr(nextIdx) = nextFt.copy(meta = rtMeta.copy(between = bw))
+        if (bw ne null) arr(nextIdx) = nextFt.withBetween(bw)
       }
       repl.how match {
         case ReplacementType.Remove => remove(appended)
@@ -110,13 +117,11 @@ class FormatTokensRewrite(
             append(ftOld)
           }
           remapped = true
-          append(r.ft)
-          r.fts.foreach(append)
+          appendAllNew(r.ft, r.fts)
         case r: ReplacementType.ReplaceAndAppend =>
           replace()
           remapped = true
-          append(r.ft)
-          r.fts.foreach(append)
+          appendAllNew(r.ft, r.fts)
       }
     }
 
