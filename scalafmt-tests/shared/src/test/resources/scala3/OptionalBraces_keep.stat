@@ -12869,8 +12869,8 @@ object a {
   def f = {
     val x = 1
 
-    g(x)
-  } // c
+    g(x) // c
+  }
   def h = 1
 }
 <<< remove with excludeOwners naming the case
@@ -17372,11 +17372,10 @@ object a:
 >>>
 object a {
   val y = (x match {
-      case 1 => a
+    case 1 => a
 
-      case 2 => b
-    } // c
-  )
+    case 2 => b // c
+  })
 }
 <<< match in parens, blank line between cases, a block comment before the closing paren, inserting braces
 rewrite.scala3.optionalBraces.enabled = true
@@ -17392,8 +17391,8 @@ object a {
   val y = (x match {
     case 1 => a
 
-    case 2 => b
-  } /* c */ )
+    case 2 => b /* c */
+  })
 }
 <<< match in parens, blank line between cases, the closing paren and a trailing comment on the last case, inserting braces
 rewrite.scala3.optionalBraces.enabled = true
@@ -17410,8 +17409,8 @@ object a {
     case 1 => a
 
     case 2 => b
-  })
-} // c
+  }) // c
+}
 <<< match in parens, blank line between cases, a comment line before the closing paren, inserting braces
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
@@ -17450,8 +17449,8 @@ object a {
     x.match {
       case 1 => a
 
-      case 2 => b
-    } // c
+      case 2 => b // c
+    }
       .toString
 }
 <<< match with dot in parens before a select, two short cases, a trailing comment on the last case, RedundantParens, inserting braces
@@ -17488,6 +17487,6 @@ x match {
     y match {
       case a => f
 
-      case b => g
-    } // c
+      case b => g // c
+    }
 }

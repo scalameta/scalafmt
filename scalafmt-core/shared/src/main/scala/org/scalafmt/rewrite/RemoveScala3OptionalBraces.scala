@@ -143,8 +143,11 @@ private class RemoveScala3OptionalBraces(implicit val ftoks: FormatTokens)
         else {
           val last = ftoks.getOnOrAfterOwned(rawLast, block)
           val open = ftoks.matchingLeftOrNull(last)
-          // close inside the delimiters that open at or before the inserted {
-          val rb = if ((open ne null) && open.idx <= ft.idx) rawLast else last
+          // end the region after the comments that trail its last line
+          val rb = ftoks.nextNonCommentSameLine(
+            // close inside the delimiters that open at or before the inserted {
+            if ((open ne null) && open.idx <= ft.idx) rawLast else last,
+          )
           val rt = ft.right
           val lb = new T.LeftBrace(rt.input, rt.dialect, rt.start)
           if (replaceOpener) {
@@ -285,8 +288,12 @@ private class RemoveScala3OptionalBraces(implicit val ftoks: FormatTokens)
     ob.nnMap(ownerOf)
   }
 
+  /** @param spanExcess
+    *   the length of the trailing tokens that we exclude from the span
+    */
   private[rewrite] def skipRightToBraces(
       left: Replacement,
+      spanExcess: Int = 0,
   )(implicit session: Session, style: ScalafmtConfig): Boolean = {
     // left must be a LeftBrace
     val cfg = settings
@@ -295,7 +302,7 @@ private class RemoveScala3OptionalBraces(implicit val ftoks: FormatTokens)
         case x: ReplacementType.AppendAfter => x.ft.rightOwner
         case _ => left.ft.rightOwner
       })
-      def getSpan = session.getSpan(left)
+      def getSpan = session.getSpan(left) - spanExcess
       def getBlankGaps = session.getBlankGaps(left)
       val checkSpan = (x: RewriteScala3Settings.Between) =>
         if (isSingleStatBlock) {
@@ -319,7 +326,8 @@ private class RemoveScala3OptionalBraces(implicit val ftoks: FormatTokens)
       session: Session,
       style: ScalafmtConfig,
   ): (Replacement, Replacement) = {
-    val notOkToRewrite = skipRightToBraces(left)
+    // decide on the span without the comments that trail the last line
+    val notOkToRewrite = skipRightToBraces(left, trailingCommentsLength(ft))
     // had the braces already but RedundantBraces is on
     val maybeKeep =
       (left.how eq ReplacementType.Replace) && (ftoks(left.idx) eq left.ft)
@@ -336,15 +344,23 @@ private class RemoveScala3OptionalBraces(implicit val ftoks: FormatTokens)
     else {
       val rt = ft.right
       val rbt = new T.RightBrace(rt.input, rt.dialect, rt.end)
-      val lb = left.how match {
+      val lbm = (left.how match {
         case how: ReplacementType.AppendAfter => how.ft
         case _ => left.ft
-      }
-      val rbmeta = lb.meta.copy(right = lb.meta.right.copy(text = "}"))
-      val replType = appendTokensType(FT(rt, rbt, rbmeta))
+      }).meta
+      val between = // as usual, a `}` after a comment needs to dangle
+        if (!rt.is[T.Comment] || lbm.newlinesBetween > 0) lbm.between
+        else Array[T](new T.LF(rt.input, rt.dialect, rt.end))
+      val rbm = lbm.copy(between = between, right = lbm.right.copy(text = "}"))
+      val replType = appendTokensType(FT(rt, rbt, rbm))
       (left, Replacement(this, ft, replType, style))
     }
   }
+
+  @tailrec
+  private def trailingCommentsLength(ft: FT, length: Int = 0): Int =
+    if (!ft.right.is[T.Comment] || ft.hasBreak) length
+    else trailingCommentsLength(ftoks.prev(ft), length + ft.right.len)
 
   @tailrec
   private def onLeftForBlock(tree: Term.Block, pft: FT)(implicit
