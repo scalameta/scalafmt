@@ -1,2 +1,4 @@
 * eol=lf
 *.png eol=autocrlf
+# a jar follows the launcher's script; eol=lf would corrupt it
+/scalafmt binary
