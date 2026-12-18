@@ -394,7 +394,9 @@ class FormatWriter(formatOps: FormatOps) {
             val bIdx =
               if (settings.countBreakBefore) bft.idx
               else nextNonCommentSameLine(bft).meta.idx + 1
-            val eIdx = getLast(e).meta.idx
+            // a rewrite may put a token within the tree after its last one
+            val eIdx =
+              findToken(getLast(e), toNext)(_.right.start >= e.endOffset).idx
             val span = getLineDiff(locations(bIdx), locations(eIdx))
             minSpan <=
               (if (bIdx <= idx && eIdx > idx) span + addedLines else span)

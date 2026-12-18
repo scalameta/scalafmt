@@ -79,8 +79,8 @@ class FormatTokens(leftTok2tok: FormatTokens.TokenToIndexMap)(val arr: Array[FT]
   def next(ft: FT): FT = apply(ft, 1)
 
   // built once; passing `next` or `prev` itself allocates a closure per call
-  private val toNext: FT => FT = next
-  private val toPrev: FT => FT = prev
+  val toNext: FT => FT = next
+  val toPrev: FT => FT = prev
 
   @inline
   private def matching(idx: Int, tok: T): FT = {
