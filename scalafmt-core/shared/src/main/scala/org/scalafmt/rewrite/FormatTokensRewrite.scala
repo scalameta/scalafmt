@@ -6,6 +6,7 @@ import org.scalafmt.internal.*
 import org.scalafmt.util.StyleMap
 
 import scala.meta.Tree
+import scala.meta.classifiers.*
 import scala.meta.tokens.Token as T
 
 import scala.annotation.tailrec
@@ -105,7 +106,7 @@ class FormatTokensRewrite(
       def replace(): Unit = {
         advance()
         append(ft)
-        if (rtOld ne ft.right) mapOld(appended)
+        if (rtOld ne ft.right) mapOld(appended + getReplacedShift(ftOld, ft))
       }
       def remove(dstidx: Int): Unit = {
         advance()
@@ -747,6 +748,32 @@ object FormatTokensRewrite {
   }
 
   private val NoWhitespace = Array.empty[T]
+
+  /** The offset from the replacement at which to map the replaced token;
+    * nonzero if the replacement belongs outside every tree that the replaced
+    * token bounds
+    */
+  private def getReplacedShift(ftOld: FT, ft: FT): Int = {
+    val owner = ftOld.meta.rightOwner
+    val newOwner = ft.meta.rightOwner
+    val rt = ftOld.right
+    val isClosed = rt.is[T.CloseDelim]
+    // how far a tree extends past the replaced token
+    def outward(tree: Tree): Int =
+      if (isClosed) tree.endOffset - rt.end else rt.start - tree.begOffset
+    @tailrec
+    def isWithinBounded(tree: Tree): Boolean = {
+      val out = outward(tree)
+      if (out >= 0) out == 0
+      else tree.parent match {
+        case Some(p) => isWithinBounded(p)
+        case _ => true
+      }
+    }
+    val attached =
+      (owner eq newOwner) || outward(owner) != 0 || isWithinBounded(newOwner)
+    if (attached) 0 else if (isClosed) -1 else 1
+  }
 
   private def mergeWhitespaceLeftToRight(lt: FT.Meta, rt: FT.Meta): Array[T] = {
     import FT.isNL
