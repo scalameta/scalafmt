@@ -1041,18 +1041,11 @@ class FormatOps(
         spaceSplit.withIndents(spaceIndents),
         getNlSplit(1, nlCost)(spaceSplit.fileLine),
       )
-      def getSlb(end: FT, excl: TokenRanges)(implicit fileLine: FileLine) =
-        SingleLineBlock(end, exclude = excl, noSyntaxNL = true)
-      def getSlbSplit(
-          end: FT,
-          exclude: TokenRanges = TokenRanges.empty,
-          policy: Policy = Policy.NoPolicy,
-      )(implicit fileLine: FileLine) = Split(Space, 0)
-        .withPolicy(policy | getSlb(end, exclude)).withOptimalToken(
-          end,
-          killOnFail = exclude.isEmpty,
-          ignore = blast.idx > end.idx,
-        )
+      def getSlb(end: FT)(implicit fileLine: FileLine) =
+        SingleLineBlock(end, noSyntaxNL = true)
+      def getSlbSplit(end: FT)(implicit fileLine: FileLine) = Split(Space, 0)
+        .withPolicy(getSlb(end))
+        .withOptimalToken(end, killOnFail = true, ignore = blast.idx > end.idx)
       def getSpaceSplit(penalty: Int, policy: Policy = Policy.NoPolicy)(implicit
           fileLine: FileLine,
       ) = {
@@ -1078,14 +1071,8 @@ class FormatOps(
       def getPolicySplits(penalty: Int, policy: Policy, nlCost: Int = 1)(
           implicit fileLine: FileLine,
       ) = getSplits(getSpaceSplit(penalty, policy), nlCost)
-      def getSlbSplits(
-          end: FT = expire,
-          exclude: TokenRanges = TokenRanges.empty,
-          policy: Policy = Policy.NoPolicy,
-      )(implicit fileLine: FileLine) = (
-        getSlbSplit(end, exclude, policy),
-        getNlSplit(if (policy.isEmpty) 0 else 1),
-      )
+      def getSlbSplits()(implicit fileLine: FileLine) =
+        (getSlbSplit(expire), getNlSplit(0))
       def hasStateColumn = spaceIndents.exists(_.hasStateColumn)
       val adjustedBody = getBlockStat(body)
       def getExprBeg(expr: Tree): FT = {
@@ -1105,10 +1092,7 @@ class FormatOps(
         case _: Term.Block | _: Term.MatchLike | _: Type.Match |
             _: Term.NewAnonymous => getSplits(getSpaceSplit(1))
         case t: Term.ForYield =>
-          val delims = getDelimsIfEnclosed(t.enumsBlock)
-          if (delims ne null) {
-            val (forEnumHead, forEnumLast) = delims
-            val exclude = TokenRanges(TokenRange(forEnumHead, forEnumLast))
+          if (isEnclosedInMatching(t.enumsBlock)) {
             val afterYield = t.body match {
               case b: Term.Block => getHeadAndLastIfEnclosed(b)
                   .nnMap { case (forBodyHead, forBodyLast) =>
@@ -1118,7 +1102,10 @@ class FormatOps(
               case b => tokenBefore(b)
             }
             val end = getSlbEndOnLeft(afterYield ?? getLast(t))
-            getSlbSplits(end, exclude, penalize(1))
+            val ignoreOT = blast.idx > end.idx
+            val spaceSplit = Split(Space, 0, penalize(1))
+              .withOptimalToken(end, killOnFail = false, ignore = ignoreOT)
+            (spaceSplit, getNlSplit(1))
           } else getSlbSplits()
         case ia: Member.Infix =>
           val lia = InfixSplits.findLeftInfix(ia)
