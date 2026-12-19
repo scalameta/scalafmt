@@ -1163,12 +1163,13 @@ object TreeOps {
     if (f(maybeArrow.left)) maybeArrow else ftoks.nextAfterNonComment(maybeArrow)
   }
 
-  def isBlockWithoutBraces(
-      t: Term.Block,
-  )(implicit ftoks: FormatTokens): Boolean = headTokenOrNull(t) match {
-    case lb: T.LeftBrace => lb ne ftoks.before(lb).left
+  def isWithoutBraces(t: Tree, head: FT): Boolean = head match {
+    case FT(_: T.LeftBrace, _, m) => m.leftOwner ne t
     case _ => true
   }
+
+  def isWithoutBraces(t: Tree)(implicit ftoks: FormatTokens): Boolean =
+    isWithoutBraces(t, ftoks.getHead(t))
 
   def existsBlockIfWithoutElse(t: Term.If)(implicit
       ftoks: FormatTokens,
@@ -1179,7 +1180,7 @@ object TreeOps {
       ftoks: FormatTokens,
   ): Boolean = t match {
     case x: Term.If => existsBlockIfWithoutElse(x)
-    case b @ Term.Block((x: Term.If) :: Nil) => isBlockWithoutBraces(b) &&
+    case b @ Term.Block((x: Term.If) :: Nil) => isWithoutBraces(b) &&
       existsBlockIfWithoutElse(x)
     case _ => other
   }
