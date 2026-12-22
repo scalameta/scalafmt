@@ -10,17 +10,26 @@ import metaconfig.*
   *   regexp for class name of scala.meta.Tree "owner".
   * @param parents
   *   optional regexp for class name of owner's parent.
+  * @param fields
+  *   optional map from the name of a field of the owner to `present` or
+  *   `absent`. A field is absent if the owner lacks it. It is also absent if
+  *   the field holds `None`, an empty list or a tree that does not cover a
+  *   token, such as a missing `else`.
   */
 case class TreePattern(
     regex: Option[String] = None,
     parents: Seq[String] = Seq.empty,
+    fields: Map[String, TreePattern.Field] = Map.empty,
 ) {
   def isEmpty: Boolean = regex.isEmpty && parents.isEmpty
   def hasBoth: Boolean = regex.isDefined && parents.nonEmpty
-  def getMatcher: TreePattern.Matcher = new TreePattern.Matcher(this)
+  def getMatcher: TreePattern.Matcher =
+    if (fields.isEmpty) new TreePattern.Matcher(this)
+    else new TreePattern.FieldsMatcher(this)
 }
 
 object TreePattern {
+
   val default = TreePattern()
   implicit val surface: generic.Surface[TreePattern] = generic
     .deriveSurface[TreePattern]
@@ -30,6 +39,14 @@ object TreePattern {
       if (x.isEmpty) Configured.error("tree pattern must set regex or parents")
       else Configured.Ok(x),
     )
+
+  sealed abstract class Field
+  object Field {
+    case object present extends Field
+    case object absent extends Field
+    implicit val codec: ConfCodecEx[Field] = ConfCodecEx
+      .oneOf[Field](present, absent)
+  }
 
   private def pattern(value: String): jurPattern = value.r.pattern
 
@@ -50,6 +67,28 @@ object TreePattern {
 
     private def checkParents(tree: meta.Tree): Boolean = parents
       .exists(check(tree))
+  }
+
+  private class FieldsMatcher(obj: TreePattern) extends Matcher(obj) {
+    private val fields = obj.fields
+    override def matches(tree: meta.Tree): Boolean = super.matches(tree) &&
+      checkFields(tree)
+
+    private def checkFields(tree: meta.Tree): Boolean = {
+      val names = tree.productFields
+      fields.forall { case (name, field) =>
+        val idx = names.indexOf(name)
+        val absent = idx < 0 || isAbsent(tree.productElement(idx))
+        absent == (field eq Field.absent)
+      }
+    }
+  }
+
+  private def isAbsent(value: Any): Boolean = value match {
+    case x: meta.Tree => x.origin.isEmpty
+    case x: Option[?] => x.isEmpty
+    case x: Iterable[?] => x.isEmpty
+    case _ => false
   }
 
   @inline

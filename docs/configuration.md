@@ -1274,6 +1274,9 @@ An align token contains a `code` (the string literal of an operator of token) an
 - `regex` (the kind of the closest tree node that owns that token), and
 - a list of `parents` (to match the tree containing the owner of the token).
 
+Since v3.12.0, an owner entry may also narrow the match with `fields`, a map from the
+name of a field of the owner, such as `elsep` of `Term.If`, to `present` or `absent`.
+
 The `code` may be empty, in which case the `owners` are required, and each must
 specify non-optional `regex` and a non-empty list of `parents`.
 

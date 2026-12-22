@@ -156,6 +156,17 @@ class ScalafmtConfigTest extends SharedFunSuiteBase {
     ),
   )
 
+  Seq("false" -> "Type mismatch", "none" -> "present").foreach {
+    case (value, msg) => test(s"tree pattern fields: elsep = $value") {
+        val conf = "rewrite.scala3.optionalBraces.insert.owners.exclude = " +
+          s"[{ fields { elsep = $value } }]"
+        ScalafmtConfig.fromHoconString(conf) match {
+          case Configured.Ok(_) => fail("expected an error")
+          case Configured.NotOk(err) => assert(clue(err.msg).contains(msg))
+        }
+      }
+  }
+
   for {
     source <- Seq("fold", "unfold")
     param <- Seq("beforeBody", "keywordAfterCurly")
