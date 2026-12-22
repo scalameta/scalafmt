@@ -3075,7 +3075,7 @@ newlines.inInterpolation
 - `allow`: allows breaks within spliced code (original)
   - this option will not prevent line overflow even if `${` is within bounds,
     because this option doesn't allow breaking right after `${`
-- `avoid`: attemps to avoid breaks within the spliced code, regardless of line overflow
+- `avoid`: attempts to avoid breaks within the spliced code, regardless of line overflow
 - `oneline`: formats the splice on a single line, or breaks after `${` if overflows
 
 ### `newlines.ignoreInSyntax`
