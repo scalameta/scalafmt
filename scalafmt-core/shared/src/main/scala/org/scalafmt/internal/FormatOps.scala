@@ -1023,11 +1023,16 @@ class FormatOps(
 
     }
 
+    /** @param noBreakSplit
+      *   if not null, the split to use instead of the one that keeps the body
+      *   on the line of the site; `Split.none` keeps only the newline split
+      */
     def foldedNonEmptyNonComment(
         body: Tree,
         nlSplitFunc: Int => Split,
         isKeep: Boolean,
         spaceIndents: Seq[Indent] = Seq.empty,
+        noBreakSplit: Split = null,
     )(implicit style: ScalafmtConfig, ft: FT): Seq[Split] = {
       val blast = getLastNonTrivial(body)
       val expire = nextNonCommentSameLine(blast)
@@ -1127,7 +1132,12 @@ class FormatOps(
           getPolicySplits(if (callPolicy.nonEmpty) 0 else 1, callPolicy, nlCost)
       }
 
-      Seq(spaceSplit, nlSplit)
+      if (noBreakSplit eq Split.none) Seq(nlSplit)
+      else {
+        val split =
+          if (null eq noBreakSplit) spaceSplit else noBreakSplit.forThisLine
+        Seq(split, nlSplit)
+      }
     }
 
     private def foldedNonComment(
@@ -1135,9 +1145,18 @@ class FormatOps(
         nlSplitFunc: Int => Split,
         isKeep: Boolean,
         spaceIndents: Seq[Indent],
+        noBreakSplit: Split = null,
     )(implicit style: ScalafmtConfig, ft: FT): Seq[Split] =
-      if (tokens.isEmpty(body)) Seq(Split(Space, 0))
-      else foldedNonEmptyNonComment(body, nlSplitFunc, isKeep, spaceIndents)
+      if (!tokens.isEmpty(body)) foldedNonEmptyNonComment(
+        body,
+        nlSplitFunc,
+        isKeep,
+        spaceIndents,
+        noBreakSplit,
+      )
+      else if (noBreakSplit eq Split.none) Nil
+      else if (null eq noBreakSplit) Seq(Split(Space, 0))
+      else Seq(noBreakSplit.forThisLine)
 
     private def unfoldedSpaceNonEmptyNonComment(
         body: Tree,
@@ -1231,9 +1250,9 @@ class FormatOps(
         style: ScalafmtConfig,
         ft: FT,
     ): Seq[Split] = checkComment(nlSplitFunc) { x =>
-      def getFolded(isKeep: Boolean) =
-        foldedNonComment(body, nlSplitFunc, isKeep = isKeep, spaceIndents)
-      def getFoldedKeepNLOnly = getFolded(true).filter(_.isNL)
+      def getFolded(isKeep: Boolean, noBreakSplit: Split = null) =
+        foldedNonComment(body, nlSplitFunc, isKeep, spaceIndents, noBreakSplit)
+      def getFoldedKeepNLOnly = getFolded(true, Split.none)
       style.newlines.getBeforeBody match {
         case Newlines.fold => getFolded(false)
         case bb @ (Newlines.unfold | Newlines.unfoldMultiline) =>
@@ -1247,7 +1266,7 @@ class FormatOps(
         case Newlines.classic if x.noBreak =>
           val func = classicNoBreakFunc
           if (func eq null) getFolded(true)
-          else func.forThisLine +: getFoldedKeepNLOnly
+          else getFolded(isKeep = true, noBreakSplit = func)
         case Newlines.keep if x.noBreak => getFolded(true)
         case _ => getFoldedKeepNLOnly // keep/classic with break
       }
