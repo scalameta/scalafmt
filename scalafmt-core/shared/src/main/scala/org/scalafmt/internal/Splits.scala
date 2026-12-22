@@ -669,7 +669,7 @@ object SplitsAfterEquals extends Splits {
     val body = TreeOps.getBlockStat(rawBody)
     def noSpace: Boolean = hasBreak && leftOwner.is[Defn] ||
       !cfg.newlines.ignoreInSyntax && (tokens.getNonMultilineEnd(ft) eq null)
-    Seq(
+    val spaceSplit =
       if (isRightCommentThenBreak(ft)) Split.ignored
       else if (body.isAny[Term.If, Term.ForYield, Term.TryClause])
         Split(hasBreak, 0)(Space).withOptimalToken(optimal, killOnFail = false)
@@ -680,9 +680,10 @@ object SplitsAfterEquals extends Splits {
             )
           }
       else Split(noSpace, 0)(Space)
-        .withOptimalToken(optimalWithComment, killOnFail = false),
-      CtrlBodySplits.withIndent(Split(Newline, 1 + penalty), body, endFt),
-    )
+        .withOptimalToken(optimalWithComment, killOnFail = false)
+    val nlSplit = CtrlBodySplits
+      .withIndent(Split(Newline, 1 + penalty), body, endFt)
+    Seq(spaceSplit, nlSplit)
   }
 }
 
@@ -998,8 +999,14 @@ object SplitsAfterRightArrow extends Splits {
       implicit val bbody = cfg.newlines.getBeforeBody
       def getNLOnlySplit(cost: Int)(implicit l: FileLine) =
         Seq(nlSplit(nft)(cost))
-      def getFolded(isKeep: Boolean)(implicit l: FileLine) = CtrlBodySplits
-        .foldedNonEmptyNonComment(body, nlSplit(nft), isKeep)
+      def getFolded(isKeep: Boolean, noBreakSplit: Split = null)(implicit
+          l: FileLine,
+      ) = CtrlBodySplits.foldedNonEmptyNonComment(
+        body,
+        nlSplit(nft),
+        isKeep,
+        noBreakSplit = noBreakSplit,
+      )
       if (
         isCaseBodyABlock(nft, owner) ||
         (getClosingIfCaseBodyEnclosedAsBlock(nft, owner) ne null)
@@ -1007,7 +1014,7 @@ object SplitsAfterRightArrow extends Splits {
       else if (nft.right.is[T.KwCase]) getNLOnlySplit(0)
       else if (hasBreak && !bbody.ignoreSourceSplit)
         if ((bbody ne Newlines.keep) || bodyIsEmpty) getNLOnlySplit(1)
-        else getFolded(isKeep = true).filter(_.isNL)
+        else getFolded(isKeep = true, noBreakSplit = Split.none)
       else if (bodyIsEmpty)
         if (!right.isAny[T.RightBrace, T.Semicolon]) getNLOnlySplit(1)
         else Seq(baseSplit, nlSplit(nft)(1))

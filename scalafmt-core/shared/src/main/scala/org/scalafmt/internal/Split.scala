@@ -330,6 +330,8 @@ object Split {
 
   private val ignoredTags = Set[SplitTag](null)
 
+  val none: Split = ignored
+
   def ignored(implicit fileLineStack: FileLineStack) = Split(ModExt(NoSplit), 0)
     .ignored
 
