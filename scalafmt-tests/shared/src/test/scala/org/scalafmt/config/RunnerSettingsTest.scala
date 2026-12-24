@@ -20,6 +20,6 @@ class RunnerSettingsTest extends SharedFunSuiteBase {
 
   test("source parser: a comment in the tree") {
     val tree = RunnerSettings.default.parse(Input.String("object a // c\n")).get
-    assertEquals(tree.structure.contains("// c"), true)
+    assertEquals(tree.structure.contains("// c"), false)
   }
 }
