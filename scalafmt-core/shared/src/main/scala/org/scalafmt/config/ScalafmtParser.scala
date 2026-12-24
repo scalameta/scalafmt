@@ -1,7 +1,8 @@
 package org.scalafmt.config
 
 import scala.meta.*
-import scala.meta.parsers.{Parse, Parsed}
+import scala.meta.inputs.Input
+import scala.meta.parsers.{Parse, Parsed, ParserOptions}
 
 import metaconfig.ConfCodecEx
 
@@ -16,10 +17,17 @@ object ScalafmtParser {
     .oneOf[ScalafmtParser](Case, Stat, Source)
 
   private object SourceParser extends Parse[Tree] {
-    override def apply(input: Input, dialect: Dialect): Parsed[Tree] = {
+    override def apply(input: Input, dialect: Dialect): Parsed[Tree] =
+      getParser(input)(input, dialect)
+
+    override def apply(
+        input: Input,
+    )(implicit dialect: Dialect, options: ParserOptions): Parsed[Tree] =
+      getParser(input)(input)
+
+    private def getParser(input: Input): Parse[? <: Tree] = {
       val isAmmonite = input.isInstanceOf[Input.Ammonite]
-      val parser = if (isAmmonite) Parse.parseAmmonite else Parse.parseSource
-      parser(input, dialect)
+      if (isAmmonite) Parse.parseAmmonite else Parse.parseSource
     }
   }
 }

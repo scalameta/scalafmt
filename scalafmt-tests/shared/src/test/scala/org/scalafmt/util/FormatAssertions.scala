@@ -6,7 +6,7 @@ import org.scalafmt.config.RunnerSettings
 
 import org.scalameta.logger
 import scala.meta.internal.inputs.*
-import scala.meta.parsers.{Parse, ParseException}
+import scala.meta.parsers.{Parse, ParseException, ParserOptions}
 import scala.meta.testkit.StructurallyEqual
 import scala.meta.{Dialect, Tree}
 
@@ -15,6 +15,9 @@ import java.io.ByteArrayInputStream
 import munit.diff.Diff
 
 trait FormatAssertions {
+
+  private implicit val parserOptions: ParserOptions = ParserOptions.default
+    .withCaptureComments(false)
 
   def assertFormatPreservesAst(
       filename: String,
@@ -32,14 +35,14 @@ trait FormatAssertions {
       obtained: String,
   )(implicit ev: Parse[T], dialect: Dialect): Unit = {
     import scala.meta.*
-    def toInput(code: String) = Scalafmt.toInput(code, filename)
-    toInput(original).parse[T] match {
+    def parse(code: String) = ev(Scalafmt.toInput(code, filename))
+    parse(original) match {
       case Parsed.Error(pos, message, _) =>
         val msgWithPos = pos.formatMessage("error", message)
         val error = s"original does not parse ($msgWithPos) [$filename]"
         logger.debug(error)
         throw FormatterOutputDoesNotParse(error, pos.startLine)
-      case Parsed.Success(originalParsed) => toInput(obtained).parse[T] match {
+      case Parsed.Success(originalParsed) => parse(obtained) match {
           case Parsed.Success(obtainedParsed) =>
             StructurallyEqual(originalParsed, obtainedParsed).left
               .foreach(diff => throw FormatterChangedAST(diff.toString, obtained))
