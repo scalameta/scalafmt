@@ -614,7 +614,12 @@ object SplitsAfterEquals extends Splits {
       .withIndent(Splits.lowRankNL(ft, cost), body, endFt)
 
     def getClassicSplits(implicit fileLine: FileLine) =
-      if (hasBreak) Seq(newlineSplit(0)) else Seq(baseSplit, newlineSplit(1))
+      if (hasBreak) Seq(newlineSplit(0))
+      else if (cfg.indent.contCtrlKeywords.isEmpty)
+        Seq(baseSplit, newlineSplit(1))
+      else fo.CtrlBodySplits.withCtrlKeywords(
+        TreeOps.getBlockStat(body)(fo.tokens),
+      )(baseSplit, newlineSplit(1))
 
     cfg.newlines.beforeMultilineDef
       .fold(getSplitsValEquals(body, endFt)(getClassicSplits)) {
@@ -683,7 +688,7 @@ object SplitsAfterEquals extends Splits {
         .withOptimalToken(optimalWithComment, killOnFail = false)
     val nlSplit = CtrlBodySplits
       .withIndent(Split(Newline, 1 + penalty), body, endFt)
-    Seq(spaceSplit, nlSplit)
+    CtrlBodySplits.withCtrlKeywords(body)(spaceSplit, nlSplit)
   }
 }
 
@@ -1984,9 +1989,13 @@ object SplitsAfterLeftParenOrBracket {
               (onlyArgument ne null) && !excludeBlocks.isEmpty &&
               excludeBlocks.ranges.forall(_.lt.left.is[T.LeftParen])
             val okIndent = rightIsComment || handleImplicit
-            Split(noSplitMod, 0, noSplitPolicy)
+            val split = Split(noSplitMod, 0, noSplitPolicy)
               .withOptimalToken(optimal, ignore = noOptimal, killOnFail = kof)
               .withIndent(indent, ignore = !okIndent)
+            if (
+              okIndent || (onlyArgument eq null) || !leftOwner.is[Term.ArgClause]
+            ) split
+            else CtrlBodySplits.withCtrlKeywordsPolicy(onlyArgument)(split)
           }
         val oneArgPerLineSplit =
           if (useOneArgPerLineSplit)
@@ -2393,8 +2402,27 @@ object SplitsAfterReturnLowPriority extends Splits {
           else Newline //  force blank line for Unit "return".
         case _ => Space
       }
-    Seq(Split(mod, 0))
+    val split = Split(mod, 0)
+    leftOwner match {
+      case t: Term.Return if !mod.isNL =>
+        Seq(fo.CtrlBodySplits.withCtrlKeywordsPolicy(t.expr)(split))
+      case _ => Seq(split)
+    }
   }
+}
+
+object SplitsAfterThrowLowPriority extends Splits {
+  override def get(implicit
+      ft: FT,
+      fo: FormatOps,
+      cfg: ScalafmtConfig,
+  ): Seq[Split] =
+    if (cfg.indent.contCtrlKeywords.isEmpty) Nil
+    else ft.leftOwner match {
+      case t: Term.Throw =>
+        Seq(fo.CtrlBodySplits.withCtrlKeywordsPolicy(t.expr)(Split(Space, 0)))
+      case _ => Nil
+    }
 }
 
 object SplitsAfterComma extends Splits {

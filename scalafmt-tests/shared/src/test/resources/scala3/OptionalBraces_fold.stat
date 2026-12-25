@@ -18150,13 +18150,13 @@ object a:
       i += 1
       j += 1
    def trailing(n: Int) = while i < n // the bound
-   do
-      i += 1
-      j += 1
+     do
+        i += 1
+        j += 1
    def sourceBreak(n: Int) = while i < n // the bound
-   do
-      i += 1
-      j += 1
+     do
+        i += 1
+        j += 1
    def multiLine() = while
       i += 1
       i < n
@@ -18294,11 +18294,11 @@ object a:
      // the rest
      else b(x)
    def loop(n: Int) = while i < n
-      // the bound
-   do i += 1
+        // the bound
+     do i += 1
    def forDo(xs: List[Int]) = for x <- xs
-      // each
-   do f(x)
+        // each
+     do f(x)
    def handler(x: Int) =
      try a(x)
      // the handler
@@ -18414,9 +18414,9 @@ object a:
 >>>
 object a:
    def loop(xs: List[Int]) = for x <- xs // the list
-   do f(x)
+     do f(x)
    def parens(xs: List[Int]) = for (x <- xs) // the list
-   do f(x)
+     do f(x)
    def multiLine(xs: List[Int]) = for
       x <- xs
       y <- ys
@@ -18438,7 +18438,7 @@ object a:
 >>>
 object a:
    def yieldParens(xs: List[Int]) = for (x <- xs) // the list
-   yield x + 1
+     yield x + 1
    def yieldBraceless(xs: List[Int]) =
      for x <- xs // the list
      yield x + 1
@@ -18521,7 +18521,7 @@ object a:
    )
    def ret(c: Boolean): Int = return if c then 1 else 2
    def retTry(x: Int): Int = return try g(x)
-   catch case e: Exception => 0
+     catch case e: Exception => 0
    def thr(c: Boolean) = throw if c then e1 else e2
    def lambda(xs: List[Int]) = xs.map(x => if c then a(x) else b(x))
    def infix(c: Boolean) = 1 + (if c then 2 else 3)
@@ -18558,7 +18558,7 @@ object a:
    def ret(c: Boolean): Int = return (if c then 1 else 2)
    def arg(c: Boolean) = foo((if c then a() else b()))
    def argTry(x: Int) = foo((try g(x)
-   catch case e: Exception => 0))
+     catch case e: Exception => 0))
    def g(xs: List[Int]) = for x <- (if xs.isEmpty then ys else xs) yield x
    def h(c: Boolean): Unit = if c then (try a() finally b())
    def ys(xs: List[Int]) = (for x <- xs yield x)
@@ -18602,7 +18602,12 @@ object a:
      else
         someLongFunctionName(argumentOne, argumentTwo, aaaaaaaaaaaaaaaaaaaaaaaa)
    def h(xs: List[Int]) = for x <- xs // c
-   do someLongFunctionName(argumentOne, argumentTwo, aaaaaaaaaaaaaaaaaaaaaaaaaa)
+     do
+        someLongFunctionName(
+          argumentOne,
+          argumentTwo,
+          aaaaaaaaaaaaaaaaaaaaaaaaaa
+        )
 <<< contCtrlKeywords: a part that ends with its own closing delimiter
 indent.contCtrlKeywords.include = [{ regex = "^Term\\.(For|ForYield)$" }]
 ===
@@ -18644,7 +18649,7 @@ object a:
       traverse(y)
       count += 1
    def parensComment(xs: List[Tree]) = for (x <- xs; y <- x) // the loop
-   do traverse(y)
+     do traverse(y)
    def braceComment(xs: List[Tree]) = for {
      x <- xs
      y <- x
@@ -18714,9 +18719,9 @@ object a:
 >>>
 object a:
    def trailing(n: Int) = while i < n // the bound
-   do
-      i += 1
-      j += 1
+     do
+        i += 1
+        j += 1
 <<< contCtrlKeywords: case bodies
 indent.contCtrlKeywords.include = [{ regex = "^Term\\.(If|Try|While|ForYield)$" }]
 ===
@@ -18745,9 +18750,9 @@ object a:
           if c then 2 // c
           else 3
       case 4 => return try bar() // c
-        finally baz()
+          finally baz()
       case 5 => y = while c // c
-        do bar()
+          do bar()
       case 6 => y =
           for x <- xs // c
           yield x
@@ -18827,12 +18832,12 @@ object a:
    ) = x
    def r(
        x: Int = while c // c
-       do bar()
+         do bar()
    ) = x
    def s = foo(
      aaaa = 1,
      bbbb = while c // c
-     do bar()
+       do bar()
    )
    def u = foo(using if c then 2 else 3)
    def u1 = foo(using
@@ -18889,12 +18894,12 @@ object a:
    ) = x
    def q(
        x: Int = while c // c
-       do bar()
+         do bar()
    ) = x
    def s = foo(
      aaaa = 1,
      bbbb = while c // c
-     do bar()
+       do bar()
    )
    def u = foo(using if c then 2 else 3)
 <<< contCtrlKeywords: a comment before the closing parenthesis

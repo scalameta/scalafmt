@@ -116,6 +116,7 @@ object SplitsBuilder {
   val lookupAfterLowPriority: LookupMap = build { builder =>
     builder.add[T.RightBrace](SplitsAfterRightBraceLowPriority)
     builder.add[T.KwReturn](SplitsAfterReturnLowPriority)
+    builder.add[T.KwThrow](SplitsAfterThrowLowPriority)
     builder.add[T.Comment](SplitsAfterCommentLowPriority)
     builder.add[T.Dot](SplitsAfterDotLowPriority)
   }
