@@ -448,6 +448,50 @@ if (
 }
 ```
 
+### `indent.contCtrlKeywords`
+
+Added in v3.12.0, `indent.contCtrlKeywords` enables indenting of control expressions
+when the following are satisfied:
+
+- the control expression doesn't start a line (for example, it follows an `=`)
+- a secondary (continuation) keyword does start the very next non-comment line
+- the control expression is selected by this parameter.
+
+The parameter itself has the following fields:
+
+- `include` and `exclude` contain tree patterns (as in [`align.tokens`](#aligntokens))
+  which will be matched against the control expression.
+  - if `include` is empty, all are included.
+  - control expression must match `include` and not match `exclude`
+
+```scala mdoc:scalafmt
+runner.dialect = scala3
+maxColumn = 80
+newlines.source = keep
+indent.contCtrlKeywords.include = [
+  { regex = "^Term\\.If$" }
+  { regex = "^Term\\.Try$" }
+]
+---
+object a:
+  def ifElse(x: Int) = if (x > 0) "positive"
+  // a detached comment
+  else if (x < 0) "negative"
+  else "zero"
+  def tryCatch() = try compute()
+  catch { case e: Exception => recover(e) }
+  finally cleanup()
+  def startsLine() =
+    try compute()
+    catch { case e: Exception => recover(e) }
+    finally cleanup()
+  def multiLine() = try
+    compute()
+    check()
+  catch { case e: Exception => recover(e) }
+  finally cleanup()
+```
+
 ### `indent.defnSite`
 
 ```scala mdoc:defaults

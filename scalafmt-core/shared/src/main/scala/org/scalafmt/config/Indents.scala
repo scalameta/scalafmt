@@ -31,6 +31,10 @@ import metaconfig.*
   *       for (i <- j)
   *       yield banana
   *     }}}
+  * @param contCtrlKeywords
+  *   tree patterns of control expressions to include and to exclude; if a
+  *   matching expression starts on the line of the token before it, its
+  *   continuation keywords can get an indent (see the docs)
   */
 case class Indents(
     main: Int = 2,
@@ -53,6 +57,7 @@ case class Indents(
     withSiteRelativeToExtends: Int = 0,
     commaSiteRelativeToExtends: Int = 2,
     yieldKeyword: Boolean = true,
+    contCtrlKeywords: TreePatterns.Filter = TreePatterns.Filter.empty,
     infix: Seq[IndentOperator] = Seq(IndentOperator.default),
 ) {
   val getSignificant = significant.getOrElse(main)

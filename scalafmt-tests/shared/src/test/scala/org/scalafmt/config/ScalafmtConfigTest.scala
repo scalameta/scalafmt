@@ -146,6 +146,8 @@ class ScalafmtConfigTest extends SharedFunSuiteBase {
     """align.tokens = [{code = "=", owners = [{}]}]""",
     "rewrite.insertBraces.overrideFor = [{owner = [{}]}]",
     "rewrite.scala3.optionalBraces.insert.owners.exclude = [{}]",
+    "indent.contCtrlKeywords.include = [{}]",
+    "indent.contCtrlKeywords.include = [{ fields { elsep = absent } }]",
   ).foreach(conf =>
     test(s"tree pattern must not be empty: $conf")(
       ScalafmtConfig.fromHoconString(conf) match {
@@ -154,6 +156,43 @@ class ScalafmtConfigTest extends SharedFunSuiteBase {
           assert(clue(err.msg).contains("tree pattern must set regex or parents"))
       },
     ),
+  )
+
+  test("indent.contCtrlKeywords: patterns beside indent.yieldKeyword") {
+    ScalafmtConfig.fromHoconString(
+      """|indent.yieldKeyword = false
+         |indent.contCtrlKeywords.include = [
+         |  { regex = "^Term\\.If$", fields { elsep = absent } }
+         |  { regex = "^Term\\.While$" }
+         |]
+         |""".stripMargin,
+    ) match {
+      case Configured.Ok(x) =>
+        assertEquals(x.indent.yieldKeyword, false)
+        assertEquals(
+          x.indent.contCtrlKeywords,
+          TreePatterns.Filter(include =
+            TreePatterns(Seq(
+              TreePattern(
+                regex = Some("^Term\\.If$"),
+                fields = Map("elsep" -> TreePattern.Field.absent),
+              ),
+              TreePattern(regex = Some("^Term\\.While$")),
+            )),
+          ),
+        )
+      case Configured.NotOk(err) => fail(err.msg)
+    }
+  }
+
+  test("indent.contCtrlKeywords: a list instead of include and exclude")(
+    ScalafmtConfig.fromHoconString(
+      """indent.contCtrlKeywords = [{ regex = "^Term\\.If$" }]""",
+    ) match {
+      case Configured.Ok(_) => fail("expected an error")
+      case Configured.NotOk(err) =>
+        assert(clue(err.msg).contains("Type mismatch"))
+    },
   )
 
   Seq("false" -> "Type mismatch", "none" -> "present").foreach {
