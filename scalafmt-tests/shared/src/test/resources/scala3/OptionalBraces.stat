@@ -19296,13 +19296,13 @@ object a:
 >>>
 object a:
    def plain(n: Int) = while i < n
-   do
-      i += 1
-      j += 1
+     do
+        i += 1
+        j += 1
    def trailing(n: Int) = while i < n // the bound
-   do
-      i += 1
-      j += 1
+     do
+        i += 1
+        j += 1
    def sourceBreak(n: Int) =
      while i < n // the bound
      do
@@ -19343,15 +19343,15 @@ object a:
 >>>
 object a:
    def plain(x: Int) = if x > 0 then a(x)
-   else
-      b(x)
-      c(x)
+     else
+        b(x)
+        c(x)
    def elseIfOneLine(x: Int) = if x > 0 then a(x)
-   else if x < 0 then c(x)
-   else d(x)
+     else if x < 0 then c(x)
+     else d(x)
    def thenBreak(x: Int) = if x > 0
-   then a(x)
-   else b(x)
+     then a(x)
+     else b(x)
    def multiLine(x: Int) = if x > 0 then
       a(x)
       b(x)
@@ -19361,7 +19361,7 @@ object a:
       if x > 0 then a(x)
       else b(x)
    val v = if x > 0 then a(x)
-   else b(x)
+     else b(x)
 <<< contCtrlKeywords: if without else, through fields
 indent.contCtrlKeywords.include = [{ regex = "^Term\\.If$", fields { elsep = absent } }]
 ===
@@ -19373,7 +19373,7 @@ object a:
 >>>
 object a:
    def noElse(n: Int) = if i < n // the bound
-   then g(i)
+     then g(i)
    def withElse(x: Int) = if x > 0 then a(x)
    else b(x)
 <<< contCtrlKeywords: comment lines above a keyword
@@ -19429,51 +19429,51 @@ object a:
 >>>
 object a:
    def single(x: Int) = if x > 0 then a(x)
-   // the rest
-   else b(x)
+     // the rest
+     else b(x)
    def several(x: Int) = if x > 0 then a(x)
-   // the rest
-   /* more of it */
-   else b(x)
+     // the rest
+     /* more of it */
+     else b(x)
    def blockLines(x: Int) = if x > 0 then a(x)
-   /* the rest,
-    * in two lines
-    */
-   else b(x)
+     /* the rest,
+      * in two lines
+      */
+     else b(x)
    def trailingThenLine(x: Int) = if x > 0 then a(x) // positive
-   // the rest
-   else b(x)
+     // the rest
+     else b(x)
    def loop(n: Int) = while i < n
-      // the bound
-   do i += 1
+        // the bound
+     do i += 1
    def forDo(xs: List[Int]) = for x <- xs
-      // each
-   do f(x)
+        // each
+     do f(x)
    def handler(x: Int) = try a(x)
-   // the handler
-   catch case e: Exception => b(x)
+     // the handler
+     catch case e: Exception => b(x)
    def multiLine(x: Int) = if x > 0 then
       a(x)
       b(x)
    // the rest
    else c(x)
    def thenLine(x: Int) = if x > 0
-      // the test
-   then a(x)
-   // the rest
-   else b(x)
+        // the test
+     then a(x)
+     // the rest
+     else b(x)
    def elseIfLine(x: Int) = if x > 0 then a(x)
-   else if x < 0 then c(x)
-   // the rest
-   else d(x)
+     else if x < 0 then c(x)
+     // the rest
+     else d(x)
    def finallyLine(x: Int) = try a(x)
-   catch case e: Exception => b(x)
-      // the end
-   finally c(x)
+     catch case e: Exception => b(x)
+        // the end
+     finally c(x)
    def blankLine(x: Int) = if x > 0 then a(x)
-   // the rest
+     // the rest
 
-   else b(x)
+     else b(x)
 <<< contCtrlKeywords: try
 indent.contCtrlKeywords.include = [{ regex = "^Term\\.(Try|TryWithHandler)$" }]
 ===
@@ -19501,25 +19501,25 @@ object a:
 >>>
 object a:
    def plain(x: Int) = try a(x)
-   catch case e: Exception => b(x)
+     catch case e: Exception => b(x)
    def withFinally(x: Int) = try a(x)
-   catch case e: Exception => b(x)
-   finally c(x)
+     catch case e: Exception => b(x)
+     finally c(x)
    def onlyFinally(x: Int) = try a(x)
-   finally c(x)
+     finally c(x)
    def handler(x: Int) = try a(x)
-   catch h
+     catch h
    def multiCatch() = try a() // the call
-   catch
-      case e: IOException => b()
-      case e: Exception   => c()
-   finally d()
+     catch
+        case e: IOException => b()
+        case e: Exception   => c()
+     finally d()
    def multiLine(x: Int) = try
       a(x)
       b(x)
    catch case e: Exception => c(x)
    val v = try a()
-   catch case e: Exception => b()
+     catch case e: Exception => b()
 <<< contCtrlKeywords: newlines.forceBeforeMultilineAssign
 newlines.forceBeforeMultilineAssign = def
 indent.contCtrlKeywords.include = [{ regex = "^Term\\.While$" }]
@@ -19555,9 +19555,9 @@ object a:
 >>>
 object a:
    def loop(xs: List[Int]) = for x <- xs // the list
-   do f(x)
+     do f(x)
    def parens(xs: List[Int]) = for (x <- xs) // the list
-   do f(x)
+     do f(x)
    def multiLine(xs: List[Int]) = for
       x <- xs
       y <- ys
@@ -19565,7 +19565,7 @@ object a:
    def yieldParens(xs: List[Int]) = for (x <- xs) // the list
      yield x + 1
    def yieldBraceless(xs: List[Int]) = for x <- xs // the list
-   yield x + 1
+     yield x + 1
 <<< contCtrlKeywords: for, indent.yieldKeyword = false
 indent.yieldKeyword = false
 indent.contCtrlKeywords.include = [{ regex = "^Term\\.ForYield$" }]
@@ -19578,9 +19578,9 @@ object a:
 >>>
 object a:
    def yieldParens(xs: List[Int]) = for (x <- xs) // the list
-   yield x + 1
+     yield x + 1
    def yieldBraceless(xs: List[Int]) = for x <- xs // the list
-   yield x + 1
+     yield x + 1
 <<< contCtrlKeywords: other sites
 indent.contCtrlKeywords.include = [{ regex = "^Term\\.(If|Try)$" }]
 ===
@@ -19623,13 +19623,13 @@ object a:
      yield y
    def assign(x: Int) =
      y = if x > 0 then a(x)
-     else b(x)
+       else b(x)
    def named(x: Int) = f(
      y = if x > 0 then a(x)
-     else b(x)
+       else b(x)
    )
    def default(y: Int = if c then a()
-   else b()) = y
+     else b()) = y
    def arrow(x: Int) = x match
       case 0 =>
         try a(x)
@@ -19639,7 +19639,7 @@ object a:
       catch case e: Exception => b(x)
    def afterCondition(using Context): List[Diagnostic] =
      if (infos != null) try infos.toList
-     finally infos = null
+       finally infos = null
      else Nil
 <<< contCtrlKeywords: arguments, return and throw
 indent.contCtrlKeywords.include = [{ regex = "^Term\\.(If|Try)$" }]
@@ -19664,15 +19664,15 @@ object a:
 >>>
 object a:
    def arg(c: Boolean) = foo(if c then a()
-   else b())
+     else b())
    def argTry(x: Int) = foo(try g(x)
-   catch case e: Exception => 0)
+     catch case e: Exception => 0)
    def ret(c: Boolean): Int = return if c then 1
-   else 2
+     else 2
    def retTry(x: Int): Int = return try g(x)
-   catch case e: Exception => 0
+     catch case e: Exception => 0
    def thr(c: Boolean) = throw if c then e1
-   else e2
+     else e2
    def lambda(xs: List[Int]) = xs.map(x =>
      if c then a(x)
      else b(x)
@@ -19709,13 +19709,13 @@ object a:
    def f(c: Boolean) = (if c then 2
                         else 3)
    val v = (try a()
-   catch case e: Exception => b())
+     catch case e: Exception => b())
    def ret(c: Boolean): Int = return (if c then 1
                                       else 2)
    def arg(c: Boolean) = foo((if c then a()
                               else b()))
    def argTry(x: Int) = foo((try g(x)
-   catch case e: Exception => 0))
+     catch case e: Exception => 0))
    def g(xs: List[Int]) =
      for x <-
           (if xs.isEmpty then ys
@@ -19725,7 +19725,7 @@ object a:
       (try a()
       finally b())
    def ys(xs: List[Int]) = (for x <- xs
-   yield x)
+     yield x)
 <<< contCtrlKeywords: enumerators, align.arrowEnumeratorGenerator
 align.arrowEnumeratorGenerator = true
 indent.contCtrlKeywords.include = [{ regex = "^Term\\.(If|Try)$" }]
@@ -19762,11 +19762,22 @@ object a:
 >>>
 object a:
    def f(n: Int) = while i < n && j < m
-   do someLongFunctionName(argumentOne, argumentTwo, aaaaaaaaaaaaaaaaaaaaaaaaaa)
+     do
+        someLongFunctionName(
+          argumentOne,
+          argumentTwo,
+          aaaaaaaaaaaaaaaaaaaaaaaaaa
+        )
    def g(x: Int) = if x > 0 && y > 0 then a(x)
-   else someLongFunctionName(argumentOne, argumentTwo, aaaaaaaaaaaaaaaaaaaaaaaa)
+     else
+        someLongFunctionName(argumentOne, argumentTwo, aaaaaaaaaaaaaaaaaaaaaaaa)
    def h(xs: List[Int]) = for x <- xs // c
-   do someLongFunctionName(argumentOne, argumentTwo, aaaaaaaaaaaaaaaaaaaaaaaaaa)
+     do
+        someLongFunctionName(
+          argumentOne,
+          argumentTwo,
+          aaaaaaaaaaaaaaaaaaaaaaaaaa
+        )
 <<< contCtrlKeywords: a part that ends with its own closing delimiter
 indent.contCtrlKeywords.include = [{ regex = "^Term\\.(For|ForYield)$" }]
 ===
@@ -19915,9 +19926,9 @@ object a:
 >>>
 object a:
    def trailing(n: Int) = while i < n // the bound
-   do
-      i += 1
-      j += 1
+     do
+        i += 1
+        j += 1
 <<< contCtrlKeywords: case bodies
 indent.contCtrlKeywords.include = [{ regex = "^Term\\.(If|Try|While|ForYield)$" }]
 ===
@@ -19942,19 +19953,19 @@ object a:
    def m(x: Int): Int = x match
       case 1 =>
         return if c then 2
-        else 3
+          else 3
       case 2 =>
         return if c then 2
-        else 3
+          else 3
       case 3 =>
         y = if c then 2 // c
-        else 3
+          else 3
       case 4 =>
         return try bar() // c
-        finally baz()
+          finally baz()
       case 5 =>
         y = while c // c
-        do bar()
+          do bar()
       case 6 =>
         y =
           for x <- xs // c
@@ -20003,20 +20014,20 @@ object a:
 object a:
    class B
        extends C(if c then 2
-       else 3)
+         else 3)
    class D
        extends C(if c then 2
-       else 3)
+         else 3)
    class E
        extends C(if c then 2
-       else 3):
+         else 3):
       def x = 1
    class F
        extends C(if c then 2 // c
-       else 3)
+         else 3)
    class G
        extends C(try bar() // c
-       finally baz())
+         finally baz())
    class H
        extends C(
          while c // c
@@ -20029,21 +20040,21 @@ object a:
        )
    extension (x: Int)
       def f = if x > 0 then 1
-      else 2
+        else 2
    given g: Int = if c then 1
-   else 2
+     else 2
    def p(x: Int = if c then 2
-   else 3) = x
+     else 3) = x
    def q(x: Int = try bar() // c
-   finally baz()) = x
+     finally baz()) = x
    def r(
        x: Int = while c // c
-       do bar()
+         do bar()
    ) = x
    def s = foo(
      aaaa = 1,
      bbbb = while c // c
-     do bar()
+       do bar()
    )
    def u = foo(using
      if c then 2
@@ -20089,12 +20100,12 @@ object a:
    class F extends C(for x <- xs // c
          yield x)
    def p(x: Int = try bar() // c
-       finally baz()) = x
+         finally baz()) = x
    def q(x: Int = while c // c
-       do bar()) = x
+         do bar()) = x
    def s = foo(aaaa = 1,
      bbbb = while c // c
-     do bar())
+       do bar())
    def u = foo(using if c then 2
      else 3)
 <<< contCtrlKeywords: a comment before the closing parenthesis
@@ -20114,10 +20125,10 @@ object a:
 >>>
 object a:
    def x = (while c
-     do step() // done
-   )
+       do step() // done
+     )
    def y = (while c
-   do step())
+     do step())
    val f =
      (for x <- xs
        yield x // done
@@ -20143,10 +20154,10 @@ object a:
 >>>
 object a:
    def x = (while c
-     do step() // done
-   )
+       do step() // done
+     )
    def y = (while c
-   do step())
+     do step())
    val f =
      (for x <- xs
       yield x // done
@@ -20178,28 +20189,28 @@ object a:
 >>>
 object a:
    def e(x: Int) = if x > 0 then a(x)
-   else
-      try b(x)
-      catch case e: Exception => c(x)
+     else
+        try b(x)
+        catch case e: Exception => c(x)
    def w(x: Int) = while i < n do
       try step()
       finally done()
    def v(x: Int) = if x > 0 then a(x)
-   else
-      while i < n
-      do step()
+     else
+        while i < n
+        do step()
    def y(x: Int) = if x > 0 then a(x)
-   else
-      for x <- xs
-      yield x
+     else
+        for x <- xs
+        yield x
    def w2(c: Boolean) = while c
-   do
-      if d then a
-      else b
+     do
+        if d then a
+        else b
    def y2(xs: List[Int]) = for x <- xs
-   yield
-     if x > 0 then a
-     else b
+     yield
+       if x > 0 then a
+       else b
 <<< contCtrlKeywords: braceless bodies
 indent.contCtrlKeywords.include = [{ regex = "^Term\\.(If|Try)$" }]
 ===
@@ -20237,31 +20248,31 @@ object a:
    def f(xs: List[Int]): Int =
       xs.foreach: x =>
          return if x > 0 then 1
-         else 2
+           else 2
       0
    def g(xs: List[Int]) = xs.map: x =>
       foo(if x > 0 then 1
-      else 2)
+        else 2)
    def h(c: Boolean): Int =
       val y = 1
       return if c then y
-      else 2
+        else 2
    def k(c: Boolean): Unit =
      if c then
         x = if d then 1
-        else 2
+          else 2
    def w(): Unit =
      while i < n do
         x = try step()
-        finally done()
+          finally done()
    def t(): Int =
      try
        return if c then 1
-       else 2
+         else 2
      finally done()
    given Ord[Int] with
       def cmp = if c then 1
-      else 2
+        else 2
 <<< contCtrlKeywords: for-yield as a body
 indent.contCtrlKeywords.include = [{ regex = "^Term\\.(Try|For|ForYield)$" }]
 ===
@@ -20388,36 +20399,36 @@ object a:
       j += 1
    def f5(xs: List[Int]) = for x <- xs yield x + 1
    def f7 = try a()
-   catch case e: E => c
+     catch case e: E => c
    def f8(x: Int) = if x > 0 then a(x)
-   else
-      b(x)
-      c(x)
+     else
+        b(x)
+        c(x)
    def f9 = for x <- xs
-   yield x
+     yield x
    def f11(x: Int) = if x > 0 then
       xs.map: x =>
          x + 1
    else ys
    def f13(x: Int) = if x > 0 then a(x)
-   else
-      x match
-         case 1 => a
-         case 2 => b
+     else
+        x match
+           case 1 => a
+           case 2 => b
    def f14(x: Int) = if x > 0 then a(x)
-   else
-      x match
-         case 1 => a
-         case 2 => b
+     else
+        x match
+           case 1 => a
+           case 2 => b
    def f15(x: Int) = if x > 0 then a(x)
-   else
-      xs.map: x =>
-         x + 1
+     else
+        xs.map: x =>
+           x + 1
    def f16(x: Int) = while x > 0 do x -= 1
    def f17(x: Int) = try a()
-   finally
-      b()
-      c()
+     finally
+        b()
+        c()
    def f18(x: Int) =
       val y = 1
       return if x > 0 then
@@ -20425,21 +20436,21 @@ object a:
          b(x)
       else c(x)
    def f19(x: Int) = foo(if x > 0 then a(x)
-   else c(x))
+     else c(x))
    def f20(x: Int) = if x > 0 then a(x)
-   else if x < 0 then
-      b(x)
-      c(x)
-   else d(x)
+     else if x < 0 then
+        b(x)
+        c(x)
+     else d(x)
    def f21(x: Int) = for x <- xs
-   do
-      a(x)
-      b(x)
+     do
+        a(x)
+        b(x)
    def f22(x: Int) = if (x > 0) a(x)
-   else if (x < 0)
-      b(x)
-      c(x)
-   else d(x)
+     else if (x < 0)
+        b(x)
+        c(x)
+     else d(x)
 <<< contCtrlKeywords: the examples of the docs
 indent.contCtrlKeywords.include = [{ regex = "^Term\\.(If|Try)$" }]
 ===
@@ -20463,12 +20474,12 @@ object a:
 >>>
 object a:
    def ifElse(x: Int) = if (x > 0) "positive"
-   // a detached comment
-   else if (x < 0) "negative"
-   else "zero"
+     // a detached comment
+     else if (x < 0) "negative"
+     else "zero"
    def tryCatch() = try compute()
-   catch { case e: Exception => recover(e) }
-   finally cleanup()
+     catch { case e: Exception => recover(e) }
+     finally cleanup()
    def startsLine() =
      try compute()
      catch { case e: Exception => recover(e) }

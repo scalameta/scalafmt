@@ -19644,11 +19644,11 @@ object a {
 >>>
 object a {
   def braces(x: Int) = if (x > 0) { a(x) }
-  else { b(x) }
+    else { b(x) }
   def afterBrace(x: Int) = if (x > 0) { a(x) } // positive
-  else { b(x) }
+    else { b(x) }
   def plain(x: Int) = if (x > 0) a(x)
-  else b(x)
+    else b(x)
   def multiLineBracesBreak(x: Int) = if (x > 0) {
     a(x)
   }
@@ -19680,9 +19680,9 @@ object a {
 >>>
 object a {
   def braces(x: Int) = try { a(x) }
-  catch { case e: Exception => b(x) }
+    catch { case e: Exception => b(x) }
   def plain(x: Int) = try a(x)
-  finally c(x)
+    finally c(x)
   def multiLineBracesBreak(x: Int) = try {
     a(x)
   }
@@ -19711,11 +19711,11 @@ object a {
 >>>
 object a {
   def plain(): Unit = do step()
-  while (i < n)
+    while (i < n)
   def trailing(): Unit = do step() // the step
-  while (i < n)
+    while (i < n)
   def afterBrace(): Unit = do { step() } // the step
-  while (i < n)
+    while (i < n)
   def multiLineBraces(): Unit = do {
     step()
   } while (i < n)
@@ -19776,10 +19776,10 @@ object a {
 >>>
 object a {
   def foo = if (a) b
-  else {
-    a +
-      b
-  }
+    else {
+      a +
+        b
+    }
   def bar = if (a) {
     a +
       b
@@ -19813,11 +19813,11 @@ object a {
     else b()
   )
   def ret(c: Boolean): Int = return if (c) 1
-  else 2
+    else 2
   def retTry(x: Int): Int = return try g(x)
-  catch { case e: Exception => default(x) }
+    catch { case e: Exception => default(x) }
   def thr(c: Boolean) = throw if (c) e1
-  else e2
+    else e2
   def lambda(xs: List[Int]) = xs.map(x =>
     if (c) a(x)
     else b(x)
@@ -19873,8 +19873,8 @@ object a {
   def f(c: Boolean) = (if (c) 2
                        else 3)
   def g(x: Int) = (try compute(x)
-  catch { case e: Exception => 0 }
-  finally cleanup())
+    catch { case e: Exception => 0 }
+    finally cleanup())
   val v =
     (if (c) 2
      else 3)
@@ -19884,7 +19884,7 @@ object a {
   def ret(c: Boolean): Int = return (if (c) 1
                                      else 2)
   def retTry(x: Int): Int = return (try g(x)
-  catch { case e: Exception => 0 })
+    catch { case e: Exception => 0 })
   def thr(c: Boolean) = throw (if (c) e1
                                else e2)
   def arg(c: Boolean) = foo(
@@ -19908,13 +19908,13 @@ object a {
       catch { case e: Exception => Nil })
   } yield y
   def k(c: Boolean) = if (c) 0
-  else (if (d) 1
-        else 2)
+    else (if (d) 1
+          else 2)
   def h(c: Boolean): Unit = if (c)
     (try a()
     finally b())
   def ys(xs: List[Int]) = (for { x <- xs }
-  yield x)
+    yield x)
 }
 <<< contCtrlKeywords: for-yield in parentheses, indent.yieldKeyword = false
 maxColumn = 80
@@ -19952,9 +19952,9 @@ object a {
 >>>
 object a {
   def e(x: Int) = if (x > 0) a(x)
-  else
-    try b(x)
-    catch { case e: Exception => c(x) }
+    else
+      try b(x)
+      catch { case e: Exception => c(x) }
   def w(): Unit = while (i < n)
     try step()
     finally done()
@@ -19962,7 +19962,7 @@ object a {
     if (x > 0) a(x)
     else b(x)
   def m(xs: List[Int]): Unit = for { x <- xs } if (x > 0) a(x)
-  else b(x)
+    else b(x)
 }
 <<< contCtrlKeywords: case bodies
 maxColumn = 80
@@ -20010,7 +20010,7 @@ object a {
       else 0
     case 1 =>
       return if (verbose) report()
-      else 0
+        else 0
     case 2 =>
       log(
         if (verbose) report()
@@ -20022,10 +20022,10 @@ object a {
         else 0
     case 4 =>
       return if (verbose) report()
-      else 0
+        else 0
     case 5 =>
       throw try bar()
-      finally baz()
+        finally baz()
     case 6 =>
       log(
         if (verbose) report()
@@ -20095,10 +20095,10 @@ object a {
   def run(x: Any): Int = x match {
     case Some(y) if y > 0 =>
       return if (verbose) report()
-      else 0
+        else 0
     case Some(y) if y > 0 =>
       return if (verbose) report()
-      else 0
+        else 0
     case Some(y) if y > 0 =>
       if (verbose) report()
       else 0
@@ -20112,13 +20112,13 @@ object a {
       else 0
     case Foo(a, b) =>
       return if (verbose) report()
-      else 0
+        else 0
     case Foo(
           a,
           b
         ) =>
       return if (verbose) report()
-      else 0
+        else 0
   }
 }
 <<< contCtrlKeywords: superclass arguments and parameter defaults
@@ -20613,10 +20613,10 @@ object a {
   def run(x: Int): Int = x match {
     case 1 =>
       return if (verbose) report()
-      else 0
+        else 0
     case 2 =>
       return if (verbose) report()
-      else 0
+        else 0
     case 3 =>
       y =
         if (verbose) report()
@@ -21028,8 +21028,8 @@ object a {
 >>>
 object a {
   def ut2() = try a()
-  catch { case _: E => b() }
-  finally x()
+    catch { case _: E => b() }
+    finally x()
   def f() = try
     if (c) a()
     else b()
@@ -21047,30 +21047,30 @@ object a {
     )
   finally x()
   def h() = try a()
-  finally
-    if (c) b()
-    else d()
-  def k() = try a()
-  finally
-    foo(
+    finally
       if (c) b()
       else d()
-    )
+  def k() = try a()
+    finally
+      foo(
+        if (c) b()
+        else d()
+      )
   def m() = try a()
-  catch { case _: E => b() }
-  finally
-    try c()
-    finally d()
+    catch { case _: E => b() }
+    finally
+      try c()
+      finally d()
   def n() = try a()
-  catch { case _: E => b() }
-  finally
-    if (c) d()
-    else e()
+    catch { case _: E => b() }
+    finally
+      if (c) d()
+      else e()
   def e2(x: Int) = if (x > 0) a(x)
-  else if (x < 0) b(x)
-  else
-    try c(x)
-    finally d()
+    else if (x < 0) b(x)
+    else
+      try c(x)
+      finally d()
   def s = {
     x =
       try
@@ -21295,9 +21295,9 @@ object a {
     c <- cs
   } yield a + c
   def e(c: Boolean) = if (c) a
-  else
-    for (x <- xs)
-      yield x
+    else
+      for (x <- xs)
+        yield x
   def y(xs: List[Int]) = for (x <- xs)
     yield
       if (x > 0) a
@@ -21523,30 +21523,30 @@ object a {
       if (c) 1
       else 2
     return if (c) 1
-    else 2
+      else 2
   }
   def g(c: Boolean): Int = {
     return if (c) 1
-    else 2
+      else 2
   }
   def h(c: Boolean): Int = {
     foo()
     return if (c) 1
-    else 2
+      else 2
   }
   def k = {
     if (c)
       return if (d) 1
-      else 2
+        else 2
     else 3
   }
   def open(mode: Int, flags: Int): Int = if (readOnly) 0
-  else 1
+    else 1
   def open2(
       mode: Int,
       flags: Int
   ): Int = if (readOnly) 0
-  else 1
+    else 1
   def whileAssign() = while (c)
     y =
       if (d) 2
@@ -21597,11 +21597,11 @@ object a {
     )
   )
   def e = if (x) a()
-  else
-    foo(
-      if (c) 1
-      else 2
-    )
+    else
+      foo(
+        if (c) 1
+        else 2
+      )
   def t = if (x)
     foo(
       if (c) 1
@@ -21656,8 +21656,8 @@ object a {
      else cleanup() // done
     )
   def v = (try compute()
-    finally cleanup() // done
-  )
+      finally cleanup() // done
+    )
 }
 <<< contCtrlKeywords: try with a handler expression
 maxColumn = 80
@@ -21808,21 +21808,21 @@ object a {
     )
   else bar
   def f2(c: Boolean) = if (c) a
-  else
-    foo(
-      x,
-      y
-    )
+    else
+      foo(
+        x,
+        y
+      )
   def f3(c: Boolean) = if (c) a
-  else
-    xs.map { x =>
-      x + 1
-    }
+    else
+      xs.map { x =>
+        x + 1
+      }
   def f4(c: Boolean) = if (c) a
-  else
-    foo(
-      x
-    )
+    else
+      foo(
+        x
+      )
   def f5(c: Boolean) = if (c)
     a +
       b
@@ -21832,16 +21832,16 @@ object a {
       .map(f)
   else ys
   def f7(c: Boolean) = if (c) a
-  else
-    xs.map { x =>
-      x + 1
-    }
+    else
+      xs.map { x =>
+        x + 1
+      }
   def f9(c: Boolean) = if (c) a
-  else if (d)
-    foo(
-      x
-    )
-  else c
+    else if (d)
+      foo(
+        x
+      )
+    else c
   def f10 = try
     foo(
       a
@@ -21864,20 +21864,20 @@ object a {
     b
   }
   def f16(c: Boolean) = if (c) a
-  else xs.map(x => x + 1)
+    else xs.map(x => x + 1)
   def f17(c: Boolean) = if (c) a
-  else
-    b match {
-      case 1 => x
-    }
+    else
+      b match {
+        case 1 => x
+      }
   def f19(c: Boolean) = if (c) xs.map { x =>
     x + 1
   }
   else ys
   def f21(c: Boolean) = if (c) a + b + c
-  else
-    d + e +
-      f
+    else
+      d + e +
+        f
   def f22(c: Boolean) = if (c)
     foo(a)(
       b
@@ -21898,10 +21898,10 @@ object a {
       )
   )
   def f26(c: Boolean) = if (c) a
-  else
-    b
-      .map(f)
-      .filter(g)
+    else
+      b
+        .map(f)
+        .filter(g)
   def h = for {
     x <- xs
   } yield x
@@ -21924,7 +21924,7 @@ object a {
 >>>
 object a {
   def f(c: Boolean) = if (c) a
-  else b
+    else b
   def g() = try a()
   finally b()
 }
@@ -21942,7 +21942,7 @@ object a {
 >>>
 object a {
   def f(c: Boolean) = if (c) a
-  else b
+    else b
   def g() = try a()
   finally b()
 }

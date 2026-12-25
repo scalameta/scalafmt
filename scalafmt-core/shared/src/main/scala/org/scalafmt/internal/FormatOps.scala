@@ -1136,7 +1136,124 @@ class FormatOps(
       else {
         val split =
           if (null eq noBreakSplit) spaceSplit else noBreakSplit.forThisLine
-        Seq(split, nlSplit)
+        withCtrlKeywords(adjustedBody, isKeep)(split, nlSplit)
+      }
+    }
+
+    /** Add an optional policy to space split if `expr` is a matching control
+      * expression.
+      * @param isKeep
+      *   whether an `if` with `else`, or a `try`, may span lines after the
+      *   space split
+      */
+    def withCtrlKeywords(expr: Tree, isKeep: Boolean = true)(
+        spaceSplit: Split,
+        nlSplit: Split,
+    )(implicit style: ScalafmtConfig): Seq[Split] = {
+      val nlIndents = nlSplit.modExt.indents
+      val skipIndents = nlIndents.isEmpty || spaceSplit.isIgnored ||
+        spaceSplit.modExt.indents.nonEmpty
+      Seq(
+        if (skipIndents) spaceSplit
+        else withCtrlKeywordsPolicy(expr, isKeep, nlIndents)(spaceSplit),
+        nlSplit,
+      )
+    }
+
+    def withCtrlKeywordsPolicy(
+        expr: Tree,
+        isKeep: Boolean = true,
+        indents: Seq[Indent] = Nil,
+    )(split: Split)(implicit style: ScalafmtConfig): Split =
+      if (style.indent.contCtrlKeywords.isEmpty) split
+      else split
+        .andPolicy(unlessAligned(expr)(ctrlKeywordsPolicy(expr, isKeep, indents)))
+
+    /** `policy`, unless the lines of `expr` align after its `(` */
+    private def unlessAligned(expr: Tree)(policy: Policy): Policy = {
+      // `head.left` is the `(`
+      val head = if (policy.isEmpty) null else getHeadIfEnclosed(expr)
+      if (head eq null) policy
+      else Policy.RelayOnSplit.by(Policy.End >= head)((s, nft) =>
+        nft.idx == head.idx + 1 && s.modExt.indents.exists(_.hasStateColumn),
+      )(policy)(Policy.NoPolicy)
+    }
+
+    private val partSpansLines: (Split, FT) => Boolean =
+      (s, nft) => s.isNL && !isRightCommentThenBreak(prev(nft))
+
+    /** The policy that indents each keyword of `expr` that starts a line after
+      * a one-line part; later keywords keep the column of the first one
+      * @param indents
+      *   the indents of a keyword line; if empty, `indent.main` to the end of
+      *   `expr`
+      */
+    private def ctrlKeywordsPolicy(
+        expr: Tree,
+        isKeep: Boolean,
+        indents: Seq[Indent],
+    )(implicit style: ScalafmtConfig): Policy = {
+      def matches = style.indent.contCtrlKeywords.matches(expr)
+      // a def, to allocate nothing if `expr` does not match
+      def getKwIndents =
+        if (indents.nonEmpty) indents
+        else Seq(Indent(style.indent.main, getLast(expr), ExpiresOn.After))
+      def onKw(kw: FT, kwIndents: Seq[Indent]): Policy = { // `kw.right` is the keyword
+        val notBeforeDetached = (x: FT) => !x.right.is[T.Comment] || x.noBreak
+        val start = next(findToken(prev(kw), toPrev)(notBeforeDetached))
+        val onStart = Policy.onlyFor(start, "CTRLKW")(_.map(s =>
+          if (s.isNL) s.withIndents(kwIndents) else s,
+        ))
+        Policy.RelayOnSplit
+          .by(Policy.End <= start)(partSpansLines)(onStart)(Policy.NoPolicy)
+      }
+      def onClause(
+          clause: Tree,
+          kwIndents: Seq[Indent],
+          p: Policy = Policy.NoPolicy,
+      )(isKw: T => Boolean): Policy = {
+        val afterKw = tokenBefore(clause)
+        if ((null eq afterKw) || !isKw(afterKw.left)) p
+        else p & onKw(prev(afterKw), kwIndents)
+      }
+      def onClauseOpt(
+          clause: Option[Tree],
+          kwIndents: Seq[Indent],
+          p: Policy = Policy.NoPolicy,
+      )(isKw: T => Boolean): Policy = clause match {
+        case Some(x) => onClause(x, kwIndents, p)(isKw)
+        case _ => p
+      }
+      // treat `else if c then` as one `else`, to keep the chain flat
+      @tailrec
+      def onElse(t: Term.If, kwIndents: Seq[Indent], p: Policy): Policy =
+        t.elsep match {
+          case e: Term.If =>
+            onElse(e, kwIndents, onClause(e, kwIndents, p)(_.is[T.KwElse]))
+          case e =>
+            if (ifWithoutElse(t)) p else onClause(e, kwIndents, p)(_.is[T.KwElse])
+        }
+      expr match {
+        case t: Term.If if isKeep && matches =>
+          val kwIndents = getKwIndents
+          onElse(t, kwIndents, onClause(t.thenp, kwIndents)(_.is[T.KwThen]))
+        case t: Term.TryClause if isKeep && matches =>
+          val kwIndents = getKwIndents
+          val onCatch = onClauseOpt(t.catchClause, kwIndents)(_.is[T.KwCatch])
+          onClauseOpt(t.finallyp, kwIndents, onCatch)(_.is[T.KwFinally])
+        case t: Term.While if matches =>
+          onClause(t.body, getKwIndents)(_.is[T.KwDo])
+        case t: Term.For if matches =>
+          onClause(t.body, getKwIndents)(_.is[T.KwDo])
+        case t: Term.ForYield
+            if !(style.indent.yieldKeyword &&
+              isEnclosedWithinParens(t.enumsBlock)) && matches =>
+          onClause(t.body, getKwIndents)(_.is[T.KwYield])
+        case t: Term.Do if matches =>
+          val kw = tokenAfter(t.body)
+          if ((kw ne null) && kw.right.is[T.KwWhile]) onKw(kw, getKwIndents)
+          else Policy.NoPolicy
+        case _ => Policy.NoPolicy
       }
     }
 

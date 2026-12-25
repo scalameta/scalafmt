@@ -20627,10 +20627,10 @@ object a {
       2
   def retTry(x: Int): Int =
     return try g(x)
-    catch {
-      case e: Exception =>
-        default(x)
-    }
+      catch {
+        case e: Exception =>
+          default(x)
+      }
   def thr(c: Boolean) =
     throw if (c)
       e1
@@ -20950,7 +20950,7 @@ object a {
           0
       case 5 =>
         throw try bar()
-        finally baz()
+          finally baz()
       case 6 =>
         log(
           if (verbose)

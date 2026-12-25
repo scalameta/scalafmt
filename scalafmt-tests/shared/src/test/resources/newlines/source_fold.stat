@@ -17447,9 +17447,9 @@ object a {
 object a {
   def plain(): Unit = do step() while (i < n)
   def trailing(): Unit = do step() // the step
-  while (i < n)
+    while (i < n)
   def afterBrace(): Unit = do { step() } // the step
-  while (i < n)
+    while (i < n)
   def multiLineBraces(): Unit = do { step() } while (i < n)
 }
 <<< contCtrlKeywords: do-while on one line past maxColumn
@@ -17461,8 +17461,9 @@ object a {
 }
 >>>
 object a {
-  def loop(): Unit = do stepstepstepstepstepstepstep()
-  while (iiiiiiiiiiiiiiiiiii < nnnnnnnnnnnnnn)
+  def loop(): Unit = do stepstepstepstepstepstepstep() while (
+    iiiiiiiiiiiiiiiiiii < nnnnnnnnnnnnnn
+  )
 }
 <<< contCtrlKeywords: enumerators, align.arrowEnumeratorGenerator
 maxColumn = 80
@@ -17531,7 +17532,7 @@ object a {
   def arg(c: Boolean) = foo(if (c) a() else b())
   def ret(c: Boolean): Int = return if (c) 1 else 2
   def retTry(x: Int): Int = return try g(x)
-  catch { case e: Exception => default(x) }
+    catch { case e: Exception => default(x) }
   def thr(c: Boolean) = throw if (c) e1 else e2
   def lambda(xs: List[Int]) = xs.map(x => if (c) a(x) else b(x))
   def infix(c: Boolean) = 1 + (if (c) 2 else 3)
@@ -18492,11 +18493,11 @@ object a {
   } yield a + c
   def fl =
     try for (x <- someCollectionWithALongName; y <- anotherCollectionName)
-    yield x + y
+      yield x + y
     finally close()
   def gl = for {
     a <- for (b <- someCollectionWithALongName; c <- anotherCollectionName)
-    yield b + c
+      yield b + c
     d <- ds
   } yield a + d
 }

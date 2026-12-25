@@ -20438,7 +20438,7 @@ object a:
                3
         case 4 =>
           return try bar() // c
-          finally baz()
+            finally baz()
         case 5 =>
           y =
             while c // c
