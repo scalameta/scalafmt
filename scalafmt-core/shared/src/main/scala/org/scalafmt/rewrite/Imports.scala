@@ -137,6 +137,7 @@ object Imports extends RewriteFactory {
       importees: Seq[Importee],
       commentsBefore: Seq[T] = Seq.empty,
       commentAfter: T = null,
+      padding: String = "",
   )
 
   private class Grouping(
@@ -145,7 +146,7 @@ object Imports extends RewriteFactory {
   ) {
     def add(kw: String, ref: String, selectors: Selectors): Unit = {
       val stat = s"$kw $ref${selectors.pretty}"
-      if (stats.add(stat)) buffer += GroupingEntry(stat, ref, selectors)
+      if (stats.add(stat)) buffer += GroupingEntry(kw, ref, selectors)
     }
     def result(): Seq[GroupingEntry] =
       try buffer.result()
@@ -155,7 +156,7 @@ object Imports extends RewriteFactory {
       }
   }
 
-  case class GroupingEntry(stat: String, ref: String, selectors: Selectors) {
+  case class GroupingEntry(kw: String, ref: String, selectors: Selectors) {
     lazy val labels = ref.split('.') :+ selectors.raw
   }
 
@@ -483,6 +484,17 @@ object Imports extends RewriteFactory {
     private val openBrace = if (padBraces) "{ " else "{"
     private val closeBrace = if (padBraces) " }" else "}"
 
+    // write now what ConvertToNewScala3Syntax writes, to sort and compare by it
+    private val toNewSyntax = ConvertToNewScala3Syntax.enabled(ctx.style)
+    private val writesStar = toNewSyntax &&
+      ConvertToNewScala3Syntax.convertsImportWildcard(ctx.style)
+    private val writesAs = toNewSyntax &&
+      ConvertToNewScala3Syntax.convertsImportRename(ctx.style)
+    /* Check only that a range exists: the formatter applies it to the lines
+     * after the rewrite, and would print the padding of those outside it. */
+    private val keepsWidth = writesAs && ctx.style.align.loose > 0 &&
+      ctx.range.isEmpty
+
     protected def processImports(stats: Seq[Seq[ImportExportStat]]): Unit
 
     override final def rewrite(tree: Tree): Unit = tree match {
@@ -542,6 +554,12 @@ object Imports extends RewriteFactory {
         Seq(selector),
         commentsBefore,
         commentAfter,
+        if (keepsWidth && hasArrow(selector)) {
+          // replace the braces with spaces, to keep the column of a comment
+          val width = openBrace.length + selector.text.length +
+            closeBrace.length
+          " " * (width - selectorString.length)
+        } else "",
       )
     }
 
@@ -609,12 +627,22 @@ object Imports extends RewriteFactory {
     protected final def filterImportees(importer: Importer): Seq[Importee] =
       filterWithImporteesToKeep(getImporteesToKeep(importer))(importer.importees)
 
-    private def getText(importee: Importee): String = importee.text
+    /** The text of the importee as the formatter writes it. */
+    private def getText(importee: Importee): String = importee match {
+      case _: Importee.Wildcard if writesStar => "*"
+      case t: Importee.Rename if writesAs =>
+        s"${t.name.text} as ${t.rename.text}"
+      case t: Importee.Unimport if writesAs => s"${t.name.text} as _"
+      case _ => importee.text
+    }
 
     private def toSelector(importee: Importee): Selector =
       new Selector(importee, getText(importee))
 
-    private final def mustUseBraces(tree: Importee): Boolean = {
+    private final def mustUseBraces(tree: Importee): Boolean = !writesAs &&
+      hasArrow(tree)
+
+    private def hasArrow(tree: Importee): Boolean = {
       val name = getRenamedMemberName(tree)
       (null ne name) && // in scala3, `as` doesn't need braces
       ctx.tokenTraverser.nextNonTrivialToken(TreeOps.lastTokenOrNull(name))
@@ -1098,7 +1126,7 @@ object Imports extends RewriteFactory {
               if (commentAfter ne comment) appendComment(comment),
             )
             appendIndent()
-            sb.append(stat)
+            sb.append(kw).append(' ').append(ref).append(padding).append(pretty)
             if (trailingComment ne null) sb.append(spacesBefore(trailingComment))
               .append(trailingComment.text)
             sb.appendNL
@@ -1453,7 +1481,8 @@ object Imports extends RewriteFactory {
           import selectors.{commentAfter, commentsBefore}
           commentsAbove ++= commentsBefore
           sb.clear()
-          sb.append(getRef(importer)).append(selectors.pretty)
+          sb.append(getRef(importer)).append(selectors.padding)
+            .append(selectors.pretty)
           // leave a comment after the importer in place
           if ((commentAfter ne null) && commentAfter.end < importer.pos.end)
             if (endsLine(TreeOps.lastTokenOrNull(importer))) sb

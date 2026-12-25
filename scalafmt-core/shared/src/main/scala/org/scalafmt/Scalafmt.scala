@@ -110,7 +110,7 @@ object Scalafmt {
     val runner = style.runner
     val codeToInput: String => Input = toInput(_, file)
     val original = codeToInput(code)
-    val rewritten = Rewrite(original, style)
+    val rewritten = Rewrite(original, style, range)
     val input = if (rewritten eq null) original else codeToInput(rewritten)
     runner.parse(input).fold(
       x => {
