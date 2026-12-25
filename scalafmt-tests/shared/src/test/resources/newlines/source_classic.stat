@@ -19621,3 +19621,2328 @@ object a {
     // c
   } yield y
 }
+<<< contCtrlKeywords: else after a brace block
+maxColumn = 80
+indent.contCtrlKeywords.include = [{ regex = "^Term\\.If$" }]
+===
+object a {
+  def braces(x: Int) = if (x > 0) { a(x) }
+  else { b(x) }
+  def afterBrace(x: Int) = if (x > 0) { a(x) } // positive
+  else { b(x) }
+  def plain(x: Int) = if (x > 0) a(x)
+  else b(x)
+  def multiLineBracesBreak(x: Int) = if (x > 0) {
+    a(x)
+  }
+  else {
+    b(x)
+  }
+  val v = if (x > 0) a(x)
+  else b(x)
+}
+>>>
+object a {
+  def braces(x: Int) = if (x > 0) { a(x) }
+  else { b(x) }
+  def afterBrace(x: Int) = if (x > 0) { a(x) } // positive
+  else { b(x) }
+  def plain(x: Int) = if (x > 0) a(x)
+  else b(x)
+  def multiLineBracesBreak(x: Int) = if (x > 0) {
+    a(x)
+  }
+  else {
+    b(x)
+  }
+  val v =
+    if (x > 0) a(x)
+    else b(x)
+}
+<<< contCtrlKeywords: try with braces
+maxColumn = 80
+indent.contCtrlKeywords.include = [{ regex = "^Term\\.Try$" }]
+===
+object a {
+  def braces(x: Int) = try { a(x) }
+  catch { case e: Exception => b(x) }
+  def plain(x: Int) = try a(x)
+  finally c(x)
+  def multiLineBracesBreak(x: Int) = try {
+    a(x)
+  }
+  catch {
+    case e: Exception => b(x)
+  }
+  val v = try a()
+  catch { case e: Exception => b() }
+}
+>>>
+object a {
+  def braces(x: Int) = try { a(x) }
+  catch { case e: Exception => b(x) }
+  def plain(x: Int) = try a(x)
+  finally c(x)
+  def multiLineBracesBreak(x: Int) = try {
+    a(x)
+  }
+  catch {
+    case e: Exception => b(x)
+  }
+  val v =
+    try a()
+    catch { case e: Exception => b() }
+}
+<<< contCtrlKeywords: do-while
+maxColumn = 80
+indent.contCtrlKeywords.include = [{ regex = "^Term\\.Do$" }]
+===
+object a {
+  def plain(): Unit = do step()
+  while (i < n)
+  def trailing(): Unit = do step() // the step
+  while (i < n)
+  def afterBrace(): Unit = do { step() } // the step
+  while (i < n)
+  def multiLineBraces(): Unit = do {
+    step()
+  } while (i < n)
+}
+>>>
+object a {
+  def plain(): Unit = do step()
+  while (i < n)
+  def trailing(): Unit = do step() // the step
+  while (i < n)
+  def afterBrace(): Unit = do { step() } // the step
+  while (i < n)
+  def multiLineBraces(): Unit = do {
+    step()
+  } while (i < n)
+}
+<<< contCtrlKeywords: do-while on one line past maxColumn
+maxColumn = 80
+indent.contCtrlKeywords.include = [{ regex = "^Term\\.Do$" }]
+===
+object a {
+  def loop(): Unit = do stepstepstepstepstepstepstep() while (iiiiiiiiiiiiiiiiiii < nnnnnnnnnnnnnn)
+}
+>>>
+object a {
+  def loop(): Unit = do stepstepstepstepstepstepstep() while (
+    iiiiiiiiiiiiiiiiiii < nnnnnnnnnnnnnn
+  )
+}
+<<< contCtrlKeywords: enumerators, align.arrowEnumeratorGenerator
+maxColumn = 80
+align.arrowEnumeratorGenerator = true
+indent.contCtrlKeywords.include = [{ regex = "^Term\\.If$" }]
+===
+object a {
+  def f(xs: List[Int]) =
+    for {
+      x <- if (xs.isEmpty) ys
+      else xs
+      y = if (x > 0) x
+      else -x
+    } yield y
+}
+>>>
+object a {
+  def f(xs: List[Int]) =
+    for {
+      x <- if (xs.isEmpty) ys
+           else xs
+      y = if (x > 0) x
+          else -x
+    } yield y
+}
+<<< contCtrlKeywords: rewrite.insertBraces
+maxColumn = 80
+newlines.keywordAfterCurly = unfold
+rewrite.insertBraces.minLines = 2
+indent.contCtrlKeywords.include = [{ regex = "^Term\\.If$" }]
+===
+object a {
+  def foo = if (a) b
+  else
+    a +
+    b
+  def bar = if (a)
+    a +
+    b
+  else c
+}
+>>>
+object a {
+  def foo = if (a) b
+  else {
+    a +
+      b
+  }
+  def bar = if (a) {
+    a +
+      b
+  }
+  else c
+}
+<<< contCtrlKeywords: arguments, return and throw
+maxColumn = 80
+indent.contCtrlKeywords.include = [{ regex = "^Term\\.(If|Try)$" }]
+===
+object a {
+  def arg(c: Boolean) = foo(if (c) a()
+  else b())
+  def ret(c: Boolean): Int = return if (c) 1
+  else 2
+  def retTry(x: Int): Int = return try g(x)
+  catch { case e: Exception => default(x) }
+  def thr(c: Boolean) = throw if (c) e1
+  else e2
+  def lambda(xs: List[Int]) = xs.map(x => if (c) a(x)
+  else b(x))
+  def infix(c: Boolean) = 1 + (if (c) 2
+  else 3)
+  def parens(c: Boolean) = (if (c) 2
+  else 3) + 1
+}
+>>>
+object a {
+  def arg(c: Boolean) = foo(
+    if (c) a()
+    else b()
+  )
+  def ret(c: Boolean): Int = return if (c) 1
+  else 2
+  def retTry(x: Int): Int = return try g(x)
+  catch { case e: Exception => default(x) }
+  def thr(c: Boolean) = throw if (c) e1
+  else e2
+  def lambda(xs: List[Int]) = xs.map(x =>
+    if (c) a(x)
+    else b(x)
+  )
+  def infix(c: Boolean) = 1 + (if (c) 2
+                               else 3)
+  def parens(c: Boolean) = (if (c) 2
+                            else 3) + 1
+}
+<<< contCtrlKeywords: in parentheses at a site
+maxColumn = 80
+indent.contCtrlKeywords.include = [{ regex = "^Term\\.(If|Try|ForYield)$" }]
+===
+object a {
+  def f(c: Boolean) = (if (c) 2
+  else 3)
+  def g(x: Int) = (try compute(x)
+  catch { case e: Exception => 0 }
+  finally cleanup())
+  val v =
+    (if (c) 2
+    else 3)
+  val u =
+    (try a()
+    catch { case e: Exception => b() })
+  def ret(c: Boolean): Int = return (if (c) 1
+  else 2)
+  def retTry(x: Int): Int = return (try g(x)
+  catch { case e: Exception => 0 })
+  def thr(c: Boolean) = throw (if (c) e1
+  else e2)
+  def arg(c: Boolean) = foo((if (c) a()
+  else b()))
+  def argTry(x: Int) = foo((try g(x)
+  catch { case e: Exception => 0 }))
+  def named(c: Boolean) = foo(x = (if (c) a()
+  else b()))
+  def e(xs: List[Int]) = for {
+    x <- (if (xs.isEmpty) ys
+    else xs)
+    y <- (try g(x)
+    catch { case e: Exception => Nil })
+  } yield y
+  def k(c: Boolean) = if (c) 0 else (if (d) 1
+  else 2)
+  def h(c: Boolean): Unit = if (c) (try a()
+  finally b())
+  def ys(xs: List[Int]) = (for { x <- xs }
+  yield x)
+}
+>>>
+object a {
+  def f(c: Boolean) = (if (c) 2
+                       else 3)
+  def g(x: Int) = (try compute(x)
+  catch { case e: Exception => 0 }
+  finally cleanup())
+  val v =
+    (if (c) 2
+     else 3)
+  val u =
+    (try a()
+    catch { case e: Exception => b() })
+  def ret(c: Boolean): Int = return (if (c) 1
+                                     else 2)
+  def retTry(x: Int): Int = return (try g(x)
+  catch { case e: Exception => 0 })
+  def thr(c: Boolean) = throw (if (c) e1
+                               else e2)
+  def arg(c: Boolean) = foo(
+    (if (c) a()
+     else b())
+  )
+  def argTry(x: Int) = foo(
+    (try g(x)
+    catch { case e: Exception => 0 })
+  )
+  def named(c: Boolean) = foo(x =
+    (if (c) a()
+     else b())
+  )
+  def e(xs: List[Int]) = for {
+    x <-
+      (if (xs.isEmpty) ys
+       else xs)
+    y <-
+      (try g(x)
+      catch { case e: Exception => Nil })
+  } yield y
+  def k(c: Boolean) = if (c) 0
+  else (if (d) 1
+        else 2)
+  def h(c: Boolean): Unit = if (c)
+    (try a()
+    finally b())
+  def ys(xs: List[Int]) = (for { x <- xs }
+  yield x)
+}
+<<< contCtrlKeywords: for-yield in parentheses, indent.yieldKeyword = false
+maxColumn = 80
+indent.yieldKeyword = false
+indent.contCtrlKeywords.include = [{ regex = "^Term\\.ForYield$" }]
+===
+object a {
+  def ys(xs: List[Int]) = (for { x <- xs }
+  yield x)
+  def zs(xs: List[Int]) = (for (x <- xs)
+  yield x)
+}
+>>>
+object a {
+  def ys(xs: List[Int]) = (for { x <- xs }
+                           yield x)
+  def zs(xs: List[Int]) = (for (x <- xs)
+                           yield x)
+}
+<<< contCtrlKeywords: after else, a loop header and a for block
+maxColumn = 80
+indent.contCtrlKeywords.include = [{ regex = "^Term\\.(If|Try)$" }]
+===
+object a {
+  def e(x: Int) = if (x > 0) a(x)
+  else try b(x)
+  catch { case e: Exception => c(x) }
+  def w(): Unit = while (i < n) try step()
+  finally done()
+  def l(xs: List[Int]): Unit = for (x <- xs) if (x > 0) a(x)
+  else b(x)
+  def m(xs: List[Int]): Unit = for { x <- xs } if (x > 0) a(x)
+  else b(x)
+}
+>>>
+object a {
+  def e(x: Int) = if (x > 0) a(x)
+  else
+    try b(x)
+    catch { case e: Exception => c(x) }
+  def w(): Unit = while (i < n)
+    try step()
+    finally done()
+  def l(xs: List[Int]): Unit = for (x <- xs)
+    if (x > 0) a(x)
+    else b(x)
+  def m(xs: List[Int]): Unit = for { x <- xs } if (x > 0) a(x)
+  else b(x)
+}
+<<< contCtrlKeywords: case bodies
+maxColumn = 80
+indent.contCtrlKeywords.include = [{ regex = "^Term\\.(If|Try)$" }]
+===
+object a {
+  def run(x: Any): Int = x match {
+    case 0 => if (verbose) report()
+    else 0
+    case 1 => return if (verbose) report()
+    else 0
+    case 2 => log(if (verbose) report()
+    else 0)
+    case 3 => y = if (verbose) report()
+    else 0
+    case 4 =>
+    return if (verbose) report()
+    else 0
+    case 5 => throw try bar()
+    finally baz()
+    case 6 => log(if (verbose) report()
+    else 0) + log(if (quiet) x
+    else 1)
+    case 7 => base ++ compute(if (fast) 1
+    else 2)
+    case 8 => y = if (verbose) 2
+    else 3
+    z = 4
+    case 9 => log(a +
+    b)
+    case 10 => log("""|x
+  |y""".stripMargin)
+    case 11 => y = foo +
+    bar
+    case 12 =>
+    y = if (verbose) report()
+    else 0
+  }
+}
+>>>
+object a {
+  def run(x: Any): Int = x match {
+    case 0 =>
+      if (verbose) report()
+      else 0
+    case 1 =>
+      return if (verbose) report()
+      else 0
+    case 2 =>
+      log(
+        if (verbose) report()
+        else 0
+      )
+    case 3 =>
+      y =
+        if (verbose) report()
+        else 0
+    case 4 =>
+      return if (verbose) report()
+      else 0
+    case 5 =>
+      throw try bar()
+      finally baz()
+    case 6 =>
+      log(
+        if (verbose) report()
+        else 0
+      ) + log(
+        if (quiet) x
+        else 1
+      )
+    case 7 =>
+      base ++ compute(
+        if (fast) 1
+        else 2
+      )
+    case 8 =>
+      y =
+        if (verbose) 2
+        else 3
+      z = 4
+    case 9 =>
+      log(
+        a +
+          b
+      )
+    case 10 => log("""|x
+  |y""".stripMargin)
+    case 11 =>
+      y = foo +
+        bar
+    case 12 =>
+      y =
+        if (verbose) report()
+        else 0
+  }
+}
+<<< contCtrlKeywords: case heads on several lines
+maxColumn = 80
+indent.contCtrlKeywords.include = [{ regex = "^Term\\.(If|Try)$" }]
+===
+object a {
+  def run(x: Any): Int = x match {
+    case Some(y) if y > 0 => return if (verbose) report()
+    else 0
+    case Some(y)
+    if y > 0 => return if (verbose) report()
+    else 0
+    case Some(y)
+    if y > 0 => if (verbose) report()
+    else 0
+    case Some(y)
+    if y > 0 => log(if (verbose) report()
+    else 0)
+    case Foo(a,
+    b) => if (verbose) report()
+    else 0
+    case Foo(a,
+    b) => return if (verbose) report()
+    else 0
+    case Foo(
+          a,
+          b
+        ) => return if (verbose) report()
+      else 0
+  }
+}
+>>>
+object a {
+  def run(x: Any): Int = x match {
+    case Some(y) if y > 0 =>
+      return if (verbose) report()
+      else 0
+    case Some(y) if y > 0 =>
+      return if (verbose) report()
+      else 0
+    case Some(y) if y > 0 =>
+      if (verbose) report()
+      else 0
+    case Some(y) if y > 0 =>
+      log(
+        if (verbose) report()
+        else 0
+      )
+    case Foo(a, b) =>
+      if (verbose) report()
+      else 0
+    case Foo(a, b) =>
+      return if (verbose) report()
+      else 0
+    case Foo(
+          a,
+          b
+        ) =>
+      return if (verbose) report()
+      else 0
+  }
+}
+<<< contCtrlKeywords: superclass arguments and parameter defaults
+maxColumn = 80
+binPack.parentConstructors = source
+indent.contCtrlKeywords.include = [{ regex = "^Term\\.(If|Try)$" }]
+===
+object a {
+  class Reader(path: String) extends Source(if (path.isEmpty) default
+  else path)
+  with Closeable
+  class Writer(path: String)
+  extends Source(if (path.isEmpty) default
+  else path)
+  with Closeable
+  class B extends C with D(if (c) 2
+  else 3)
+  case class E(x: Int) extends C(try bar()
+  finally baz())
+  class F(x: Int = if (c) 2
+  else 3)
+  def open(mode: Int = if (readOnly) 0
+  else 1) = ???
+  def open(
+      mode: Int = if (readOnly) 0
+      else 1,
+      flags: Int
+  ) = ???
+  def open2(mode: Int = if (readOnly) 0
+  else 1,
+  flags: Int) = ???
+  def impl(implicit x: Int = if (c) 2
+  else 3) = x
+  def tparam[T](x: Int = if (c) 2
+  else 3) = x
+}
+>>>
+object a {
+  class Reader(path: String)
+      extends Source(
+        if (path.isEmpty) default
+        else path
+      )
+      with Closeable
+  class Writer(path: String)
+      extends Source(
+        if (path.isEmpty) default
+        else path
+      )
+      with Closeable
+  class B
+      extends C
+      with D(
+        if (c) 2
+        else 3
+      )
+  case class E(x: Int)
+      extends C(
+        try bar()
+        finally baz()
+      )
+  class F(
+      x: Int =
+        if (c) 2
+        else 3
+  )
+  def open(
+      mode: Int =
+        if (readOnly) 0
+        else 1
+  ) = ???
+  def open(
+      mode: Int =
+        if (readOnly) 0
+        else 1,
+      flags: Int
+  ) = ???
+  def open2(
+      mode: Int =
+        if (readOnly) 0
+        else 1,
+      flags: Int
+  ) = ???
+  def impl(implicit
+      x: Int =
+        if (c) 2
+        else 3
+  ) = x
+  def tparam[T](
+      x: Int =
+        if (c) 2
+        else 3
+  ) = x
+}
+<<< contCtrlKeywords: only arguments
+maxColumn = 80
+indent.contCtrlKeywords.include = [{ regex = "^Term\\.(If|Try)$" }]
+===
+class a(n: Int) {
+  def thr(c: Boolean) = throw new E(if (c) a
+  else b)
+  val x = foo.bar(if (c) a
+  else b)
+  val y = new Foo(if (c) 2
+  else 3)
+  val z = aaaa ++ foo(if (c) 2
+  else 3)
+  val w = foo(if (c) 2
+  else 3).bar
+  def multi = foo(x)(if (c) 2
+  else 3)
+  def named = foo(bbbb = if (c) 2
+  else 3)
+  def binPackNamed = foo(aaaa, bbbb = if (c) 2
+  else 3)
+  def named2 = foo(x = if (c) 2
+  else 3,
+  y = 4)
+  val v = connect(
+    timeout,
+    port = if (secure) 443
+    else 80
+  )
+  def tryArg = foo(try bar()
+  finally baz())
+  def this() = this(if (c) 2
+  else 3)
+}
+>>>
+class a(n: Int) {
+  def thr(c: Boolean) = throw new E(
+    if (c) a
+    else b
+  )
+  val x = foo.bar(
+    if (c) a
+    else b
+  )
+  val y = new Foo(
+    if (c) 2
+    else 3
+  )
+  val z = aaaa ++ foo(
+    if (c) 2
+    else 3
+  )
+  val w = foo(
+    if (c) 2
+    else 3
+  ).bar
+  def multi = foo(x)(
+    if (c) 2
+    else 3
+  )
+  def named = foo(bbbb =
+    if (c) 2
+    else 3
+  )
+  def binPackNamed = foo(
+    aaaa,
+    bbbb =
+      if (c) 2
+      else 3
+  )
+  def named2 = foo(
+    x =
+      if (c) 2
+      else 3,
+    y = 4
+  )
+  val v = connect(
+    timeout,
+    port =
+      if (secure) 443
+      else 80
+  )
+  def tryArg = foo(
+    try bar()
+    finally baz()
+  )
+  def this() = this(
+    if (c) 2
+    else 3
+  )
+}
+<<< contCtrlKeywords: several arguments
+maxColumn = 80
+indent.contCtrlKeywords.include = [{ regex = "^Term\\.(If|Try)$" }]
+===
+object a {
+  val s = connect(if (secure) 443
+  else 80, timeout,
+  retries)
+  val t = connect(port = if (secure) 443
+  else 80, timeout,
+  retries)
+  val v = connect(timeout,
+  port = if (secure) 443
+  else 80)
+  val w = connect(timeout,
+  retries, port = if (secure) 443
+  else 80)
+  val k = connect(timeout,
+  if (secure) 443
+  else 80)
+}
+>>>
+object a {
+  val s = connect(
+    if (secure) 443
+    else 80,
+    timeout,
+    retries
+  )
+  val t = connect(
+    port =
+      if (secure) 443
+      else 80,
+    timeout,
+    retries
+  )
+  val v = connect(
+    timeout,
+    port =
+      if (secure) 443
+      else 80
+  )
+  val w = connect(
+    timeout,
+    retries,
+    port =
+      if (secure) 443
+      else 80
+  )
+  val k = connect(
+    timeout,
+    if (secure) 443
+    else 80
+  )
+}
+<<< contCtrlKeywords: a comment after the opening parenthesis
+maxColumn = 80
+indent.contCtrlKeywords.include = [{ regex = "^Term\\.(If|Try)$" }]
+===
+object a {
+  def p = foo(if (c) 1
+  else 2)
+  def q = foo( /* c */ try bar() // c
+  finally baz())
+  def q2 = foo( /* c */ if (c) 1
+  else 2)
+  val s = connect(/* port = */ if (secure) 443
+  else 80)
+  def r = foo(try bar() // c
+  finally baz())
+  def t = foo( // c
+    if (c) 2
+    else 3)
+}
+>>>
+object a {
+  def p = foo(
+    if (c) 1
+    else 2
+  )
+  def q = foo(
+    /* c */ try bar() // c
+    finally baz()
+  )
+  def q2 = foo(
+    /* c */ if (c) 1
+    else 2
+  )
+  val s = connect(
+    /* port = */ if (secure) 443
+    else 80
+  )
+  def r = foo(
+    try bar() // c
+    finally baz()
+  )
+  def t = foo( // c
+    if (c) 2
+    else 3
+  )
+}
+<<< contCtrlKeywords: a comment after the opening parenthesis, indent.callSite = 4
+maxColumn = 80
+indent.callSite = 4
+indent.contCtrlKeywords.include = [{ regex = "^Term\\.(If|Try)$" }]
+===
+object a {
+  def p = foo(if (c) 1
+  else 2)
+  def q = foo( /* c */ try bar() // c
+  finally baz())
+  def q2 = foo( /* c */ if (c) 1
+  else 2)
+  val s = connect(/* port = */ if (secure) 443
+  else 80)
+  def r = foo(try bar() // c
+  finally baz())
+  def t = foo( // c
+    if (c) 2
+    else 3)
+}
+>>>
+object a {
+  def p = foo(
+      if (c) 1
+      else 2
+  )
+  def q = foo(
+      /* c */ try bar() // c
+      finally baz()
+  )
+  def q2 = foo(
+      /* c */ if (c) 1
+      else 2
+  )
+  val s = connect(
+      /* port = */ if (secure) 443
+      else 80
+  )
+  def r = foo(
+      try bar() // c
+      finally baz()
+  )
+  def t = foo( // c
+      if (c) 2
+      else 3
+  )
+}
+<<< contCtrlKeywords: binPack.preset = always
+maxColumn = 80
+runner.optimizer.forceConfigStyleMinSpan = 150
+binPack.preset = always
+indent.contCtrlKeywords.include = [{ regex = "^Term\\.(If|Try)$" }]
+===
+object a {
+  def open(mode: Int = if (readOnly) 0
+  else 1) = ???
+  def open2(y: Int, x: Int = if (c) 2
+  else 3) = x
+  val s = connect(if (secure) 443
+  else 80, timeout,
+  retries)
+  val t = connect(port = if (secure) 443
+  else 80, timeout,
+  retries)
+  val u = connect(if (secure) 443
+  else 80, timeout,
+  if (foo) bar
+  else baz,
+  retries)
+  val v = connect(timeout,
+  port = if (secure) 443
+  else 80,
+  retries)
+  val w = connect(timeout,
+  retries, port = if (secure) 443
+  else 80)
+  val k = connect(timeout,
+  if (secure) 443
+  else 80)
+  val n = connect(port = if (secure) 443
+  else 80)
+  def m = foo(aaaa, if (c) 2
+  else 3)
+  def mn = foo(aaaa, bbbb = if (c) 2
+  else 3)
+  def open3(x: Int = if (c) 2
+  else 3,
+  y: Int) = x
+  def named2 = foo(x = if (c) 2
+  else 3,
+  y = 4)
+  val x = foo(if (c) 1
+  else 2)
+  val y = foo(bar(if (c) 1
+  else 2))
+  val z = foo(try bar()
+  finally baz())
+  def q = foo( /* c */ try bar() // c
+  finally baz())
+  class Reader(path: String) extends Source(if (path.isEmpty) default
+  else path) with Closeable
+  def g = try foo(if (c) a()
+  else b())
+  finally x()
+}
+>>>
+object a {
+  def open(mode: Int =
+        if (readOnly) 0
+        else 1) = ???
+  def open2(y: Int,
+      x: Int =
+        if (c) 2
+        else 3) = x
+  val s = connect(if (secure) 443
+    else 80, timeout, retries)
+  val t = connect(port =
+      if (secure) 443
+      else 80, timeout, retries)
+  val u = connect(if (secure) 443
+    else 80, timeout,
+    if (foo) bar
+    else baz, retries)
+  val v = connect(timeout,
+    port =
+      if (secure) 443
+      else 80, retries)
+  val w = connect(timeout, retries,
+    port =
+      if (secure) 443
+      else 80)
+  val k = connect(timeout,
+    if (secure) 443
+    else 80)
+  val n = connect(port =
+    if (secure) 443
+    else 80)
+  def m = foo(aaaa,
+    if (c) 2
+    else 3)
+  def mn = foo(aaaa,
+    bbbb =
+      if (c) 2
+      else 3)
+  def open3(
+      x: Int =
+        if (c) 2
+        else 3,
+      y: Int
+  ) = x
+  def named2 = foo(x =
+      if (c) 2
+      else 3, y = 4)
+  val x = foo(if (c) 1
+    else 2)
+  val y = foo(bar(if (c) 1
+      else 2))
+  val z = foo(try bar()
+    finally baz())
+  def q = foo(/* c */ try bar() // c
+    finally baz())
+  class Reader(path: String) extends Source(if (path.isEmpty) default
+        else path) with Closeable
+  def g = try
+    foo(if (c) a()
+      else b())
+  finally x()
+}
+<<< contCtrlKeywords: case bodies, superclass arguments and try bodies, binPack.preset = always
+maxColumn = 80
+runner.optimizer.forceConfigStyleMinSpan = 150
+binPack.preset = always
+indent.contCtrlKeywords.include = [{ regex = "^Term\\.(If|Try)$" }]
+===
+object a {
+  class Writer(path: String)
+  extends Source(if (path.isEmpty) default
+  else path)
+  with Closeable
+  class B extends C(if (c) 2
+  else 3)
+  with D
+  def run(x: Int): Int = x match {
+    case 1 => return if (verbose) report()
+    else 0
+    case 2 =>
+    return if (verbose) report()
+    else 0
+    case 3 => y = if (verbose) report()
+    else 0
+    case 4 =>
+    y = if (verbose) report()
+    else 0
+  }
+  def g2 = try
+  foo(if (c) a()
+  else b())
+  finally x()
+}
+>>>
+object a {
+  class Writer(path: String) extends Source(if (path.isEmpty) default
+        else path) with Closeable
+  class B extends C(if (c) 2
+        else 3) with D
+  def run(x: Int): Int = x match {
+    case 1 =>
+      return if (verbose) report()
+      else 0
+    case 2 =>
+      return if (verbose) report()
+      else 0
+    case 3 =>
+      y =
+        if (verbose) report()
+        else 0
+    case 4 =>
+      y =
+        if (verbose) report()
+        else 0
+  }
+  def g2 = try
+    foo(if (c) a()
+      else b())
+  finally x()
+}
+<<< contCtrlKeywords: parameter defaults, named arguments and comments, binPack.preset = always
+maxColumn = 80
+runner.optimizer.forceConfigStyleMinSpan = 150
+binPack.preset = always
+indent.contCtrlKeywords.include = [{ regex = "^Term\\.(If|Try)$" }]
+===
+object a {
+  def open(mode: Int = if (readOnly) 0
+  else 1, flags: Int) = ???
+  def open2(flags: Int,
+  mode: Int = if (readOnly) 0
+  else 1) = ???
+  def open3(mode: Int =
+  if (readOnly) 0
+  else 1, flags: Int) = ???
+  val t = connect(port =
+  if (secure) 443
+  else 80, timeout,
+  retries)
+  val u = connect(timeout, port = if (secure) 443
+  else 80,
+  retries)
+  def p = foo( /* c */ if (c) 1
+  else 2)
+  val s = connect(/* port = */ if (secure) 443
+  else 80)
+  def q = foo( // c
+    if (c) 2
+    else 3)
+}
+>>>
+object a {
+  def open(
+      mode: Int =
+        if (readOnly) 0
+        else 1,
+      flags: Int
+  ) = ???
+  def open2(flags: Int,
+      mode: Int =
+        if (readOnly) 0
+        else 1) = ???
+  def open3(
+      mode: Int =
+        if (readOnly) 0
+        else 1,
+      flags: Int
+  ) = ???
+  val t = connect(port =
+      if (secure) 443
+      else 80, timeout, retries)
+  val u = connect(timeout,
+    port =
+      if (secure) 443
+      else 80, retries)
+  def p = foo(/* c */ if (c) 1
+    else 2)
+  val s = connect(/* port = */ if (secure) 443
+    else 80)
+  def q = foo( // c
+    if (c) 2
+    else 3
+  )
+}
+<<< contCtrlKeywords: binPack.indentCallSiteSingleArg = false
+maxColumn = 80
+binPack.preset = always
+binPack.indentCallSiteSingleArg = false
+indent.contCtrlKeywords.include = [{ regex = "^Term\\.(If|Try)$" }]
+===
+object a {
+  val x = foo(if (c) 1
+  else 2)
+  val y = foo(bar(if (c) 1
+  else 2))
+  val z = foo(try bar()
+  finally baz())
+}
+>>>
+object a {
+  val x = foo(if (c) 1
+  else 2)
+  val y = foo(bar(if (c) 1
+  else 2))
+  val z = foo(try bar()
+  finally baz())
+}
+<<< contCtrlKeywords: binPack.preset = oneline
+maxColumn = 80
+binPack.preset = oneline
+indent.contCtrlKeywords.include = [{ regex = "^Term\\.(If|Try)$" }]
+===
+object a {
+  val x = foo(if (c) 1
+  else 2)
+  val y = foo(bar(if (c) 1
+  else 2))
+  val z = foo(try bar()
+  finally baz())
+}
+>>>
+object a {
+  val x = foo(if (c) 1
+  else 2)
+  val y = foo(bar(if (c) 1
+  else 2))
+  val z = foo(try bar()
+  finally baz())
+}
+<<< contCtrlKeywords: binPack.indentCallSiteOnce = true
+maxColumn = 80
+binPack.preset = always
+binPack.indentCallSiteOnce = true
+indent.contCtrlKeywords.include = [{ regex = "^Term\\.(If|Try)$" }]
+===
+object a {
+  val x = foo(if (c) 1
+  else 2)
+  val y = foo(bar(if (c) 1
+  else 2))
+  val z = foo(try bar()
+  finally baz())
+}
+>>>
+object a {
+  val x = foo(if (c) 1
+    else 2)
+  val y = foo(bar(if (c) 1
+    else 2))
+  val z = foo(try bar()
+    finally baz())
+}
+<<< contCtrlKeywords: binPack.callSite and binPack.defnSite = always
+maxColumn = 80
+binPack.callSite = always
+binPack.defnSite = always
+indent.contCtrlKeywords.include = [{ regex = "^Term\\.(If|Try)$" }]
+===
+object a {
+  val x = foo.bar(if (c) a
+  else b,
+  if (d) e
+  else f, g)
+  def open(
+      mode: Int = if (readOnly) 0
+      else 1,
+      flags: Int = if (append) 2
+      else 3,
+      size: Int
+  ) = ???
+}
+>>>
+object a {
+  val x = foo.bar(if (c) a
+    else b,
+    if (d) e
+    else f, g)
+  def open(
+      mode: Int =
+        if (readOnly) 0
+        else 1,
+      flags: Int =
+        if (append) 2
+        else 3,
+      size: Int
+  ) = ???
+}
+<<< contCtrlKeywords: align.openParenCallSite and align.openParenDefnSite
+maxColumn = 80
+align.openParenCallSite = true
+align.openParenDefnSite = true
+indent.contCtrlKeywords.include = [{ regex = "^Term\\.(If|Try)$" }]
+===
+object a {
+  def open(mode: Int = if (readOnly) 0
+  else 1, flags: Int) = ???
+  def open2(flags: Int,
+  mode: Int = if (readOnly) 0
+  else 1) = ???
+  def open3(mode: Int = if (readOnly) 0
+  else 1) = ???
+  def open4(y: Int, x: Int = if (c) 2
+  else 3) = x
+  def m = foo(aaaa, if (c) 2
+  else 3)
+  def mn = foo(aaaa, bbbb = if (c) 2
+  else 3)
+  val s = connect(if (secure) 443
+  else 80,
+  timeout)
+  val t = connect(port = if (secure) 443
+  else 80,
+  timeout)
+  val u = connect(if (secure) 443
+  else 80)
+  val v = connect(timeout,
+  port = if (secure) 443
+  else 80,
+  retries)
+  def open5(mode: Int =
+  if (readOnly) 0
+  else 1, flags: Int) = ???
+  val t2 = connect(port =
+  if (secure) 443
+  else 80, timeout,
+  retries)
+  val u2 = connect(timeout, port = if (secure) 443
+  else 80,
+  retries)
+  def n = foo(bbbb = if (c) 2
+  else 3)
+  def z = foo(try bar()
+  finally baz())
+}
+>>>
+object a {
+  def open(mode: Int =
+             if (readOnly) 0
+             else 1,
+           flags: Int
+  ) = ???
+  def open2(flags: Int,
+            mode: Int =
+              if (readOnly) 0
+              else 1
+  ) = ???
+  def open3(
+      mode: Int =
+        if (readOnly) 0
+        else 1
+  ) = ???
+  def open4(y: Int,
+            x: Int =
+              if (c) 2
+              else 3
+  ) = x
+  def m = foo(aaaa,
+              if (c) 2
+              else 3
+  )
+  def mn = foo(aaaa,
+               bbbb =
+                 if (c) 2
+                 else 3
+  )
+  val s = connect(if (secure) 443
+                  else 80,
+                  timeout
+  )
+  val t = connect(port =
+                    if (secure) 443
+                    else 80,
+                  timeout
+  )
+  val u = connect(
+    if (secure) 443
+    else 80
+  )
+  val v = connect(timeout,
+                  port =
+                    if (secure) 443
+                    else 80,
+                  retries
+  )
+  def open5(mode: Int =
+              if (readOnly) 0
+              else 1,
+            flags: Int
+  ) = ???
+  val t2 = connect(port =
+                     if (secure) 443
+                     else 80,
+                   timeout,
+                   retries
+  )
+  val u2 = connect(timeout,
+                   port =
+                     if (secure) 443
+                     else 80,
+                   retries
+  )
+  def n = foo(bbbb =
+    if (c) 2
+    else 3
+  )
+  def z = foo(
+    try bar()
+    finally baz()
+  )
+}
+<<< contCtrlKeywords: binPack.preset = always, align.openParenCallSite and align.openParenDefnSite
+maxColumn = 80
+binPack.preset = always
+align.openParenCallSite = true
+align.openParenDefnSite = true
+indent.contCtrlKeywords.include = [{ regex = "^Term\\.(If|Try)$" }]
+===
+class a(n: Int) {
+  def named2 = foo(x = if (c) 2
+  else 3, y = 4)
+  def this() = this(if (c) 2
+  else 3)
+  def impl(implicit x: Int = if (c) 2
+  else 3) = x
+  def tparam[T](x: Int = if (c) 2
+  else 3) = x
+  def named = foo(bbbb = if (c) 2
+  else 3)
+  def paramDefault(x: Int = if (c) 2
+  else 3) = x
+  def comment1 = foo( /* c */ if (c) 2
+  else 3)
+  def comment2 = foo( // c
+    if (c) 2
+    else 3)
+}
+>>>
+class a(n: Int) {
+  def named2 = foo(x =
+                     if (c) 2
+                     else 3, y = 4)
+  def this() = this(if (c) 2
+                    else 3)
+  def impl(implicit x: Int =
+             if (c) 2
+             else 3) = x
+  def tparam[T](x: Int =
+                  if (c) 2
+                  else 3) = x
+  def named = foo(bbbb =
+    if (c) 2
+    else 3)
+  def paramDefault(x: Int =
+                     if (c) 2
+                     else 3) = x
+  def comment1 = foo(/* c */ if (c) 2
+                     else 3)
+  def comment2 = foo( // c
+    if (c) 2
+    else 3
+  )
+}
+<<< contCtrlKeywords: try bodies and generators
+maxColumn = 80
+indent.contCtrlKeywords.include = [{ regex = "^Term\\.(If|Try)$" }]
+===
+object a {
+  def ut2() = try a()
+  catch { case _: E => b() }
+  finally x()
+  def f() = try if (c) a()
+  else b()
+  finally x()
+  def g() = try foo(if (c) a()
+  else b())
+  finally x()
+  def g2() = try
+  foo(if (c) a()
+  else b())
+  finally x()
+  def h() = try a()
+  finally if (c) b()
+  else d()
+  def k() = try a()
+  finally foo(if (c) b()
+  else d())
+  def m() = try a()
+  catch { case _: E => b() }
+  finally try c()
+  finally d()
+  def n() = try a()
+  catch { case _: E => b() }
+  finally if (c) d()
+  else e()
+  def e2(x: Int) = if (x > 0) a(x)
+  else if (x < 0) b(x)
+  else try c(x)
+  finally d()
+  def s = {
+    x =
+    try if (c) a()
+    else b()
+  }
+  def l = for {
+    a <- if (c) xs
+    else ys
+    b <- foo(if (c) xs
+    else ys)
+  } yield a
+  def i(c: Boolean) = for (x <- if (c) xs
+  else ys) yield x
+  def j(c: Boolean) = for { x <- if (c) xs
+  else ys } yield x
+}
+>>>
+object a {
+  def ut2() = try a()
+  catch { case _: E => b() }
+  finally x()
+  def f() = try
+    if (c) a()
+    else b()
+  finally x()
+  def g() = try
+    foo(
+      if (c) a()
+      else b()
+    )
+  finally x()
+  def g2() = try
+    foo(
+      if (c) a()
+      else b()
+    )
+  finally x()
+  def h() = try a()
+  finally
+    if (c) b()
+    else d()
+  def k() = try a()
+  finally
+    foo(
+      if (c) b()
+      else d()
+    )
+  def m() = try a()
+  catch { case _: E => b() }
+  finally
+    try c()
+    finally d()
+  def n() = try a()
+  catch { case _: E => b() }
+  finally
+    if (c) d()
+    else e()
+  def e2(x: Int) = if (x > 0) a(x)
+  else if (x < 0) b(x)
+  else
+    try c(x)
+    finally d()
+  def s = {
+    x =
+      try
+        if (c) a()
+        else b()
+  }
+  def l = for {
+    a <-
+      if (c) xs
+      else ys
+    b <- foo(
+      if (c) xs
+      else ys
+    )
+  } yield a
+  def i(c: Boolean) = for (
+    x <-
+      if (c) xs
+      else ys
+  ) yield x
+  def j(c: Boolean) = for {
+    x <-
+      if (c) xs
+      else ys
+  } yield x
+}
+<<< contCtrlKeywords: try bodies and generators, align.arrowEnumeratorGenerator
+maxColumn = 80
+align.arrowEnumeratorGenerator = true
+indent.contCtrlKeywords.include = [{ regex = "^Term\\.(If|Try)$" }]
+===
+object a {
+  def f = try if (c) a()
+  else b()
+  finally x()
+  def g = try foo(if (c) a()
+  else b())
+  finally x()
+  def h = for {
+    a <- if (c) 1
+    else 2
+    b <- foo(if (c) 1
+    else 2)
+    d <- ds
+  } yield a + b + d
+  def k = for {
+    a <-
+    if (c) 1
+    else 2
+    b <- (if (c) 1
+    else 2)
+    d <- (try g()
+    finally x())
+  } yield a
+}
+>>>
+object a {
+  def f = try
+    if (c) a()
+    else b()
+  finally x()
+  def g = try
+    foo(
+      if (c) a()
+      else b()
+    )
+  finally x()
+  def h = for {
+    a <- if (c) 1
+         else 2
+    b <- foo(
+           if (c) 1
+           else 2
+         )
+    d <- ds
+  } yield a + b + d
+  def k = for {
+    a <-
+      if (c) 1
+      else 2
+    b <- (if (c) 1
+          else 2)
+    d <- (try g()
+         finally x())
+  } yield a
+}
+<<< contCtrlKeywords: a break before the expression, align.arrowEnumeratorGenerator
+maxColumn = 80
+align.arrowEnumeratorGenerator = true
+indent.contCtrlKeywords.include = [{ regex = "^Term\\.(If|Try)$" }]
+===
+object a {
+  class Reader(path: String) extends Source(
+  if (path.isEmpty) default
+  else path)
+  with Closeable
+  class Writer(path: String)
+  extends Source(if (path.isEmpty) default
+  else path)
+  with Closeable
+  class Pipe(path: String)
+  extends Source(
+  if (path.isEmpty) default
+  else path)
+  with Closeable
+  def run(x: Int): Int = x match {
+    case 1 => y =
+    if (verbose) report()
+    else 0
+    case 2 => y = if (verbose) report()
+    else 0
+    case 3 => y = if (verbose) report()
+    else 0
+    log(y)
+  }
+  def g = try foo(
+  if (c) a()
+  else b())
+  finally x()
+  def h = for {
+    b <- foo(
+    if (c) 1
+    else 2)
+  } yield b
+}
+>>>
+object a {
+  class Reader(path: String)
+      extends Source(
+        if (path.isEmpty) default
+        else path
+      )
+      with Closeable
+  class Writer(path: String)
+      extends Source(
+        if (path.isEmpty) default
+        else path
+      )
+      with Closeable
+  class Pipe(path: String)
+      extends Source(
+        if (path.isEmpty) default
+        else path
+      )
+      with Closeable
+  def run(x: Int): Int = x match {
+    case 1 =>
+      y =
+        if (verbose) report()
+        else 0
+    case 2 =>
+      y =
+        if (verbose) report()
+        else 0
+    case 3 =>
+      y =
+        if (verbose) report()
+        else 0
+      log(y)
+  }
+  def g = try
+    foo(
+      if (c) a()
+      else b()
+    )
+  finally x()
+  def h = for {
+    b <- foo(
+           if (c) 1
+           else 2
+         )
+  } yield b
+}
+<<< contCtrlKeywords: for-yield as a body
+maxColumn = 80
+indent.contCtrlKeywords.include = [{ regex = "^Term\\.(If|Try|ForYield)$" }]
+===
+object a {
+  def f = try for { x <- xs }
+  yield x
+  finally close()
+  def g = for {
+    a <- for { b <- bs }
+    yield b
+    c <- cs
+  } yield a + c
+  def fp = try for (x <- xs)
+  yield x
+  finally close()
+  def gp = for {
+    a <- for (b <- bs)
+    yield b
+    c <- cs
+  } yield a + c
+  def e(c: Boolean) = if (c) a
+  else for (x <- xs)
+  yield x
+  def y(xs: List[Int]) = for (x <- xs)
+  yield if (x > 0) a
+  else b
+}
+>>>
+object a {
+  def f = try
+    for { x <- xs }
+    yield x
+  finally close()
+  def g = for {
+    a <-
+      for { b <- bs }
+      yield b
+    c <- cs
+  } yield a + c
+  def fp = try
+    for (x <- xs)
+      yield x
+  finally close()
+  def gp = for {
+    a <-
+      for (b <- bs)
+        yield b
+    c <- cs
+  } yield a + c
+  def e(c: Boolean) = if (c) a
+  else
+    for (x <- xs)
+      yield x
+  def y(xs: List[Int]) = for (x <- xs)
+    yield
+      if (x > 0) a
+      else b
+}
+<<< contCtrlKeywords: for-yield as a body, align.arrowEnumeratorGenerator
+maxColumn = 80
+align.arrowEnumeratorGenerator = true
+indent.contCtrlKeywords.include = [{ regex = "^Term\\.(If|Try|ForYield)$" }]
+===
+object a {
+  def f = try for { x <- xs }
+  yield x
+  finally close()
+  def g = for {
+    a <- for { b <- bs }
+    yield b
+    c <- cs
+  } yield a + c
+  def fp = try for (x <- xs)
+  yield x
+  finally close()
+  def gp = for {
+    a <- for (b <- bs)
+    yield b
+    c <- cs
+  } yield a + c
+}
+>>>
+object a {
+  def f = try
+    for { x <- xs }
+    yield x
+  finally close()
+  def g = for {
+    a <- for { b <- bs }
+         yield b
+    c <- cs
+  } yield a + c
+  def fp = try
+    for (x <- xs)
+      yield x
+  finally close()
+  def gp = for {
+    a <- for (b <- bs)
+           yield b
+    c <- cs
+  } yield a + c
+}
+<<< contCtrlKeywords: for-yield as a body, indent.yieldKeyword = false
+maxColumn = 80
+indent.yieldKeyword = false
+indent.contCtrlKeywords.include = [{ regex = "^Term\\.(If|Try|ForYield)$" }]
+===
+object a {
+  def f = try for { x <- xs }
+  yield x
+  finally close()
+  def g = for {
+    a <- for { b <- bs }
+    yield b
+    c <- cs
+  } yield a + c
+  def fp = try for (x <- xs)
+  yield x
+  finally close()
+  def gp = for {
+    a <- for (b <- bs)
+    yield b
+    c <- cs
+  } yield a + c
+  def fl = try for (x <- someCollectionWithALongName; y <- anotherCollectionName) yield x + y
+  finally close()
+  def gl = for {
+    a <- for (b <- someCollectionWithALongName; c <- anotherCollectionName) yield b + c
+    d <- ds
+  } yield a + d
+}
+>>>
+object a {
+  def f = try
+    for { x <- xs }
+    yield x
+  finally close()
+  def g = for {
+    a <-
+      for { b <- bs }
+      yield b
+    c <- cs
+  } yield a + c
+  def fp = try
+    for (x <- xs)
+    yield x
+  finally close()
+  def gp = for {
+    a <-
+      for (b <- bs)
+      yield b
+    c <- cs
+  } yield a + c
+  def fl = try
+    for (x <- someCollectionWithALongName; y <- anotherCollectionName)
+    yield x + y
+  finally close()
+  def gl = for {
+    a <-
+      for (b <- someCollectionWithALongName; c <- anotherCollectionName)
+      yield b + c
+    d <- ds
+  } yield a + d
+}
+<<< contCtrlKeywords: for-yield as a body, indent.yieldKeyword = false, align.arrowEnumeratorGenerator
+maxColumn = 80
+indent.yieldKeyword = false
+align.arrowEnumeratorGenerator = true
+indent.contCtrlKeywords.include = [{ regex = "^Term\\.(If|Try|ForYield)$" }]
+===
+object a {
+  def f = try for { x <- xs }
+  yield x
+  finally close()
+  def g = for {
+    a <- for { b <- bs }
+    yield b
+    c <- cs
+  } yield a + c
+  def fp = try for (x <- xs)
+  yield x
+  finally close()
+  def gp = for {
+    a <- for (b <- bs)
+    yield b
+    c <- cs
+  } yield a + c
+}
+>>>
+object a {
+  def f = try
+    for { x <- xs }
+    yield x
+  finally close()
+  def g = for {
+    a <- for { b <- bs }
+         yield b
+    c <- cs
+  } yield a + c
+  def fp = try
+    for (x <- xs)
+    yield x
+  finally close()
+  def gp = for {
+    a <- for (b <- bs)
+         yield b
+    c <- cs
+  } yield a + c
+}
+<<< contCtrlKeywords: statements, assignments and lambdas
+maxColumn = 80
+indent.contCtrlKeywords.include = [{ regex = "^Term\\.(If|Try)$" }]
+===
+object a {
+  def f(c: Boolean): Int = {
+    x = if (c) 1
+    else 2
+    return if (c) 1
+    else 2
+  }
+  def g(c: Boolean): Int = { return if (c) 1
+  else 2 }
+  def h(c: Boolean): Int = { foo()
+  return if (c) 1
+  else 2 }
+  def k = {
+    if (c)
+    return if (d) 1
+    else 2
+    else 3
+  }
+  def open(mode: Int,
+      flags: Int): Int = if (readOnly) 0
+  else 1
+  def open2(
+      mode: Int,
+      flags: Int
+  ): Int = if (readOnly) 0
+  else 1
+  def whileAssign() = while (c) y = if (d) 2
+  else 3
+  def forAssign() = for (x <- xs) y = if (d) 2
+  else 3
+  def lambdaAssign() = xs.foreach { x => y = if (d) 2
+  else 3 }
+  def thenAssign() = if (c) y = if (d) 2
+  else 3
+  def infix(x: Int) = {
+    total = base ++ compute(if (fast) 1
+    else 2)
+    return base ++ compute(if (fast) 1
+    else 2)
+  }
+  val infixArg = foo(base ++ compute(if (fast) 1
+  else 2))
+  val infixVal = 1 + base ++ compute(if (fast) 1
+  else 2)
+  xs.foreach { x => log(if (c) 1
+  else 2) }
+  xs.foreach(x => log(if (c) 1
+  else 2))
+  def e = if (x) a()
+  else foo(if (c) 1
+  else 2)
+  def t = if (x) foo(if (c) 1
+  else 2)
+  def w = while (x) foo(if (c) 1
+  else 2)
+  def y = for (x <- xs) yield foo(if (c) 1
+  else 2)
+}
+>>>
+object a {
+  def f(c: Boolean): Int = {
+    x =
+      if (c) 1
+      else 2
+    return if (c) 1
+    else 2
+  }
+  def g(c: Boolean): Int = {
+    return if (c) 1
+    else 2
+  }
+  def h(c: Boolean): Int = {
+    foo()
+    return if (c) 1
+    else 2
+  }
+  def k = {
+    if (c)
+      return if (d) 1
+      else 2
+    else 3
+  }
+  def open(mode: Int, flags: Int): Int = if (readOnly) 0
+  else 1
+  def open2(
+      mode: Int,
+      flags: Int
+  ): Int = if (readOnly) 0
+  else 1
+  def whileAssign() = while (c)
+    y =
+      if (d) 2
+      else 3
+  def forAssign() = for (x <- xs)
+    y =
+      if (d) 2
+      else 3
+  def lambdaAssign() = xs.foreach { x =>
+    y =
+      if (d) 2
+      else 3
+  }
+  def thenAssign() = if (c)
+    y =
+      if (d) 2
+      else 3
+  def infix(x: Int) = {
+    total = base ++ compute(
+      if (fast) 1
+      else 2
+    )
+    return base ++ compute(
+      if (fast) 1
+      else 2
+    )
+  }
+  val infixArg = foo(
+    base ++ compute(
+      if (fast) 1
+      else 2
+    )
+  )
+  val infixVal = 1 + base ++ compute(
+    if (fast) 1
+    else 2
+  )
+  xs.foreach { x =>
+    log(
+      if (c) 1
+      else 2
+    )
+  }
+  xs.foreach(x =>
+    log(
+      if (c) 1
+      else 2
+    )
+  )
+  def e = if (x) a()
+  else
+    foo(
+      if (c) 1
+      else 2
+    )
+  def t = if (x)
+    foo(
+      if (c) 1
+      else 2
+    )
+  def w = while (x)
+    foo(
+      if (c) 1
+      else 2
+    )
+  def y = for (x <- xs)
+    yield foo(
+      if (c) 1
+      else 2
+    )
+}
+<<< contCtrlKeywords: a comment before the closing parenthesis
+maxColumn = 80
+indent.contCtrlKeywords.include = [{ regex = "^Term\\.(If|Try)$" }]
+===
+object a {
+  val x = (try compute()
+  finally cleanup() // done
+  )
+  val y = (try compute()
+  finally cleanup())
+  val z = (try compute()
+  catch { case _: Exception => 0 } // done
+  )
+  val w = (if (c) compute()
+  else cleanup() // done
+  )
+  def v = (try compute()
+  finally cleanup() // done
+  )
+}
+>>>
+object a {
+  val x =
+    (try compute()
+      finally cleanup() // done
+    )
+  val y =
+    (try compute()
+    finally cleanup())
+  val z =
+    (try compute()
+      catch { case _: Exception => 0 } // done
+    )
+  val w =
+    (if (c) compute()
+     else cleanup() // done
+    )
+  def v = (try compute()
+    finally cleanup() // done
+  )
+}
+<<< contCtrlKeywords: try with a handler expression
+maxColumn = 80
+indent.contCtrlKeywords.include = [{ regex = "^Term\\.(Try|TryWithHandler)$" }]
+===
+object a {
+  val x = try run() catch handler
+  finally close()
+  def y = foo(try run() catch handler
+  finally close())
+}
+>>>
+object a {
+  val x =
+    try run()
+    catch handler
+    finally close()
+  def y = foo(
+    try run()
+    catch handler
+    finally close()
+  )
+}
+<<< contCtrlKeywords: only Term.Try in indent.contCtrlKeywords
+maxColumn = 80
+indent.contCtrlKeywords.include = [{ regex = "^Term\\.Try$" }]
+===
+object a {
+  def e(x: Int) = if (x > 0) a(x)
+  else try b(x)
+  catch { case e: Exception => c(x) }
+  def run(x: Any): Int = x match {
+    case Foo(
+          a,
+          b
+        ) => return if (verbose) report()
+      else 0
+  }
+}
+>>>
+object a {
+  def e(x: Int) = if (x > 0) a(x)
+  else
+    try b(x)
+    catch { case e: Exception => c(x) }
+  def run(x: Any): Int = x match {
+    case Foo(
+          a,
+          b
+        ) =>
+      return if (verbose) report()
+      else 0
+  }
+}
+<<< contCtrlKeywords: parts that span lines
+maxColumn = 80
+indent.contCtrlKeywords.include = [{ regex = "^Term\\.(If|Try|TryWithHandler|While|For|ForYield|Do)$" }]
+===
+object a {
+  def f1(c: Boolean) = if (c) foo(
+    a,
+    b
+  ) else bar
+  def f2(c: Boolean) = if (c) a else foo(
+    x,
+    y
+  )
+  def f3(c: Boolean) = if (c) a else xs.map { x =>
+    x + 1
+  }
+  def f4(c: Boolean) = if (c) a
+  else foo(
+    x
+  )
+  def f5(c: Boolean) = if (c) a +
+    b
+  else c
+  def f6(c: Boolean) = if (c) xs
+    .map(f)
+  else ys
+  def f7(c: Boolean) = if (c) a
+  else xs.map { x =>
+    x + 1
+  }
+  def f9(c: Boolean) = if (c) a else if (d) foo(
+    x
+  ) else c
+  def f10 = try foo(
+    a
+  ) finally bar()
+  def f11 = while (c) foo(
+    a
+  )
+  def f12 = for (x <- xs) yield foo(
+    x
+  )
+  def f13 = try {
+    a
+  } finally b
+  def f14(c: Boolean) = if (c) {
+    a
+  } else {
+    b
+  }
+  def f16(c: Boolean) = if (c) a
+  else xs.map(x =>
+    x + 1
+  )
+  def f17(c: Boolean) = if (c) a else b match {
+    case 1 => x
+  }
+  def f19(c: Boolean) = if (c) xs.map { x =>
+    x + 1
+  } else ys
+  def f21(c: Boolean) = if (c) a + b + c
+  else d + e +
+    f
+  def f22(c: Boolean) = if (c) foo(a)(
+    b
+  )
+  else c
+  def f23(c: Boolean): Int = {
+    return if (c) foo(
+      a
+    ) else b
+  }
+  val f25 = foo(if (c) a else bar(
+    x
+  ))
+  def f26(c: Boolean) = if (c) a
+  else b
+    .map(f)
+    .filter(g)
+  def h = for {
+    x <- xs
+  } yield x
+  def i(c: Boolean) = if (c) foo(
+    a
+  )
+  else bar
+}
+>>>
+object a {
+  def f1(c: Boolean) = if (c)
+    foo(
+      a,
+      b
+    )
+  else bar
+  def f2(c: Boolean) = if (c) a
+  else
+    foo(
+      x,
+      y
+    )
+  def f3(c: Boolean) = if (c) a
+  else
+    xs.map { x =>
+      x + 1
+    }
+  def f4(c: Boolean) = if (c) a
+  else
+    foo(
+      x
+    )
+  def f5(c: Boolean) = if (c)
+    a +
+      b
+  else c
+  def f6(c: Boolean) = if (c)
+    xs
+      .map(f)
+  else ys
+  def f7(c: Boolean) = if (c) a
+  else
+    xs.map { x =>
+      x + 1
+    }
+  def f9(c: Boolean) = if (c) a
+  else if (d)
+    foo(
+      x
+    )
+  else c
+  def f10 = try
+    foo(
+      a
+    )
+  finally bar()
+  def f11 = while (c)
+    foo(
+      a
+    )
+  def f12 = for (x <- xs)
+    yield foo(
+      x
+    )
+  def f13 = try {
+    a
+  } finally b
+  def f14(c: Boolean) = if (c) {
+    a
+  } else {
+    b
+  }
+  def f16(c: Boolean) = if (c) a
+  else xs.map(x => x + 1)
+  def f17(c: Boolean) = if (c) a
+  else
+    b match {
+      case 1 => x
+    }
+  def f19(c: Boolean) = if (c) xs.map { x =>
+    x + 1
+  }
+  else ys
+  def f21(c: Boolean) = if (c) a + b + c
+  else
+    d + e +
+      f
+  def f22(c: Boolean) = if (c)
+    foo(a)(
+      b
+    )
+  else c
+  def f23(c: Boolean): Int = {
+    return if (c)
+      foo(
+        a
+      )
+    else b
+  }
+  val f25 = foo(
+    if (c) a
+    else
+      bar(
+        x
+      )
+  )
+  def f26(c: Boolean) = if (c) a
+  else
+    b
+      .map(f)
+      .filter(g)
+  def h = for {
+    x <- xs
+  } yield x
+  def i(c: Boolean) = if (c)
+    foo(
+      a
+    )
+  else bar
+}
+<<< contCtrlKeywords: only exclude
+maxColumn = 80
+indent.contCtrlKeywords.exclude = [{ regex = "^Term\\.Try$" }]
+===
+object a {
+  def f(c: Boolean) = if (c) a
+  else b
+  def g() = try a()
+  finally b()
+}
+>>>
+object a {
+  def f(c: Boolean) = if (c) a
+  else b
+  def g() = try a()
+  finally b()
+}
+<<< contCtrlKeywords: include and exclude
+maxColumn = 80
+indent.contCtrlKeywords.include = [{ regex = "^Term\\.(If|Try)$" }]
+indent.contCtrlKeywords.exclude = [{ regex = "^Term\\.Try$" }]
+===
+object a {
+  def f(c: Boolean) = if (c) a
+  else b
+  def g() = try a()
+  finally b()
+}
+>>>
+object a {
+  def f(c: Boolean) = if (c) a
+  else b
+  def g() = try a()
+  finally b()
+}

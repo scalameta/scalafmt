@@ -19268,3 +19268,1213 @@ object a:
            alt.symbol.is(ExtensionMethod)
         && alt.symbol.extensionParam.span == xparam.span
      then found(rawType)
+<<< contCtrlKeywords: while
+indent.contCtrlKeywords.include = [{ regex = "^Term\\.While$" }]
+===
+object a:
+  def plain(n: Int) = while i < n
+  do
+    i += 1
+    j += 1
+  def trailing(n: Int) = while i < n // the bound
+  do
+    i += 1
+    j += 1
+  def sourceBreak(n: Int) =
+    while i < n // the bound
+    do
+      i += 1
+      j += 1
+  def multiLine() = while
+    i += 1
+    i < n
+  do step()
+  def statement(n: Int) =
+    g()
+    while i < n // the bound
+    do i += 1
+>>>
+object a:
+   def plain(n: Int) = while i < n
+   do
+      i += 1
+      j += 1
+   def trailing(n: Int) = while i < n // the bound
+   do
+      i += 1
+      j += 1
+   def sourceBreak(n: Int) =
+     while i < n // the bound
+     do
+        i += 1
+        j += 1
+   def multiLine() = while
+      i += 1
+      i < n
+   do step()
+   def statement(n: Int) =
+      g()
+      while i < n // the bound
+      do i += 1
+<<< contCtrlKeywords: if and else
+indent.contCtrlKeywords.include = [{ regex = "^Term\\.If$" }]
+===
+object a:
+  def plain(x: Int) = if x > 0 then a(x)
+  else
+    b(x)
+    c(x)
+  def elseIfOneLine(x: Int) = if x > 0 then a(x)
+  else if x < 0 then c(x)
+  else d(x)
+  def thenBreak(x: Int) = if x > 0
+  then a(x)
+  else b(x)
+  def multiLine(x: Int) = if x > 0 then
+    a(x)
+    b(x)
+  else c(x)
+  def statement(x: Int) =
+    g()
+    if x > 0 then a(x)
+    else b(x)
+  val v = if x > 0 then a(x)
+  else b(x)
+>>>
+object a:
+   def plain(x: Int) = if x > 0 then a(x)
+   else
+      b(x)
+      c(x)
+   def elseIfOneLine(x: Int) = if x > 0 then a(x)
+   else if x < 0 then c(x)
+   else d(x)
+   def thenBreak(x: Int) = if x > 0
+   then a(x)
+   else b(x)
+   def multiLine(x: Int) = if x > 0 then
+      a(x)
+      b(x)
+   else c(x)
+   def statement(x: Int) =
+      g()
+      if x > 0 then a(x)
+      else b(x)
+   val v = if x > 0 then a(x)
+   else b(x)
+<<< contCtrlKeywords: if without else, through fields
+indent.contCtrlKeywords.include = [{ regex = "^Term\\.If$", fields { elsep = absent } }]
+===
+object a:
+  def noElse(n: Int) = if i < n // the bound
+  then g(i)
+  def withElse(x: Int) = if x > 0 then a(x)
+  else b(x)
+>>>
+object a:
+   def noElse(n: Int) = if i < n // the bound
+   then g(i)
+   def withElse(x: Int) = if x > 0 then a(x)
+   else b(x)
+<<< contCtrlKeywords: comment lines above a keyword
+indent.contCtrlKeywords.include = [{ regex = "^Term\\.(If|While|For|Try)$" }]
+===
+object a:
+  def single(x: Int) = if x > 0 then a(x)
+  // the rest
+  else b(x)
+  def several(x: Int) = if x > 0 then a(x)
+  // the rest
+  /* more of it */
+  else b(x)
+  def blockLines(x: Int) = if x > 0 then a(x)
+  /* the rest,
+   * in two lines
+   */
+  else b(x)
+  def trailingThenLine(x: Int) = if x > 0 then a(x) // positive
+  // the rest
+  else b(x)
+  def loop(n: Int) = while i < n
+  // the bound
+  do i += 1
+  def forDo(xs: List[Int]) = for x <- xs
+  // each
+  do f(x)
+  def handler(x: Int) = try a(x)
+  // the handler
+  catch case e: Exception => b(x)
+  def multiLine(x: Int) = if x > 0 then
+    a(x)
+    b(x)
+  // the rest
+  else c(x)
+  def thenLine(x: Int) = if x > 0
+  // the test
+  then a(x)
+  // the rest
+  else b(x)
+  def elseIfLine(x: Int) = if x > 0 then a(x)
+  else if x < 0 then c(x)
+  // the rest
+  else d(x)
+  def finallyLine(x: Int) = try a(x)
+  catch case e: Exception => b(x)
+  // the end
+  finally c(x)
+  def blankLine(x: Int) = if x > 0 then a(x)
+  // the rest
+
+  else b(x)
+>>>
+object a:
+   def single(x: Int) = if x > 0 then a(x)
+   // the rest
+   else b(x)
+   def several(x: Int) = if x > 0 then a(x)
+   // the rest
+   /* more of it */
+   else b(x)
+   def blockLines(x: Int) = if x > 0 then a(x)
+   /* the rest,
+    * in two lines
+    */
+   else b(x)
+   def trailingThenLine(x: Int) = if x > 0 then a(x) // positive
+   // the rest
+   else b(x)
+   def loop(n: Int) = while i < n
+      // the bound
+   do i += 1
+   def forDo(xs: List[Int]) = for x <- xs
+      // each
+   do f(x)
+   def handler(x: Int) = try a(x)
+   // the handler
+   catch case e: Exception => b(x)
+   def multiLine(x: Int) = if x > 0 then
+      a(x)
+      b(x)
+   // the rest
+   else c(x)
+   def thenLine(x: Int) = if x > 0
+      // the test
+   then a(x)
+   // the rest
+   else b(x)
+   def elseIfLine(x: Int) = if x > 0 then a(x)
+   else if x < 0 then c(x)
+   // the rest
+   else d(x)
+   def finallyLine(x: Int) = try a(x)
+   catch case e: Exception => b(x)
+      // the end
+   finally c(x)
+   def blankLine(x: Int) = if x > 0 then a(x)
+   // the rest
+
+   else b(x)
+<<< contCtrlKeywords: try
+indent.contCtrlKeywords.include = [{ regex = "^Term\\.(Try|TryWithHandler)$" }]
+===
+object a:
+  def plain(x: Int) = try a(x)
+  catch case e: Exception => b(x)
+  def withFinally(x: Int) = try a(x)
+  catch case e: Exception => b(x)
+  finally c(x)
+  def onlyFinally(x: Int) = try a(x)
+  finally c(x)
+  def handler(x: Int) = try a(x)
+  catch h
+  def multiCatch() = try a() // the call
+  catch
+    case e: IOException => b()
+    case e: Exception => c()
+  finally d()
+  def multiLine(x: Int) = try
+    a(x)
+    b(x)
+  catch case e: Exception => c(x)
+  val v = try a()
+  catch case e: Exception => b()
+>>>
+object a:
+   def plain(x: Int) = try a(x)
+   catch case e: Exception => b(x)
+   def withFinally(x: Int) = try a(x)
+   catch case e: Exception => b(x)
+   finally c(x)
+   def onlyFinally(x: Int) = try a(x)
+   finally c(x)
+   def handler(x: Int) = try a(x)
+   catch h
+   def multiCatch() = try a() // the call
+   catch
+      case e: IOException => b()
+      case e: Exception   => c()
+   finally d()
+   def multiLine(x: Int) = try
+      a(x)
+      b(x)
+   catch case e: Exception => c(x)
+   val v = try a()
+   catch case e: Exception => b()
+<<< contCtrlKeywords: newlines.forceBeforeMultilineAssign
+newlines.forceBeforeMultilineAssign = def
+indent.contCtrlKeywords.include = [{ regex = "^Term\\.While$" }]
+===
+object a:
+  def trailing(n: Int) = while i < n // the bound
+  do
+    i += 1
+    j += 1
+>>>
+object a:
+   def trailing(n: Int) =
+     while i < n // the bound
+     do
+        i += 1
+        j += 1
+<<< contCtrlKeywords: for
+indent.contCtrlKeywords.include = [{ regex = "^Term\\.(For|ForYield)$" }]
+===
+object a:
+  def loop(xs: List[Int]) = for x <- xs // the list
+  do f(x)
+  def parens(xs: List[Int]) = for (x <- xs) // the list
+  do f(x)
+  def multiLine(xs: List[Int]) = for
+    x <- xs
+    y <- ys
+  do f(x, y)
+  def yieldParens(xs: List[Int]) = for (x <- xs) // the list
+  yield x + 1
+  def yieldBraceless(xs: List[Int]) = for x <- xs // the list
+  yield x + 1
+>>>
+object a:
+   def loop(xs: List[Int]) = for x <- xs // the list
+   do f(x)
+   def parens(xs: List[Int]) = for (x <- xs) // the list
+   do f(x)
+   def multiLine(xs: List[Int]) = for
+      x <- xs
+      y <- ys
+   do f(x, y)
+   def yieldParens(xs: List[Int]) = for (x <- xs) // the list
+     yield x + 1
+   def yieldBraceless(xs: List[Int]) = for x <- xs // the list
+   yield x + 1
+<<< contCtrlKeywords: for, indent.yieldKeyword = false
+indent.yieldKeyword = false
+indent.contCtrlKeywords.include = [{ regex = "^Term\\.ForYield$" }]
+===
+object a:
+  def yieldParens(xs: List[Int]) = for (x <- xs) // the list
+  yield x + 1
+  def yieldBraceless(xs: List[Int]) = for x <- xs // the list
+  yield x + 1
+>>>
+object a:
+   def yieldParens(xs: List[Int]) = for (x <- xs) // the list
+   yield x + 1
+   def yieldBraceless(xs: List[Int]) = for x <- xs // the list
+   yield x + 1
+<<< contCtrlKeywords: other sites
+indent.contCtrlKeywords.include = [{ regex = "^Term\\.(If|Try)$" }]
+===
+object a:
+  def f(xs: List[Int]) =
+    for
+      x <- if xs.isEmpty then ys
+      else xs
+      y = try g(x)
+      catch case e: Exception => 0
+    yield y
+  def assign(x: Int) =
+    y = if x > 0 then a(x)
+    else b(x)
+  def named(x: Int) = f(
+    y = if x > 0 then a(x)
+    else b(x)
+  )
+  def default(y: Int = if c then a()
+  else b()) = y
+  def arrow(x: Int) = x match
+    case 0 => try a(x)
+      catch case e: Exception => b(x)
+  def afterThen(x: Int) = if x > 0 then try a(x)
+  catch case e: Exception => b(x)
+  def afterCondition(using Context): List[Diagnostic] =
+    if (infos != null) try infos.toList
+    finally infos = null
+    else Nil
+>>>
+object a:
+   def f(xs: List[Int]) =
+     for
+        x <-
+          if xs.isEmpty then ys
+          else xs
+        y =
+          try g(x)
+          catch case e: Exception => 0
+     yield y
+   def assign(x: Int) =
+     y = if x > 0 then a(x)
+     else b(x)
+   def named(x: Int) = f(
+     y = if x > 0 then a(x)
+     else b(x)
+   )
+   def default(y: Int = if c then a()
+   else b()) = y
+   def arrow(x: Int) = x match
+      case 0 =>
+        try a(x)
+        catch case e: Exception => b(x)
+   def afterThen(x: Int) = if x > 0 then
+      try a(x)
+      catch case e: Exception => b(x)
+   def afterCondition(using Context): List[Diagnostic] =
+     if (infos != null) try infos.toList
+     finally infos = null
+     else Nil
+<<< contCtrlKeywords: arguments, return and throw
+indent.contCtrlKeywords.include = [{ regex = "^Term\\.(If|Try)$" }]
+===
+object a:
+  def arg(c: Boolean) = foo(if c then a()
+  else b())
+  def argTry(x: Int) = foo(try g(x)
+  catch case e: Exception => 0)
+  def ret(c: Boolean): Int = return if c then 1
+  else 2
+  def retTry(x: Int): Int = return try g(x)
+  catch case e: Exception => 0
+  def thr(c: Boolean) = throw if c then e1
+  else e2
+  def lambda(xs: List[Int]) = xs.map(x => if c then a(x)
+  else b(x))
+  def infix(c: Boolean) = 1 + (if c then 2
+  else 3)
+  def parens(c: Boolean) = (if c then 2
+  else 3) + 1
+>>>
+object a:
+   def arg(c: Boolean) = foo(if c then a()
+   else b())
+   def argTry(x: Int) = foo(try g(x)
+   catch case e: Exception => 0)
+   def ret(c: Boolean): Int = return if c then 1
+   else 2
+   def retTry(x: Int): Int = return try g(x)
+   catch case e: Exception => 0
+   def thr(c: Boolean) = throw if c then e1
+   else e2
+   def lambda(xs: List[Int]) = xs.map(x =>
+     if c then a(x)
+     else b(x)
+   )
+   def infix(c: Boolean) = 1 + (if c then 2
+                                else 3)
+   def parens(c: Boolean) = (if c then 2
+                             else 3) + 1
+<<< contCtrlKeywords: in parentheses at a site
+indent.contCtrlKeywords.include = [{ regex = "^Term\\.(If|Try|ForYield)$" }]
+===
+object a:
+  def f(c: Boolean) = (if c then 2
+  else 3)
+  val v = (try a()
+  catch case e: Exception => b())
+  def ret(c: Boolean): Int = return (if c then 1
+  else 2)
+  def arg(c: Boolean) = foo((if c then a()
+  else b()))
+  def argTry(x: Int) = foo((try g(x)
+  catch case e: Exception => 0))
+  def g(xs: List[Int]) =
+    for
+      x <- (if xs.isEmpty then ys
+      else xs)
+    yield x
+  def h(c: Boolean): Unit = if c then (try a()
+  finally b())
+  def ys(xs: List[Int]) = (for x <- xs
+  yield x)
+>>>
+object a:
+   def f(c: Boolean) = (if c then 2
+                        else 3)
+   val v = (try a()
+   catch case e: Exception => b())
+   def ret(c: Boolean): Int = return (if c then 1
+                                      else 2)
+   def arg(c: Boolean) = foo((if c then a()
+                              else b()))
+   def argTry(x: Int) = foo((try g(x)
+   catch case e: Exception => 0))
+   def g(xs: List[Int]) =
+     for x <-
+          (if xs.isEmpty then ys
+           else xs)
+     yield x
+   def h(c: Boolean): Unit = if c then
+      (try a()
+      finally b())
+   def ys(xs: List[Int]) = (for x <- xs
+   yield x)
+<<< contCtrlKeywords: enumerators, align.arrowEnumeratorGenerator
+align.arrowEnumeratorGenerator = true
+indent.contCtrlKeywords.include = [{ regex = "^Term\\.(If|Try)$" }]
+===
+object a:
+  def f(xs: List[Int]) =
+    for
+      x <- if xs.isEmpty then ys
+      else xs
+      y = try g(x)
+      catch case e: Exception => 0
+    yield y
+>>>
+object a:
+   def f(xs: List[Int]) =
+     for
+        x <-
+          if xs.isEmpty then ys
+          else xs
+        y =
+          try g(x)
+          catch case e: Exception => 0
+     yield y
+<<< contCtrlKeywords: a keyword line near maxColumn
+indent.contCtrlKeywords.include = [{ regex = "^Term\\.(If|While|For)$" }]
+===
+object a:
+  def f(n: Int) = while i < n && j < m
+  do someLongFunctionName(argumentOne, argumentTwo, aaaaaaaaaaaaaaaaaaaaaaaaaa)
+  def g(x: Int) = if x > 0 && y > 0 then a(x)
+  else someLongFunctionName(argumentOne, argumentTwo, aaaaaaaaaaaaaaaaaaaaaaaa)
+  def h(xs: List[Int]) = for x <- xs // c
+  do someLongFunctionName(argumentOne, argumentTwo, aaaaaaaaaaaaaaaaaaaaaaaaaa)
+>>>
+object a:
+   def f(n: Int) = while i < n && j < m
+   do someLongFunctionName(argumentOne, argumentTwo, aaaaaaaaaaaaaaaaaaaaaaaaaa)
+   def g(x: Int) = if x > 0 && y > 0 then a(x)
+   else someLongFunctionName(argumentOne, argumentTwo, aaaaaaaaaaaaaaaaaaaaaaaa)
+   def h(xs: List[Int]) = for x <- xs // c
+   do someLongFunctionName(argumentOne, argumentTwo, aaaaaaaaaaaaaaaaaaaaaaaaaa)
+<<< contCtrlKeywords: a part that ends with its own closing delimiter
+indent.contCtrlKeywords.include = [{ regex = "^Term\\.(For|ForYield)$" }]
+===
+object a:
+  def parens(xs: List[Tree]) = for (
+    x <- xs;
+    y <- x
+  )
+  do traverse(y)
+  def parensYield(xs: List[Tree]) = for (
+    x <- xs;
+    y <- x
+  )
+  yield traverse(y)
+  def parensBody(xs: List[Tree]) = for (
+    x <- xs;
+    y <- x
+  )
+  do
+    traverse(y)
+    count += 1
+  def parensComment(xs: List[Tree]) = for (
+    x <- xs;
+    y <- x
+  ) // the loop
+  do traverse(y)
+  def braceComment(xs: List[Tree]) = for {
+    x <- xs
+    y <- x
+  } // the patterns
+  do
+    val z = g(y)
+    h(z)
+>>>
+object a:
+   def parens(xs: List[Tree]) = for (
+     x <- xs;
+     y <- x
+   )
+   do traverse(y)
+   def parensYield(xs: List[Tree]) = for (
+     x <- xs;
+     y <- x
+   )
+     yield traverse(y)
+   def parensBody(xs: List[Tree]) = for (
+     x <- xs;
+     y <- x
+   )
+   do
+      traverse(y)
+      count += 1
+   def parensComment(xs: List[Tree]) = for (
+     x <- xs;
+     y <- x
+   ) // the loop
+   do traverse(y)
+   def braceComment(xs: List[Tree]) = for {
+     x <- xs
+     y <- x
+   } // the patterns
+   do
+      val z = g(y)
+      h(z)
+<<< contCtrlKeywords: a part that ends with the delimiter of an argument
+indent.contCtrlKeywords.include = [{ regex = "^Term\\.(If|Try|While|For|ForYield)$" }]
+===
+object a:
+  def whileCall(n: Int) = while
+    someCondition(
+      argumentOne,
+      argumentTwo
+    )
+  do step()
+  def whileBraces(xs: List[Int]) = while
+    xs.exists { x =>
+      x > 0
+    }
+  do step()
+  def forCall(xs: List[Int]) = for
+    x <- g(
+      xs
+    )
+  do step(x)
+  def thenCall(x: Int) = if x > 0 then g(
+    x
+  )
+  else b(x)
+  def yieldCall(xs: List[Int]) = for x <- g(
+    xs
+  )
+  yield x
+  def catchCall(x: Int) = try g(
+    x
+  )
+  catch case e: Exception => h(x)
+  def finallyCall(x: Int) = try g(
+    x
+  )
+  finally h(x)
+>>>
+object a:
+   def whileCall(n: Int) = while someCondition(
+        argumentOne,
+        argumentTwo
+      )
+   do step()
+   def whileBraces(xs: List[Int]) = while xs.exists { x =>
+        x > 0
+      }
+   do step()
+   def forCall(xs: List[Int]) = for x <- g(
+        xs
+      )
+   do step(x)
+   def thenCall(x: Int) = if x > 0 then
+      g(
+        x
+      )
+   else b(x)
+   def yieldCall(xs: List[Int]) = for x <- g(
+        xs
+      )
+   yield x
+   def catchCall(x: Int) = try
+      g(
+        x
+      )
+   catch case e: Exception => h(x)
+   def finallyCall(x: Int) = try
+     g(
+       x
+     )
+   finally h(x)
+<<< contCtrlKeywords: a pattern listed twice
+indent.contCtrlKeywords.include = [
+  { regex = "^Term\\.While$" }
+  { regex = "^Term\\.While$" }
+]
+===
+object a:
+  def trailing(n: Int) = while i < n // the bound
+  do
+    i += 1
+    j += 1
+>>>
+object a:
+   def trailing(n: Int) = while i < n // the bound
+   do
+      i += 1
+      j += 1
+<<< contCtrlKeywords: case bodies
+indent.contCtrlKeywords.include = [{ regex = "^Term\\.(If|Try|While|ForYield)$" }]
+===
+object a:
+  def m(x: Int): Int = x match
+    case 1 => return if c then 2
+    else 3
+    case 2 =>
+    return if c then 2
+    else 3
+    case 3 => y = if c then 2 // c
+    else 3
+    case 4 => return try bar() // c
+    finally baz()
+    case 5 => y = while c // c
+    do bar()
+    case 6 => y = for x <- xs // c
+    yield x
+    case 7 => y = while c do bar() + bar() + bar() + bar() + bar() + bar() + bar()
+>>>
+object a:
+   def m(x: Int): Int = x match
+      case 1 =>
+        return if c then 2
+        else 3
+      case 2 =>
+        return if c then 2
+        else 3
+      case 3 =>
+        y = if c then 2 // c
+        else 3
+      case 4 =>
+        return try bar() // c
+        finally baz()
+      case 5 =>
+        y = while c // c
+        do bar()
+      case 6 =>
+        y =
+          for x <- xs // c
+          yield x
+      case 7 =>
+        y = while c do bar() + bar() + bar() + bar() + bar() + bar() + bar()
+<<< contCtrlKeywords: template headers, parameter defaults and arguments
+indent.contCtrlKeywords.include = [{ regex = "^Term\\.(If|Try|While|ForYield)$" }]
+===
+object a:
+  class B extends C(if c then 2
+  else 3)
+  class D
+  extends C(if c then 2
+  else 3)
+  class E extends C(if c then 2
+  else 3):
+    def x = 1
+  class F extends C(if c then 2 // c
+  else 3)
+  class G extends C(try bar() // c
+  finally baz())
+  class H extends C(while c // c
+  do bar())
+  class K extends C(for x <- xs // c
+  yield x)
+  extension (x: Int) def f = if x > 0 then 1
+  else 2
+  given g: Int = if c then 1
+  else 2
+  def p(x: Int = if c then 2
+  else 3) = x
+  def q(x: Int = try bar() // c
+  finally baz()) = x
+  def r(x: Int = while c // c
+  do bar()) = x
+  def s = foo(aaaa = 1, bbbb = while c // c
+  do bar())
+  def u = foo(using if c then 2
+  else 3)
+  def u1 = foo(using if c then 2 // c
+  else 3)
+  def u2 = foo(using try bar() // c
+  finally baz())
+>>>
+object a:
+   class B
+       extends C(if c then 2
+       else 3)
+   class D
+       extends C(if c then 2
+       else 3)
+   class E
+       extends C(if c then 2
+       else 3):
+      def x = 1
+   class F
+       extends C(if c then 2 // c
+       else 3)
+   class G
+       extends C(try bar() // c
+       finally baz())
+   class H
+       extends C(
+         while c // c
+         do bar()
+       )
+   class K
+       extends C(
+         for x <- xs // c
+         yield x
+       )
+   extension (x: Int)
+      def f = if x > 0 then 1
+      else 2
+   given g: Int = if c then 1
+   else 2
+   def p(x: Int = if c then 2
+   else 3) = x
+   def q(x: Int = try bar() // c
+   finally baz()) = x
+   def r(
+       x: Int = while c // c
+       do bar()
+   ) = x
+   def s = foo(
+     aaaa = 1,
+     bbbb = while c // c
+     do bar()
+   )
+   def u = foo(using
+     if c then 2
+     else 3
+   )
+   def u1 = foo(using
+     if c then 2 // c
+     else 3
+   )
+   def u2 = foo(using
+     try bar() // c
+     finally baz()
+   )
+<<< contCtrlKeywords: template headers, parameter defaults and arguments, binPack.preset = always
+binPack.preset = always
+indent.contCtrlKeywords.include = [{ regex = "^Term\\.(If|Try|While|ForYield)$" }]
+===
+object a:
+  class B extends C(if c then 2 // c
+  else 3)
+  class D extends C(try bar() // c
+  finally baz())
+  class E extends C(while c // c
+  do bar())
+  class F extends C(for x <- xs // c
+  yield x)
+  def p(x: Int = try bar() // c
+  finally baz()) = x
+  def q(x: Int = while c // c
+  do bar()) = x
+  def s = foo(aaaa = 1, bbbb = while c // c
+  do bar())
+  def u = foo(using if c then 2
+  else 3)
+>>>
+object a:
+   class B extends C(if c then 2 // c
+         else 3)
+   class D extends C(try bar() // c
+         finally baz())
+   class E extends C(while c // c
+         do bar())
+   class F extends C(for x <- xs // c
+         yield x)
+   def p(x: Int = try bar() // c
+       finally baz()) = x
+   def q(x: Int = while c // c
+       do bar()) = x
+   def s = foo(aaaa = 1,
+     bbbb = while c // c
+     do bar())
+   def u = foo(using if c then 2
+     else 3)
+<<< contCtrlKeywords: a comment before the closing parenthesis
+indent.contCtrlKeywords.include = [{ regex = "^Term\\.(While|ForYield)$" }]
+===
+object a:
+  def x = (while c
+  do step() // done
+  )
+  def y = (while c
+  do step())
+  val f = (for x <- xs
+  yield x // done
+  )
+  val g = (for x <- xs
+  yield x)
+>>>
+object a:
+   def x = (while c
+     do step() // done
+   )
+   def y = (while c
+   do step())
+   val f =
+     (for x <- xs
+       yield x // done
+     )
+   val g =
+     (for x <- xs
+     yield x)
+<<< contCtrlKeywords: a comment before the closing parenthesis, indent.yieldKeyword = false
+indent.yieldKeyword = false
+indent.contCtrlKeywords.include = [{ regex = "^Term\\.(While|ForYield)$" }]
+===
+object a:
+  def x = (while c
+  do step() // done
+  )
+  def y = (while c
+  do step())
+  val f = (for x <- xs
+  yield x // done
+  )
+  val g = (for x <- xs
+  yield x)
+>>>
+object a:
+   def x = (while c
+     do step() // done
+   )
+   def y = (while c
+   do step())
+   val f =
+     (for x <- xs
+      yield x // done
+     )
+   val g =
+     (for x <- xs
+      yield x)
+<<< contCtrlKeywords: after else, do and yield
+indent.contCtrlKeywords.include = [{ regex = "^Term\\.(If|Try|While|ForYield)$" }]
+===
+object a:
+  def e(x: Int) = if x > 0 then a(x)
+  else try b(x)
+  catch case e: Exception => c(x)
+  def w(x: Int) = while i < n do try step()
+  finally done()
+  def v(x: Int) = if x > 0 then a(x)
+  else while i < n
+  do step()
+  def y(x: Int) = if x > 0 then a(x)
+  else for x <- xs
+  yield x
+  def w2(c: Boolean) = while c
+  do if d then a
+  else b
+  def y2(xs: List[Int]) = for x <- xs
+  yield if x > 0 then a
+  else b
+>>>
+object a:
+   def e(x: Int) = if x > 0 then a(x)
+   else
+      try b(x)
+      catch case e: Exception => c(x)
+   def w(x: Int) = while i < n do
+      try step()
+      finally done()
+   def v(x: Int) = if x > 0 then a(x)
+   else
+      while i < n
+      do step()
+   def y(x: Int) = if x > 0 then a(x)
+   else
+      for x <- xs
+      yield x
+   def w2(c: Boolean) = while c
+   do
+      if d then a
+      else b
+   def y2(xs: List[Int]) = for x <- xs
+   yield
+     if x > 0 then a
+     else b
+<<< contCtrlKeywords: braceless bodies
+indent.contCtrlKeywords.include = [{ regex = "^Term\\.(If|Try)$" }]
+===
+object a:
+  def f(xs: List[Int]): Int =
+    xs.foreach: x =>
+      return if x > 0 then 1
+      else 2
+    0
+  def g(xs: List[Int]) = xs.map: x =>
+    foo(if x > 0 then 1
+    else 2)
+  def h(c: Boolean): Int =
+    val y = 1
+    return if c then y
+    else 2
+  def k(c: Boolean): Unit =
+    if c then
+      x = if d then 1
+      else 2
+  def w(): Unit =
+    while i < n do
+      x = try step()
+      finally done()
+  def t(): Int =
+    try
+      return if c then 1
+      else 2
+    finally done()
+  given Ord[Int] with
+    def cmp = if c then 1
+    else 2
+>>>
+object a:
+   def f(xs: List[Int]): Int =
+      xs.foreach: x =>
+         return if x > 0 then 1
+         else 2
+      0
+   def g(xs: List[Int]) = xs.map: x =>
+      foo(if x > 0 then 1
+      else 2)
+   def h(c: Boolean): Int =
+      val y = 1
+      return if c then y
+      else 2
+   def k(c: Boolean): Unit =
+     if c then
+        x = if d then 1
+        else 2
+   def w(): Unit =
+     while i < n do
+        x = try step()
+        finally done()
+   def t(): Int =
+     try
+       return if c then 1
+       else 2
+     finally done()
+   given Ord[Int] with
+      def cmp = if c then 1
+      else 2
+<<< contCtrlKeywords: for-yield as a body
+indent.contCtrlKeywords.include = [{ regex = "^Term\\.(Try|For|ForYield)$" }]
+===
+object a:
+  def f = try for { x <- xs }
+  yield x
+  finally close()
+  def g = for {
+    a <- for { b <- bs }
+    yield b
+    c <- cs
+  } yield a + c
+>>>
+object a:
+   def f = try
+     for { x <- xs }
+     yield x
+   finally close()
+   def g = for {
+     a <-
+       for { b <- bs }
+       yield b
+     c <- cs
+   } yield a + c
+<<< contCtrlKeywords: for-yield as a body, align.arrowEnumeratorGenerator
+align.arrowEnumeratorGenerator = true
+indent.contCtrlKeywords.include = [{ regex = "^Term\\.(Try|For|ForYield)$" }]
+===
+object a:
+  def f = try for { x <- xs }
+  yield x
+  finally close()
+  def g = for {
+    a <- for { b <- bs }
+    yield b
+    c <- cs
+  } yield a + c
+>>>
+object a:
+   def f = try
+     for { x <- xs }
+     yield x
+   finally close()
+   def g = for {
+     a <- for { b <- bs }
+          yield b
+     c <- cs
+   } yield a + c
+<<< contCtrlKeywords: for-do as a body
+indent.contCtrlKeywords.include = [{ regex = "^Term\\.(Try|For|ForYield)$" }]
+===
+object a:
+  def d = try for { x <- xs }
+  do f(x)
+  finally close()
+>>>
+object a:
+   def d = try
+     for { x <- xs }
+     do f(x)
+   finally close()
+<<< contCtrlKeywords: parts that span lines
+indent.contCtrlKeywords.include = [{ regex = "^Term\\.(If|Try|TryWithHandler|While|For|ForYield|Do)$" }]
+===
+object a:
+  def f3(n: Int) = while i < n do
+    i += 1
+    j += 1
+  def f5(xs: List[Int]) = for x <- xs yield
+    x + 1
+  def f7 = try a()
+  catch
+    case e: E => c
+  def f8(x: Int) = if x > 0 then a(x) else
+    b(x)
+    c(x)
+  def f9 = for
+    x <- xs
+  yield x
+  def f11(x: Int) = if x > 0 then xs.map: x =>
+    x + 1
+  else ys
+  def f13(x: Int) = if x > 0 then a(x) else x match
+    case 1 => a
+    case 2 => b
+  def f14(x: Int) = if x > 0 then a(x)
+  else x match
+    case 1 => a
+    case 2 => b
+  def f15(x: Int) = if x > 0 then a(x) else xs.map: x =>
+    x + 1
+  def f16(x: Int) = while x > 0 do x -= 1
+  def f17(x: Int) = try a()
+  finally
+    b()
+    c()
+  def f18(x: Int) =
+    val y = 1
+    return if x > 0 then
+      a(x)
+      b(x)
+    else c(x)
+  def f19(x: Int) = foo(if x > 0 then
+    a(x)
+  else c(x))
+  def f20(x: Int) = if x > 0 then a(x)
+  else if x < 0 then
+    b(x)
+    c(x)
+  else d(x)
+  def f21(x: Int) = for x <- xs
+  do
+    a(x)
+    b(x)
+  def f22(x: Int) = if (x > 0) a(x)
+  else if (x < 0)
+    b(x)
+    c(x)
+  else d(x)
+>>>
+object a:
+   def f3(n: Int) = while i < n do
+      i += 1
+      j += 1
+   def f5(xs: List[Int]) = for x <- xs yield x + 1
+   def f7 = try a()
+   catch case e: E => c
+   def f8(x: Int) = if x > 0 then a(x)
+   else
+      b(x)
+      c(x)
+   def f9 = for x <- xs
+   yield x
+   def f11(x: Int) = if x > 0 then
+      xs.map: x =>
+         x + 1
+   else ys
+   def f13(x: Int) = if x > 0 then a(x)
+   else
+      x match
+         case 1 => a
+         case 2 => b
+   def f14(x: Int) = if x > 0 then a(x)
+   else
+      x match
+         case 1 => a
+         case 2 => b
+   def f15(x: Int) = if x > 0 then a(x)
+   else
+      xs.map: x =>
+         x + 1
+   def f16(x: Int) = while x > 0 do x -= 1
+   def f17(x: Int) = try a()
+   finally
+      b()
+      c()
+   def f18(x: Int) =
+      val y = 1
+      return if x > 0 then
+         a(x)
+         b(x)
+      else c(x)
+   def f19(x: Int) = foo(if x > 0 then a(x)
+   else c(x))
+   def f20(x: Int) = if x > 0 then a(x)
+   else if x < 0 then
+      b(x)
+      c(x)
+   else d(x)
+   def f21(x: Int) = for x <- xs
+   do
+      a(x)
+      b(x)
+   def f22(x: Int) = if (x > 0) a(x)
+   else if (x < 0)
+      b(x)
+      c(x)
+   else d(x)
+<<< contCtrlKeywords: the examples of the docs
+indent.contCtrlKeywords.include = [{ regex = "^Term\\.(If|Try)$" }]
+===
+object a:
+  def ifElse(x: Int) = if (x > 0) "positive"
+  // a detached comment
+  else if (x < 0) "negative"
+  else "zero"
+  def tryCatch() = try compute()
+  catch { case e: Exception => recover(e) }
+  finally cleanup()
+  def startsLine() =
+    try compute()
+    catch { case e: Exception => recover(e) }
+    finally cleanup()
+  def multiLine() = try
+    compute()
+    check()
+  catch { case e: Exception => recover(e) }
+  finally cleanup()
+>>>
+object a:
+   def ifElse(x: Int) = if (x > 0) "positive"
+   // a detached comment
+   else if (x < 0) "negative"
+   else "zero"
+   def tryCatch() = try compute()
+   catch { case e: Exception => recover(e) }
+   finally cleanup()
+   def startsLine() =
+     try compute()
+     catch { case e: Exception => recover(e) }
+     finally cleanup()
+   def multiLine() = try
+      compute()
+      check()
+   catch { case e: Exception => recover(e) }
+   finally cleanup()
