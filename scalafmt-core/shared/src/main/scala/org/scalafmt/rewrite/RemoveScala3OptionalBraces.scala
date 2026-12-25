@@ -182,7 +182,7 @@ private class RemoveScala3OptionalBraces(implicit val ftoks: FormatTokens)
     allowOldSyntax && filters.isEmpty || {
       val owner = ownerOf(ob)
       !isDisallowedOldSyntax(owner, opener) &&
-      filters.forall(_.matchesOwner(owner))
+      filters.forall(_.owners.matches(owner))
     }
   }
 
@@ -223,7 +223,7 @@ private class RemoveScala3OptionalBraces(implicit val ftoks: FormatTokens)
           (x.span, _.satisfied(session.getSpan(left))),
           (x.blankGaps, _.satisfied(session.getBlankGaps(left))),
         ).flatMap { case (bw, f) => if (bw.enabled) Some(f(bw)) else None }
-        x.matchesOwner(ownerOfRemoved(left)) && {
+        (x.owners.isEmpty || x.owners.matches(ownerOfRemoved(left))) && {
           if (!cfg.preferInsert) checks.contains(true)
           else checks.hasNext && !checks.contains(false)
         }

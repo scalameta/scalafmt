@@ -4918,8 +4918,9 @@ The section contains the following settings (available since v3.8.1):
       applied to the number of blank-line gaps within the region
     - for single-statement blocks, that number may not be less than 1
     - `insert.minBlankGaps` was used earlier for `insert.blankGaps.min`
-  - (since v3.12.0) `insert.includeOwners`, `insert.excludeOwners`
-    - list of owners to match on (see [`align.tokens`](#aligntokens)), if non-empty
+  - (since v3.12.0) `insert.owners`
+    - `include` and `exclude` list owners to match on
+      (see [`align.tokens`](#aligntokens)), if non-empty
     - an owner refers to a tree which owns the region, such as `Term.If`,
       `Term.Match`, `Defn.Def`, or `Case`
     - this logic doesn't apply to regions which don't qualify as optional-braces
@@ -4938,8 +4939,7 @@ The section contains the following settings (available since v3.8.1):
     - an [interval](#rewritescala3-interval-checks) parameter,
       applied to the number of blank-line gaps between the braces
     - before v3.11.2, `remove.maxBlankGaps` was used instead of `remove.blankGaps.max`
-  - (since v3.12.0) `remove.includeOwners`, `remove.excludeOwners`
-    - see `insert.includeOwners` and `insert.excludeOwners` above
+  - (since v3.12.0) `remove.owners`: see `insert.owners` above
   - if `preferInsert = true`, these values will be decreased, if necessary,
     to be less than those in `insert` section
 - (since v3.8.1) `fewerBraces`

@@ -18,4 +18,21 @@ object TreePatterns {
     val seqDecoder = implicitly[ConfDecoderEx[Seq[TreePattern]]]
     (s, c) => seqDecoder.read(s.map(_.patterns), c).map(TreePatterns.apply)
   }
+
+  case class Filter(
+      include: TreePatterns = TreePatterns.empty,
+      exclude: TreePatterns = TreePatterns.empty,
+  ) {
+    def isEmpty: Boolean = include.isEmpty && exclude.isEmpty
+    def matches(tree: meta.Tree): Boolean = isEmpty || (tree eq null) ||
+      (include.isEmpty || include.matches(tree)) && !exclude.matches(tree)
+  }
+
+  object Filter {
+    val empty = Filter()
+    implicit val surface: generic.Surface[Filter] = generic.deriveSurface
+    implicit val codec: ConfCodecEx[Filter] = generic.deriveCodecEx(empty)
+      .noTypos
+  }
+
 }

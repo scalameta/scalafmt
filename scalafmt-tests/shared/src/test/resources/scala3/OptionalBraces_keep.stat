@@ -4333,7 +4333,7 @@ object a:
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.oldSyntaxToo = true
 rewrite.scala3.optionalBraces.remove.blankGaps.max = 0
-rewrite.scala3.optionalBraces.remove.excludeOwners = [{regex = "Term.For"}]
+rewrite.scala3.optionalBraces.remove.owners.exclude = [{regex = "Term.For"}]
 ===
 object a:
   def f(xs: List[Int], ys: List[Int]): Unit =
@@ -4362,7 +4362,7 @@ object a:
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.oldSyntaxToo = true
 rewrite.scala3.optionalBraces.remove.blankGaps.max = 0
-rewrite.scala3.optionalBraces.remove.includeOwners = [{regex = "Term.For"}]
+rewrite.scala3.optionalBraces.remove.owners.include = [{regex = "Term.For"}]
 ===
 object a:
   def f(xs: List[Int], ys: List[Int]): Unit =
@@ -5046,7 +5046,7 @@ object a {
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.oldSyntaxToo = true
 rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
-rewrite.scala3.optionalBraces.insert.excludeOwners = [{regex = "Term.For"}]
+rewrite.scala3.optionalBraces.insert.owners.exclude = [{regex = "Term.For"}]
 indent.significant = null
 ===
 object a:
@@ -5093,7 +5093,7 @@ object a {
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.oldSyntaxToo = true
 rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
-rewrite.scala3.optionalBraces.insert.excludeOwners = [{regex = "Term.For"}]
+rewrite.scala3.optionalBraces.insert.owners.exclude = [{regex = "Term.For"}]
 indent.significant = null
 ===
 object a:
@@ -5169,7 +5169,7 @@ object a:
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.oldSyntaxToo = true
 rewrite.scala3.optionalBraces.remove.blankGaps.max = 0
-rewrite.scala3.optionalBraces.remove.excludeOwners = [{regex = "Term.For"}]
+rewrite.scala3.optionalBraces.remove.owners.exclude = [{regex = "Term.For"}]
 ===
 object a:
   def f(xs: List[Int], ys: List[Int]): Unit =
@@ -5220,7 +5220,7 @@ object a:
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.oldSyntaxToo = true
 rewrite.scala3.optionalBraces.remove.blankGaps.max = 0
-rewrite.scala3.optionalBraces.remove.includeOwners = [{regex = "Term.If"}]
+rewrite.scala3.optionalBraces.remove.owners.include = [{regex = "Term.If"}]
 ===
 object a:
   def f(xs: List[Int], ys: List[Int]): Unit =
@@ -5961,7 +5961,7 @@ object a {
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.oldSyntaxToo = true
 rewrite.scala3.optionalBraces.insert.span.min = 1
-rewrite.scala3.optionalBraces.insert.excludeOwners = [{regex = "Term.For"}]
+rewrite.scala3.optionalBraces.insert.owners.exclude = [{regex = "Term.For"}]
 ===
 object a:
   def f(xs: List[Int]): Unit =
@@ -6085,7 +6085,7 @@ object a {
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.oldSyntaxToo = true
 rewrite.scala3.optionalBraces.remove.blankGaps.max = 0
-rewrite.scala3.optionalBraces.remove.excludeOwners = [{regex = "Term.For"}]
+rewrite.scala3.optionalBraces.remove.owners.exclude = [{regex = "Term.For"}]
 ===
 object a:
   def f(xs: List[Int], ys: List[Int]): Unit =
@@ -6122,7 +6122,7 @@ object a:
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.oldSyntaxToo = true
 rewrite.scala3.optionalBraces.remove.blankGaps.max = 0
-rewrite.scala3.optionalBraces.remove.includeOwners = [{regex = "Term.If"}]
+rewrite.scala3.optionalBraces.remove.owners.include = [{regex = "Term.If"}]
 ===
 object a:
   def f(xs: List[Int], ys: List[Int]): Unit =
@@ -12794,10 +12794,10 @@ foo match {
 
     baz
 }
-<<< insert with excludeOwners naming the match
+<<< insert with owners.exclude naming the match
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
-rewrite.scala3.optionalBraces.insert.excludeOwners = [{regex = "Term.Match"}]
+rewrite.scala3.optionalBraces.insert.owners.exclude = [{regex = "Term.Match"}]
 ===
 foo match
   case x =>
@@ -12810,10 +12810,10 @@ foo match
      bar
 
      baz
-<<< insert with includeOwners naming an if
+<<< insert with owners.include naming an if
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
-rewrite.scala3.optionalBraces.insert.includeOwners = [{regex = "Term.If"}]
+rewrite.scala3.optionalBraces.insert.owners.include = [{regex = "Term.If"}]
 ===
 foo match
   case x =>
@@ -12826,10 +12826,10 @@ foo match
      bar
 
      baz
-<<< insert with includeOwners naming the match
+<<< insert with owners.include naming the match
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
-rewrite.scala3.optionalBraces.insert.includeOwners = [{regex = "Term.Match"}]
+rewrite.scala3.optionalBraces.insert.owners.include = [{regex = "Term.Match"}]
 ===
 foo match
   case x =>
@@ -12843,6 +12843,23 @@ foo match {
 
     baz
 }
+<<< insert with owners.include and owners.exclude naming the match
+rewrite.scala3.optionalBraces.enabled = true
+rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
+rewrite.scala3.optionalBraces.insert.owners.include = [{regex = "Term.Match"}]
+rewrite.scala3.optionalBraces.insert.owners.exclude = [{regex = "Term.Match"}]
+===
+foo match
+  case x =>
+    bar
+
+    baz
+>>>
+foo match
+   case x =>
+     bar
+
+     baz
 <<< match after a statement in a case body, blank line between inner cases, insert
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
@@ -12883,10 +12900,10 @@ object a {
   }
   def h = 1
 }
-<<< remove with excludeOwners naming the case
+<<< remove with owners.exclude naming the case
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.remove.blankGaps.max = 1000
-rewrite.scala3.optionalBraces.remove.excludeOwners = [{regex = "Case"}]
+rewrite.scala3.optionalBraces.remove.owners.exclude = [{regex = "Case"}]
 ===
 foo match
   case x => {
@@ -12901,11 +12918,11 @@ foo match
 
      baz
    }
-<<< braced lambda arg with includeOwners naming an apply
+<<< braced lambda arg with owners.include naming an apply
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.remove.blankGaps.max = 1000
 rewrite.scala3.optionalBraces.fewerBraces.span.max = 1000
-rewrite.scala3.optionalBraces.remove.includeOwners = [{regex = "Term.Apply"}]
+rewrite.scala3.optionalBraces.remove.owners.include = [{regex = "Term.Apply"}]
 ===
 list.map { x =>
   val a = x
@@ -13708,7 +13725,7 @@ type T = A {
 <<< insert, type alias of a refinement with, excluded owner
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.insert.span.min = 1
-rewrite.scala3.optionalBraces.insert.excludeOwners = [{regex = "Type.Refine"}]
+rewrite.scala3.optionalBraces.insert.owners.exclude = [{regex = "Type.Refine"}]
 ===
 type T = A with
   def foo: Int
@@ -14451,10 +14468,10 @@ object a:
    else
       step(x)
       log(x)
-<<< remove with excludeOwners naming an if, braced then body
+<<< remove with owners.exclude naming an if, braced then body
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.remove.blankGaps.max = 1000
-rewrite.scala3.optionalBraces.remove.excludeOwners = [{regex = "Term.If"}]
+rewrite.scala3.optionalBraces.remove.owners.exclude = [{regex = "Term.If"}]
 ===
 object a:
   if c then {
@@ -14467,10 +14484,10 @@ object a:
      step(x)
      log(x)
    }
-<<< remove with excludeOwners naming a def, braced body
+<<< remove with owners.exclude naming a def, braced body
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.remove.blankGaps.max = 1000
-rewrite.scala3.optionalBraces.remove.excludeOwners = [{regex = "Defn.Def"}]
+rewrite.scala3.optionalBraces.remove.owners.exclude = [{regex = "Defn.Def"}]
 ===
 object a:
   def f = {
@@ -14483,10 +14500,10 @@ object a:
      step(x)
      log(x)
    }
-<<< remove with excludeOwners naming the match, braced cases
+<<< remove with owners.exclude naming the match, braced cases
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.remove.blankGaps.max = 1000
-rewrite.scala3.optionalBraces.remove.excludeOwners = [{regex = "Term.Match"}]
+rewrite.scala3.optionalBraces.remove.owners.exclude = [{regex = "Term.Match"}]
 ===
 object a:
   x match {
@@ -14499,10 +14516,10 @@ object a:
      case 1 => a
      case _ => b
    }
-<<< remove with excludeOwners naming a class, braced template body
+<<< remove with owners.exclude naming a class, braced template body
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.remove.blankGaps.max = 1000
-rewrite.scala3.optionalBraces.remove.excludeOwners = [{regex = "Defn.Class"}]
+rewrite.scala3.optionalBraces.remove.owners.exclude = [{regex = "Defn.Class"}]
 ===
 class A {
   def f = 1
@@ -14513,10 +14530,10 @@ class A {
   def f = 1
   def g = 2
 }
-<<< remove with excludeOwners naming a for-yield, braced enumerators
+<<< remove with owners.exclude naming a for-yield, braced enumerators
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.remove.blankGaps.max = 1000
-rewrite.scala3.optionalBraces.remove.excludeOwners = [{regex = "Term.ForYield"}]
+rewrite.scala3.optionalBraces.remove.owners.exclude = [{regex = "Term.ForYield"}]
 ===
 object a:
   for {
@@ -14529,10 +14546,10 @@ object a:
      a <- as
      b <- bs
    } yield (a, b)
-<<< remove with excludeOwners naming an extension group, braced body
+<<< remove with owners.exclude naming an extension group, braced body
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.remove.blankGaps.max = 1000
-rewrite.scala3.optionalBraces.remove.excludeOwners = [{regex = "Defn.ExtensionGroup"}]
+rewrite.scala3.optionalBraces.remove.owners.exclude = [{regex = "Defn.ExtensionGroup"}]
 ===
 object a:
   extension (x: Int) {
@@ -14545,11 +14562,11 @@ object a:
      def f = 1
      def g = 2
    }
-<<< braced lambda arg with includeOwners naming an if
+<<< braced lambda arg with owners.include naming an if
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.remove.blankGaps.max = 1000
 rewrite.scala3.optionalBraces.fewerBraces.span.max = 1000
-rewrite.scala3.optionalBraces.remove.includeOwners = [{regex = "Term.If"}]
+rewrite.scala3.optionalBraces.remove.owners.include = [{regex = "Term.If"}]
 ===
 list.map { x =>
   val a = x
@@ -14560,10 +14577,10 @@ list.map { x =>
   val a = x
   a
 }
-<<< remove with excludeOwners naming a given, braced template body
+<<< remove with owners.exclude naming a given, braced template body
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.remove.blankGaps.max = 1000
-rewrite.scala3.optionalBraces.remove.excludeOwners = [{regex = "Defn.Given"}]
+rewrite.scala3.optionalBraces.remove.owners.exclude = [{regex = "Defn.Given"}]
 ===
 object a:
   given Ord[Int] with {
@@ -14576,10 +14593,10 @@ object a:
      def f = 1
      def g = 2
    }
-<<< remove with excludeOwners naming a for-yield, braced body
+<<< remove with owners.exclude naming a for-yield, braced body
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.remove.blankGaps.max = 1000
-rewrite.scala3.optionalBraces.remove.excludeOwners = [{regex = "Term.ForYield"}]
+rewrite.scala3.optionalBraces.remove.owners.exclude = [{regex = "Term.ForYield"}]
 ===
 object a:
   for (x <- xs) yield {
@@ -14592,11 +14609,11 @@ object a:
      step(x)
      log(x)
    }
-<<< braced partial function arg with includeOwners naming an if
+<<< braced partial function arg with owners.include naming an if
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.remove.blankGaps.max = 1000
 rewrite.scala3.optionalBraces.fewerBraces.span.max = 1000
-rewrite.scala3.optionalBraces.remove.includeOwners = [{regex = "Term.If"}]
+rewrite.scala3.optionalBraces.remove.owners.include = [{regex = "Term.If"}]
 ===
 list.map {
   case 1 => a
@@ -14607,10 +14624,10 @@ list.map {
   case 1 => a
   case _ => b
 }
-<<< remove with excludeOwners naming a def, braced single stat
+<<< remove with owners.exclude naming a def, braced single stat
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.remove.blankGaps.max = 1000
-rewrite.scala3.optionalBraces.remove.excludeOwners = [{regex = "Defn.Def"}]
+rewrite.scala3.optionalBraces.remove.owners.exclude = [{regex = "Defn.Def"}]
 ===
 object a:
   def f = {
@@ -14620,10 +14637,10 @@ object a:
 object a:
    def f =
      step(x)
-<<< remove with excludeOwners naming a def, comment before braced body
+<<< remove with owners.exclude naming a def, comment before braced body
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.remove.blankGaps.max = 1000
-rewrite.scala3.optionalBraces.remove.excludeOwners = [{regex = "Defn.Def"}]
+rewrite.scala3.optionalBraces.remove.owners.exclude = [{regex = "Defn.Def"}]
 ===
 object a:
   def f = // c
@@ -14638,10 +14655,10 @@ object a:
        step(x)
        log(x)
      }
-<<< remove with excludeOwners naming an if, braced else body with nested if
+<<< remove with owners.exclude naming an if, braced else body with nested if
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.remove.blankGaps.max = 1000
-rewrite.scala3.optionalBraces.remove.excludeOwners = [{regex = "Term.If"}]
+rewrite.scala3.optionalBraces.remove.owners.exclude = [{regex = "Term.If"}]
 ===
 object a:
   if c then a
@@ -14656,10 +14673,10 @@ object a:
      if d then b
      else e
    }
-<<< remove with excludeOwners naming an if, Allman braced else body with nested if
+<<< remove with owners.exclude naming an if, Allman braced else body with nested if
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.remove.blankGaps.max = 1000
-rewrite.scala3.optionalBraces.remove.excludeOwners = [{regex = "Term.If"}]
+rewrite.scala3.optionalBraces.remove.owners.exclude = [{regex = "Term.If"}]
 ===
 object a:
   if c then a
@@ -14675,10 +14692,10 @@ object a:
      if d then b
      else e
    }
-<<< remove with excludeOwners naming an if, comment before Allman braced else body with nested if
+<<< remove with owners.exclude naming an if, comment before Allman braced else body with nested if
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.remove.blankGaps.max = 1000
-rewrite.scala3.optionalBraces.remove.excludeOwners = [{regex = "Term.If"}]
+rewrite.scala3.optionalBraces.remove.owners.exclude = [{regex = "Term.If"}]
 ===
 object a:
   if c then a
@@ -14697,10 +14714,10 @@ object a:
      if d then b
      else e
    }
-<<< remove with excludeOwners naming an if, comment within braced else body with nested if
+<<< remove with owners.exclude naming an if, comment within braced else body with nested if
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.remove.blankGaps.max = 1000
-rewrite.scala3.optionalBraces.remove.excludeOwners = [{regex = "Term.If"}]
+rewrite.scala3.optionalBraces.remove.owners.exclude = [{regex = "Term.If"}]
 ===
 object a:
   if c then a
@@ -14717,10 +14734,10 @@ object a:
      if d then b
      else e
    }
-<<< remove with excludeOwners naming an if, comment after Allman brace of else body with nested if
+<<< remove with owners.exclude naming an if, comment after Allman brace of else body with nested if
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.remove.blankGaps.max = 1000
-rewrite.scala3.optionalBraces.remove.excludeOwners = [{regex = "Term.If"}]
+rewrite.scala3.optionalBraces.remove.owners.exclude = [{regex = "Term.If"}]
 ===
 object a:
   if c then a
@@ -14736,10 +14753,10 @@ object a:
       // c
       if d then b
       else e
-<<< remove with excludeOwners naming an if, braced condition
+<<< remove with owners.exclude naming an if, braced condition
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.remove.blankGaps.max = 1000
-rewrite.scala3.optionalBraces.remove.excludeOwners = [{regex = "Term.If"}]
+rewrite.scala3.optionalBraces.remove.owners.exclude = [{regex = "Term.If"}]
 ===
 object a:
   if {
@@ -14752,12 +14769,12 @@ object a:
      val y = f(x)
      y > 0
    } then a
-<<< braced lambda arg in parens with includeOwners naming an if, RedundantParens
+<<< braced lambda arg in parens with owners.include naming an if, RedundantParens
 rewrite.rules = [RedundantParens]
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.remove.blankGaps.max = 1000
 rewrite.scala3.optionalBraces.fewerBraces.span.max = 1000
-rewrite.scala3.optionalBraces.remove.includeOwners = [{regex = "Term.If"}]
+rewrite.scala3.optionalBraces.remove.owners.include = [{regex = "Term.If"}]
 ===
 list.map({ x =>
   val a = x
@@ -14768,12 +14785,12 @@ list.map { x =>
   val a = x
   a
 }
-<<< braced partial function arg in parens with includeOwners naming an if, RedundantBraces
+<<< braced partial function arg in parens with owners.include naming an if, RedundantBraces
 rewrite.rules = [RedundantBraces]
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.remove.blankGaps.max = 1000
 rewrite.scala3.optionalBraces.fewerBraces.span.max = 1000
-rewrite.scala3.optionalBraces.remove.includeOwners = [{regex = "Term.If"}]
+rewrite.scala3.optionalBraces.remove.owners.include = [{regex = "Term.If"}]
 ===
 list.map({
   case 1 => a
@@ -14784,12 +14801,12 @@ list.map {
   case 1 => a
   case _ => b
 }
-<<< braced lambda arg in parens with includeOwners naming an if, RedundantBraces
+<<< braced lambda arg in parens with owners.include naming an if, RedundantBraces
 rewrite.rules = [RedundantBraces]
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.remove.blankGaps.max = 1000
 rewrite.scala3.optionalBraces.fewerBraces.span.max = 1000
-rewrite.scala3.optionalBraces.remove.includeOwners = [{regex = "Term.If"}]
+rewrite.scala3.optionalBraces.remove.owners.include = [{regex = "Term.If"}]
 ===
 list.map({ x =>
   val a = x
@@ -14800,12 +14817,12 @@ list.map { x =>
   val a = x
   a
 }
-<<< braced lambda arg in parens with includeOwners naming an apply, RedundantParens
+<<< braced lambda arg in parens with owners.include naming an apply, RedundantParens
 rewrite.rules = [RedundantParens]
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.remove.blankGaps.max = 1000
 rewrite.scala3.optionalBraces.fewerBraces.span.max = 1000
-rewrite.scala3.optionalBraces.remove.includeOwners = [{regex = "Term.Apply"}]
+rewrite.scala3.optionalBraces.remove.owners.include = [{regex = "Term.Apply"}]
 ===
 list.map({ x =>
   val a = x
@@ -14815,12 +14832,12 @@ list.map({ x =>
 list.map: x =>
    val a = x
    a
-<<< braced lambda arg with includeOwners naming an if, RedundantParens
+<<< braced lambda arg with owners.include naming an if, RedundantParens
 rewrite.rules = [RedundantParens]
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.remove.blankGaps.max = 1000
 rewrite.scala3.optionalBraces.fewerBraces.span.max = 1000
-rewrite.scala3.optionalBraces.remove.includeOwners = [{regex = "Term.If"}]
+rewrite.scala3.optionalBraces.remove.owners.include = [{regex = "Term.If"}]
 ===
 list.map { x =>
   val a = x
@@ -14953,10 +14970,10 @@ def f(x: Int) =
 
     case 2 => b
   }
-<<< match as try body before catch, includeOwners naming the match
+<<< match as try body before catch, owners.include naming the match
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
-rewrite.scala3.optionalBraces.insert.includeOwners = [{regex = "Term.Match"}]
+rewrite.scala3.optionalBraces.insert.owners.include = [{regex = "Term.Match"}]
 ===
 def f =
   try x match
@@ -14973,10 +14990,10 @@ def f =
        case 2 => b
      }
   catch case _ => c
-<<< match in braces as try body before catch, includeOwners naming the match
+<<< match in braces as try body before catch, owners.include naming the match
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
-rewrite.scala3.optionalBraces.insert.includeOwners = [{regex = "Term.Match"}]
+rewrite.scala3.optionalBraces.insert.owners.include = [{regex = "Term.Match"}]
 ===
 def f =
   try x match {
@@ -15924,11 +15941,11 @@ do {
 
   log(x)
 }
-<<< if with parens and braces, convert and remove with excludeOwners naming an if
+<<< if with parens and braces, convert and remove with owners.exclude naming an if
 rewrite.scala3.convertToNewSyntax = true
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.remove.blankGaps.max = 1000
-rewrite.scala3.optionalBraces.remove.excludeOwners = [{regex = "Term.If"}]
+rewrite.scala3.optionalBraces.remove.owners.exclude = [{regex = "Term.If"}]
 ===
 if (c) {
   step(x)
@@ -15939,11 +15956,11 @@ if c then {
   step(x)
   log(x)
 }
-<<< if-then with braces, convert and remove with excludeOwners naming an if
+<<< if-then with braces, convert and remove with owners.exclude naming an if
 rewrite.scala3.convertToNewSyntax = true
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.remove.blankGaps.max = 1000
-rewrite.scala3.optionalBraces.remove.excludeOwners = [{regex = "Term.If"}]
+rewrite.scala3.optionalBraces.remove.owners.exclude = [{regex = "Term.If"}]
 ===
 if c then {
   step(x)
@@ -16003,11 +16020,11 @@ if f(c) then {
 
   log(x)
 }
-<<< while with parens and braces, convert and remove with excludeOwners naming a while
+<<< while with parens and braces, convert and remove with owners.exclude naming a while
 rewrite.scala3.convertToNewSyntax = true
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.remove.blankGaps.max = 1000
-rewrite.scala3.optionalBraces.remove.excludeOwners = [{regex = "Term.While"}]
+rewrite.scala3.optionalBraces.remove.owners.exclude = [{regex = "Term.While"}]
 ===
 while (c) {
   step(x)
@@ -16018,11 +16035,11 @@ while c do {
   step(x)
   log(x)
 }
-<<< while-do with braces, convert and remove with excludeOwners naming a while
+<<< while-do with braces, convert and remove with owners.exclude naming a while
 rewrite.scala3.convertToNewSyntax = true
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.remove.blankGaps.max = 1000
-rewrite.scala3.optionalBraces.remove.excludeOwners = [{regex = "Term.While"}]
+rewrite.scala3.optionalBraces.remove.owners.exclude = [{regex = "Term.While"}]
 ===
 while c do {
   step(x)
@@ -16033,11 +16050,11 @@ while c do {
   step(x)
   log(x)
 }
-<<< for with parens and braces, convert and remove with excludeOwners naming a for
+<<< for with parens and braces, convert and remove with owners.exclude naming a for
 rewrite.scala3.convertToNewSyntax = true
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.remove.blankGaps.max = 1000
-rewrite.scala3.optionalBraces.remove.excludeOwners = [{regex = "Term.For"}]
+rewrite.scala3.optionalBraces.remove.owners.exclude = [{regex = "Term.For"}]
 ===
 for (x <- xs) {
   step(x)
@@ -16048,11 +16065,11 @@ for x <- xs do {
   step(x)
   log(x)
 }
-<<< for-do with braces, convert and remove with excludeOwners naming a for
+<<< for-do with braces, convert and remove with owners.exclude naming a for
 rewrite.scala3.convertToNewSyntax = true
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.remove.blankGaps.max = 1000
-rewrite.scala3.optionalBraces.remove.excludeOwners = [{regex = "Term.For"}]
+rewrite.scala3.optionalBraces.remove.owners.exclude = [{regex = "Term.For"}]
 ===
 for x <- xs do {
   step(x)
@@ -16063,11 +16080,11 @@ for x <- xs do {
   step(x)
   log(x)
 }
-<<< for with braces, braced body, remove with excludeOwners naming a for, old syntax too
+<<< for with braces, braced body, remove with owners.exclude naming a for, old syntax too
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.oldSyntaxToo = true
 rewrite.scala3.optionalBraces.remove.blankGaps.max = 1000
-rewrite.scala3.optionalBraces.remove.excludeOwners = [{regex = "Term.For"}]
+rewrite.scala3.optionalBraces.remove.owners.exclude = [{regex = "Term.For"}]
 ===
 for {
   x <- xs
@@ -16082,11 +16099,11 @@ do {
   step(x)
   log(x)
 }
-<<< for-do with braces, braced body, remove with excludeOwners naming a for, old syntax too
+<<< for-do with braces, braced body, remove with owners.exclude naming a for, old syntax too
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.oldSyntaxToo = true
 rewrite.scala3.optionalBraces.remove.blankGaps.max = 1000
-rewrite.scala3.optionalBraces.remove.excludeOwners = [{regex = "Term.For"}]
+rewrite.scala3.optionalBraces.remove.owners.exclude = [{regex = "Term.For"}]
 ===
 for {
   x <- xs
@@ -16160,11 +16177,11 @@ if f(c) then {
     bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
   )
 }
-<<< if with parens around a call and braces, single stat, convert and remove with excludeOwners naming an if
+<<< if with parens around a call and braces, single stat, convert and remove with owners.exclude naming an if
 rewrite.scala3.convertToNewSyntax = true
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.remove.blankGaps.max = 1000
-rewrite.scala3.optionalBraces.remove.excludeOwners = [{regex = "Term.If"}]
+rewrite.scala3.optionalBraces.remove.owners.exclude = [{regex = "Term.If"}]
 ===
 if (f(c)) {
   step(x)
@@ -16214,7 +16231,7 @@ rewrite.rules = [PreferCurlyFors]
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.oldSyntaxToo = true
 rewrite.scala3.optionalBraces.remove.blankGaps.max = 1000
-rewrite.scala3.optionalBraces.remove.excludeOwners = [{regex = "Term.For"}]
+rewrite.scala3.optionalBraces.remove.owners.exclude = [{regex = "Term.For"}]
 ===
 for (x <- xs; y <- f(x)) {
   step(x, y)
@@ -16231,7 +16248,7 @@ rewrite.rules = [PreferCurlyFors]
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.oldSyntaxToo = true
 rewrite.scala3.optionalBraces.remove.blankGaps.max = 1000
-rewrite.scala3.optionalBraces.remove.excludeOwners = [{regex = "Term.For"}]
+rewrite.scala3.optionalBraces.remove.owners.exclude = [{regex = "Term.For"}]
 ===
 for (x <- xs; y <- ys) {
   step(x, y)
@@ -16250,7 +16267,7 @@ rewrite.rules = [PreferCurlyFors]
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.oldSyntaxToo = true
 rewrite.scala3.optionalBraces.remove.blankGaps.max = 1000
-rewrite.scala3.optionalBraces.remove.excludeOwners = [{regex = "Term.For"}]
+rewrite.scala3.optionalBraces.remove.owners.exclude = [{regex = "Term.For"}]
 ===
 for (x <- xs; y <- ys) {
   step(x, y)
@@ -16366,7 +16383,7 @@ runner.dialect = scala3
 rewrite.scala3.convertToNewSyntax = true
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.remove.blankGaps.max = 1000
-rewrite.scala3.optionalBraces.remove.excludeOwners = [{regex = "Term.If"}]
+rewrite.scala3.optionalBraces.remove.owners.exclude = [{regex = "Term.If"}]
 ===
 object a:
   if (c) x
@@ -16384,7 +16401,7 @@ runner.dialect = scala3
 rewrite.scala3.convertToNewSyntax = true
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.remove.blankGaps.max = 1000
-rewrite.scala3.optionalBraces.remove.excludeOwners = [{regex = "Term.If"}]
+rewrite.scala3.optionalBraces.remove.owners.exclude = [{regex = "Term.If"}]
 ===
 object a:
   if c then x
@@ -16402,7 +16419,7 @@ runner.dialect = scala3
 rewrite.scala3.convertToNewSyntax = true
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.remove.blankGaps.max = 1000
-rewrite.scala3.optionalBraces.remove.excludeOwners = [{regex = "Term.If"}]
+rewrite.scala3.optionalBraces.remove.owners.exclude = [{regex = "Term.If"}]
 ===
 object a:
   if (c)
@@ -16424,7 +16441,7 @@ runner.dialect = scala3
 rewrite.scala3.convertToNewSyntax = true
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.remove.blankGaps.max = 1000
-rewrite.scala3.optionalBraces.remove.excludeOwners = [{regex = "Term.If"}]
+rewrite.scala3.optionalBraces.remove.owners.exclude = [{regex = "Term.If"}]
 ===
 object a:
   if (c) {
@@ -16444,7 +16461,7 @@ runner.dialect = scala3
 rewrite.scala3.convertToNewSyntax = true
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.remove.blankGaps.max = 1000
-rewrite.scala3.optionalBraces.remove.excludeOwners = [{regex = "Term.If"}]
+rewrite.scala3.optionalBraces.remove.owners.exclude = [{regex = "Term.If"}]
 ===
 object a:
   if (c) {
@@ -16466,7 +16483,7 @@ runner.dialect = scala3
 rewrite.scala3.convertToNewSyntax = true
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.remove.blankGaps.max = 1000
-rewrite.scala3.optionalBraces.remove.excludeOwners = [{regex = "Term.If"}]
+rewrite.scala3.optionalBraces.remove.owners.exclude = [{regex = "Term.If"}]
 ===
 object a:
   if (c) x
@@ -16576,7 +16593,7 @@ runner.dialect = scala3
 rewrite.scala3.convertToNewSyntax = true
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.remove.blankGaps.max = 1000
-rewrite.scala3.optionalBraces.remove.excludeOwners = [{regex = "Term.If"}]
+rewrite.scala3.optionalBraces.remove.owners.exclude = [{regex = "Term.If"}]
 ===
 object a:
   if (a) x
@@ -16596,7 +16613,7 @@ runner.dialect = scala3
 rewrite.scala3.convertToNewSyntax = true
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.remove.blankGaps.max = 1000
-rewrite.scala3.optionalBraces.remove.excludeOwners = [{regex = "Term.If"}]
+rewrite.scala3.optionalBraces.remove.owners.exclude = [{regex = "Term.If"}]
 ===
 object a:
   if (a)
@@ -16618,7 +16635,7 @@ runner.dialect = scala3
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.oldSyntaxToo = true
 rewrite.scala3.optionalBraces.remove.blankGaps.max = 1000
-rewrite.scala3.optionalBraces.remove.excludeOwners = [{regex = "Term.If"}]
+rewrite.scala3.optionalBraces.remove.owners.exclude = [{regex = "Term.If"}]
 ===
 object a:
   if (c) x
@@ -16635,7 +16652,7 @@ runner.dialect = scala3
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.oldSyntaxToo = true
 rewrite.scala3.optionalBraces.remove.blankGaps.max = 1000
-rewrite.scala3.optionalBraces.remove.excludeOwners = [{regex = "Term.If"}]
+rewrite.scala3.optionalBraces.remove.owners.exclude = [{regex = "Term.If"}]
 ===
 object a:
   if (a) {
@@ -17280,10 +17297,10 @@ x match {
       case b => g
     }
 }
-<<< match as a case body, blank line between inner cases, insert with excludeOwners naming the match
+<<< match as a case body, blank line between inner cases, insert with owners.exclude naming the match
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
-rewrite.scala3.optionalBraces.insert.excludeOwners = [{regex = "Term.Match"}]
+rewrite.scala3.optionalBraces.insert.owners.exclude = [{regex = "Term.Match"}]
 ===
 x match
   case 1 =>
@@ -17351,10 +17368,10 @@ x match {
 
   case 4 => c
 }
-<<< match as a case body, insert with includeOwners naming the case
+<<< match as a case body, insert with owners.include naming the case
 rewrite.scala3.optionalBraces.enabled = true
 rewrite.scala3.optionalBraces.insert.blankGaps.min = 1
-rewrite.scala3.optionalBraces.insert.includeOwners = [{regex = "Case"}]
+rewrite.scala3.optionalBraces.insert.owners.include = [{regex = "Case"}]
 ===
 x match
   case 1 =>
