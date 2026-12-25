@@ -13,7 +13,12 @@ import scala.collection.mutable
 
 import metaconfig.ConfCodecEx
 
-case class RewriteCtx(style: ScalafmtConfig, input: Input, tree: Tree) {
+case class RewriteCtx(
+    style: ScalafmtConfig,
+    input: Input,
+    tree: Tree,
+    range: Set[Range],
+) {
 
   import RewriteCtx.*
 
@@ -125,12 +130,12 @@ object Rewrite {
 
   val default: Seq[Rewrite] = name2rewrite.values.toSeq
 
-  def apply(input: Input, style: ScalafmtConfig): String = {
+  def apply(input: Input, style: ScalafmtConfig, range: Set[Range]): String = {
     val rewrites = style.rewrite.rewriteFactoryRules
     if (rewrites.isEmpty) null
     else style.runner.parse(input) match {
       case Parsed.Success(ast) =>
-        val ctx = RewriteCtx(style, input, ast)
+        val ctx = RewriteCtx(style, input, ast, range)
         val rewriteSessions = {
           val arr = Array.newBuilder[RewriteSession]
           rewrites.foreach { x =>

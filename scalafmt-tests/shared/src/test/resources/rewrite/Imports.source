@@ -19082,12 +19082,8 @@ rewrite.imports {
 import a.b.Role._
 import a.b._
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,2 +1,2 @@
--import a.b.Role.*
- import a.b.*
-+import a.b.Role.*
+import a.b.*
+import a.b.Role.*
 <<< convertToNewSyntax, groups, sort ascii, a wildcard and a nested qualifier's wildcard, scala213
 runner.dialect = scala213
 rewrite.scala3.convertToNewSyntax = true
@@ -19137,12 +19133,8 @@ rewrite.imports {
 import a.b.Role.{given, _}
 import a.b._
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,2 +1,2 @@
--import a.b.Role.{given, *}
- import a.b.*
-+import a.b.Role.{given, *}
+import a.b.*
+import a.b.Role.{given, *}
 <<< convertToNewSyntax, groups, sort ascii, one wildcard in both syntaxes, scala3
 rewrite.scala3.convertToNewSyntax = true
 rewrite.imports {
@@ -19153,11 +19145,7 @@ rewrite.imports {
 import a.b._
 import a.b.*
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,2 +1,1 @@
- import a.b.*
--import a.b.*
+import a.b.*
 <<< convertToNewSyntax, fold, sort ascii, a wildcard and a nested qualifier's wildcard, scala212source3
 runner.dialect = scala212source3
 rewrite.scala3.convertToNewSyntax = true
@@ -19169,12 +19157,8 @@ rewrite.imports {
 import a.b.Role._
 import a.b._
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,2 +1,2 @@
--import a.b.Role.*
- import a.b.*
-+import a.b.Role.*
+import a.b.*
+import a.b.Role.*
 <<< convertToNewSyntax, sort ascii only, a wildcard and a nested qualifier's wildcard, scala212source3
 runner.dialect = scala212source3
 rewrite.scala3.convertToNewSyntax = true
@@ -19209,12 +19193,8 @@ rewrite.imports {
 import a.{b => z}
 import a.c
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,2 +1,2 @@
--import a.c
- import a.b as z
-+import a.c
+import a.b as z
+import a.c
 <<< convertToNewSyntax, unfold, sort ascii, a rename and a later name, scala212source3
 runner.dialect = scala212source3
 rewrite.scala3.convertToNewSyntax = true
@@ -19226,12 +19206,8 @@ rewrite.imports {
 import a.{b => z}
 import a.c
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,2 +1,2 @@
--import a.c
- import a.b as z
-+import a.c
+import a.b as z
+import a.c
 <<< convertToNewSyntax, groups, sort original, a rename and an earlier name, scala212source3
 runner.dialect = scala212source3
 rewrite.scala3.convertToNewSyntax = true
@@ -19243,12 +19219,8 @@ rewrite.imports {
 import a.{d => z}
 import a.c
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,2 +1,2 @@
--import a.d as z
- import a.c
-+import a.d as z
+import a.c
+import a.d as z
 <<< convertToNewSyntax, groups, sort ascii, a rename with a trailing comment and a later name, scala212source3
 runner.dialect = scala212source3
 rewrite.scala3.convertToNewSyntax = true
@@ -19260,12 +19232,8 @@ rewrite.imports {
 import a.{b => z} // c
 import a.c
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,2 +1,2 @@
--import a.c
- import a.b as z // c
-+import a.c
+import a.b as z // c
+import a.c
 <<< convertToNewSyntax, groups, sort ascii, a rename after a comment line in its braces and a later name, scala212source3
 runner.dialect = scala212source3
 rewrite.scala3.convertToNewSyntax = true
@@ -19280,15 +19248,9 @@ import a.{
 }
 import a.c
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,4 +1,3 @@
--import a.c
--import a.
- // c
--b as z
-+import a.b as z
-+import a.c
+// c
+import a.b as z
+import a.c
 <<< convertToNewSyntax, sort ascii only, a rename after a comment line in its braces and a later name, scala212source3
 runner.dialect = scala212source3
 rewrite.scala3.convertToNewSyntax = true
@@ -19300,14 +19262,9 @@ import a.{
 }
 import a.c
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,4 +1,3 @@
--import a.
- // c
--b as z
-+import a.b as z
- import a.c
+// c
+import a.b as z
+import a.c
 <<< convertToNewSyntax, sort ascii only, a rename with a trailing comment in its braces and a later name, scala212source3
 runner.dialect = scala212source3
 rewrite.scala3.convertToNewSyntax = true
@@ -19343,12 +19300,8 @@ rewrite.imports {
 import a.{b => z}
 import a.c
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,2 +1,2 @@
--import a.c
- import a.b as z
-+import a.c
+import a.b as z
+import a.c
 <<< convertToNewSyntax, sort ascii only, a rename with an aligned trailing comment and a later name, align.loose, scala212source3
 runner.dialect = scala212source3
 align.preset = more
@@ -19416,11 +19369,7 @@ rewrite.imports {
 import a.{b => z}
 import a.b as z
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,2 +1,1 @@
- import a.b as z
--import a.b as z
+import a.b as z
 <<< convertToNewSyntax, sort ascii only, a rename beside a later name, scala212source3
 runner.dialect = scala212source3
 rewrite.scala3.convertToNewSyntax = true
