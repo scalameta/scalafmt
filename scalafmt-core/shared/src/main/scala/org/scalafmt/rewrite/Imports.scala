@@ -215,7 +215,7 @@ object Imports extends RewriteFactory {
     private object NamedFirstOrdering extends Ordering[Importee] {
       override def compare(x: Importee, y: Importee): Int = {
         val cmp = Ordering.Boolean.compare(isNamed(y), isNamed(x))
-        if (cmp != 0) cmp else Ordering.Int.compare(x.pos.start, y.pos.start)
+        if (cmp != 0) cmp else SourceOrdering.compare(x, y)
       }
     }
 
@@ -443,14 +443,9 @@ object Imports extends RewriteFactory {
 
   private final def isConflictWithGiven(b: Importee): Boolean = isUnimport(b)
 
-  /** Returns the importers in the order of their earliest importee. */
-  private final def sortImporters[A](
-      importers: Iterable[A],
-  )(importees: A => Seq[Importee]): Seq[A] = {
-    val seq = importers.toSeq
-    if (seq.lengthCompare(1) <= 0) seq
-    else seq.map(x => (importees(x).foldLeft(Int.MaxValue)(_ min _.pos.start), x))
-      .sortBy(_._1).map(_._2)
+  private object SourceOrdering extends Ordering[Tree] {
+    override def compare(x: Tree, y: Tree): Int = Ordering.Int
+      .compare(x.begOffset, y.begOffset)
   }
 
   private val clauseHasGiven = (x: Clause) => x.hasGiven
@@ -469,6 +464,11 @@ object Imports extends RewriteFactory {
     def hasGiven: Boolean = obj.exists(isAGiven)
     def hasGivenAll: Boolean = obj.exists(isGivenAll)
     def hasRename: Boolean = obj.exists(isARename)
+
+    /** The importee that starts first in the source; there must be one. */
+    def earliest: Tree = obj.foldLeft(obj.head)((res, x) =>
+      if (x.begOffset < res.begOffset) x else res,
+    )
 
     /** Whether the importer is a wildcard unit: it has a wildcard and renames
       * or unimports that limit the wildcard.
@@ -1321,7 +1321,9 @@ object Imports extends RewriteFactory {
         expand(parts(idx), buf)
         idx += 1
       }
-      buf.result()
+      val res = buf.result()
+      if (res.lengthCompare(1) <= 0) res
+      else res.sortBy(_.importees.earliest)(SourceOrdering)
     }
 
     /** Appends to `dst` each importee as an importer of its own, except those
@@ -1409,13 +1411,15 @@ object Imports extends RewriteFactory {
         importers: List[Importer],
         seen: StatementKeys,
     ): Unit = {
-      val clauses = removeRedundant(importers)
-      sortImporters(getSelectorsToWrite(clauses, group))(_.importees)
-        .foreach(group.add(kw, ref, _, seen))
+      var rest = getSelectorsToWrite(removeRedundant(importers), group)
+      while (rest.nonEmpty) {
+        group.add(kw, ref, rest.head, seen)
+        rest = rest.tail
+      }
     }
 
-    /** Returns the selectors to write for the importees left after removal. It
-      * may change `clauses`.
+    /** Returns the selectors to write for the importees left after removal, in
+      * the order to add them to the group. It may change `clauses`.
       */
     protected def getSelectorsToWrite(
         clauses: Clauses,
@@ -1428,7 +1432,9 @@ object Imports extends RewriteFactory {
           x.groupingOrdering
         case _ => null
       }
-      pack(clauses, sorting)
+      val res = pack(clauses, sorting)
+      if ((sorting eq null) || res.lengthCompare(1) <= 0) res
+      else res.sortBy(_.importees.earliest)(SourceOrdering)
     }
 
     /** Appends to `dst` the importer, or its parts if it holds two importees of
@@ -1495,7 +1501,8 @@ object Imports extends RewriteFactory {
       }
       if (null ne sorting) items.map(getSelectors).sortBy(_.raw)(sorting)
         .foreach(x => place(x.importees, x))
-      else sortImporters(items)(identity).foreach(place(_, null)) // no selectors yet
+      // no selectors yet
+      else items.sortBy(_.earliest)(SourceOrdering).foreach(place(_, null))
       // duplicates keep the earliest
       List.tabulate(packed.length) { i =>
         val selectors = selectorsOf(i)
