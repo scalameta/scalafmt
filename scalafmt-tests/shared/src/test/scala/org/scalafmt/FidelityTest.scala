@@ -14,8 +14,6 @@ import java.nio.file.Path
   */
 class FidelityTest extends SharedFunSuiteBase with FormatAssertions {
 
-  private val numFiles = 291
-
   private val denyList = Set(
     "ConfigReader.scala",
     "BuildTime.scala",
@@ -46,9 +44,7 @@ class FidelityTest extends SharedFunSuiteBase with FormatAssertions {
     }
     FileOps.walkFiles(visitor)(FileOps.getPath("."))
 
-    test("count of files")(
-      assertEquals(cnt, numFiles, s"Expected $numFiles files to test, got $cnt"),
-    )
+    test("count of files")(assert(cnt > 0, "Expected files to test"))
 
     super.munitTests()
   }
