@@ -19,6 +19,12 @@ object TokenOps {
     */
   type TokenHash = Long
 
+  val isHSpace = (t: T) => t.is[T.HSpace]
+  val isTrivia = (t: T) => t.is[T.Trivia]
+  val isHTrivia = (t: T) => t.is[T.HTrivia]
+  val isComment = (t: T) => t.is[T.Comment]
+  val isWhitespace = (t: T) => t.is[T.Whitespace]
+
   /** Custom hash code for token.
     *
     * The default hashCode is slow because it prevents conflicts between tokens
