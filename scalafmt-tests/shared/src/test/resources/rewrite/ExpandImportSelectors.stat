@@ -138,8 +138,6 @@ import zio.prelude.{<=>, ` => `}
 >>>
 import zio.prelude.<=>
 import zio.prelude.` => `
-import zio.prelude.<=>
-import zio.prelude.` => `
 <<< #3275 1
 runner.parser = source
 ===
