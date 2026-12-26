@@ -18952,6 +18952,7 @@ object X {
 }
 >>>
 object X {
+  // c
   import a.b
 }
 <<< sort ascii only, a name after two comment lines in its braces, in an object, scala213
@@ -18967,6 +18968,8 @@ object X {
 }
 >>>
 object X {
+  // x
+  // y
   import a.b
 }
 <<< sort ascii only, a name after a column-0 comment line in its braces, in an object, scala213
@@ -18981,6 +18984,7 @@ object X {
 }
 >>>
 object X {
+  //    c,
   import a.b
 }
 <<< sort ascii only, a name after a comment line and a column-0 comment line in its braces, in an object, scala213
@@ -18996,6 +19000,8 @@ object X {
 }
 >>>
 object X {
+  // x
+//    c,
   import a.b
 }
 <<< sort ascii only, two importers, each a name after a comment line in its braces, in an object, scala213
@@ -19013,6 +19019,8 @@ object X {
 }
 >>>
 object X {
+  // c
+  // f
   import a.b, d.e
 }
 <<< sort ascii only, a name with a trailing comment in its braces, then another importer, scala213
@@ -19023,6 +19031,7 @@ import a.{
   b // c
 }, d.e
 >>>
+// c
 import a.b, d.e
 <<< sort ascii only, a name with a trailing comment in its braces, scala213
 runner.dialect = scala213
@@ -19032,7 +19041,7 @@ import a.{
   b // c
 }
 >>>
-import a.b
+import a.b // c
 <<< sort ascii only, a name with a trailing comment, scala213
 runner.dialect = scala213
 rewrite.imports.sort = ascii
@@ -19051,7 +19060,7 @@ import a.{
 }
 import aaa.d // e
 >>>
-import a.b
+import a.b   // c
 import aaa.d // e
 <<< removeRedundantSelectors only, a name and a wildcard with a trailing comment in braces, scala3
 rewrite.imports.removeRedundantSelectors = true
@@ -19061,4 +19070,4 @@ import a.{
   * // c
 }
 >>>
-import a.*
+import a.* // c

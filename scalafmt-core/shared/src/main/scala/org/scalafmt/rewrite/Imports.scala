@@ -1441,14 +1441,23 @@ object Imports extends RewriteFactory {
     ): Unit = {
       val sb = new StringBuilder()
       val patchBuilder = new mutable.ArrayBuffer[TokenPatch]
+      val commentsAbove = new mutable.ArrayBuffer[T]
 
       stats.flatten.foreach { t =>
         patchBuilder.clear()
+        commentsAbove.clear()
         t.importers.foreach { importer =>
           val selectors =
             getSelectors(filterImportees(importer), needRaw = false)
+          import selectors.{commentAfter, commentsBefore}
+          commentsAbove ++= commentsBefore
           sb.clear()
           sb.append(getRef(importer)).append(selectors.pretty)
+          // leave a comment after the importer in place
+          if ((commentAfter ne null) && commentAfter.end < importer.pos.end)
+            if (endsLine(TreeOps.lastTokenOrNull(importer))) sb
+              .append(spacesBefore(commentAfter)).append(commentAfter.text)
+            else commentsAbove += commentAfter
           val tokens = importer.tokens
           // replace the first token
           patchBuilder += TokenPatch.Replace(tokens(0), sb.result())
@@ -1459,9 +1468,27 @@ object Imports extends RewriteFactory {
             idx += 1
           }
         }
+        if (commentsAbove.nonEmpty) {
+          val head = TreeOps.headTokenOrNull(t)
+          val indent = getIndent(head)
+          sb.clear()
+          var idx = 0
+          while (idx < commentsAbove.length) {
+            sb.appendCommentLine(commentsAbove(idx), indent)
+            idx += 1
+          }
+          patchBuilder += TokenPatch.AddLeft(head, sb.result(), keepTok = true)
+        }
         ctx.addPatchSet(patchBuilder)
       }
     }
+
+    private def endsLine(tok: T): Boolean = ctx.tokenTraverser
+      .findAtOrAfter(ctx.getIndex(tok) + 1) {
+        case _: T.AtEOL | _: T.EOF => MaybeBool.True
+        case _: T.HSpace => MaybeBool.Maybe
+        case _ => MaybeBool.False
+      } ne null
   }
 
   private def getRef(importer: Importer): String = {
