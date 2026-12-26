@@ -20,6 +20,16 @@ class FormatTests
   lazy val onlyManual = !onlyUnit && ManualTests.tests.exists(_.only.isDefined)
   lazy val onlyOne = tests.exists(_.only.isDefined)
 
+  private val heatmapDir = FileOps.getPath("target")
+  private val writeHeatmap = !sys.env.contains("CI") &&
+    PlatformFileOps.isDirectory(heatmapDir)
+  // runs of other platforms and versions share the directory
+  private val heatmapTemp = {
+    import PlatformCompat.*
+    val platform = if (isJS) "js" else if (isJVM) "jvm" else "native"
+    heatmapDir.resolve(s"heatmap-$platform-${Versions.scala}.tmp")
+  }
+
   private val noAnsiDiffOptions = diffOptions.withForceAnsi(Some(false))
 
   private val FactoriesKeepingTree: Set[FormatTokensRewrite.RuleFactory] =
@@ -104,7 +114,10 @@ class FormatTests
       assertEquals(showCR(obtained), showCR(t.expected))
       assertVisits(debug, t.stateVisits, debug2Opt, t.stateVisits2)
     }
-    debugResults += saveResult(t, obtained, debug)
+    if (writeHeatmap) TestPlatformCompat.appendFile(
+      heatmapTemp,
+      Report.heatmapResult(saveResult(t, obtained, debug)),
+    )
     if (resultEither.isLeft) {
       assertObtained
       return
@@ -170,15 +183,18 @@ class FormatTests
 
   def testShouldRun(t: DiffTest): Boolean = !onlyOne || t.only.isDefined
 
+  override def beforeAll(): Unit = if (writeHeatmap) PlatformFileOps
+    .writeFile(heatmapTemp, Report.heatmapHeader)
+
   override def afterAll(): Unit = {
+    if (writeHeatmap) {
+      TestPlatformCompat.appendFile(heatmapTemp, Report.heatmapFooter)
+      PlatformFileOps.move(heatmapTemp, heatmapDir.resolve("index.html"))
+    }
     val explored = Debug.explored.get()
     logger.debug(s"Total explored: $explored")
     if (!onlyUnit && !onlyManual)
       assertEquals(explored, 3546160, "total explored")
-    if (!sys.env.contains("CI")) PlatformFileOps.writeFileAsync(
-      FileOps.getPath("target", "index.html"),
-      Report.heatmap(debugResults.result()),
-    )
   }
 
 }
