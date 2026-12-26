@@ -59,6 +59,17 @@ case class RewriteCtx(
 
   def addPatchSet(ps: TokenPatch*): Unit = addPatchSet(ps)
 
+  /** Removes the tokens from `beg` until `end`. */
+  def removeTokens(beg: Int, end: Int)(implicit
+      builder: Rewrite.PatchBuilder,
+  ): Unit = {
+    var idx = beg
+    while (idx < end) {
+      builder += TokenPatch.Remove(tokens(idx))
+      idx += 1
+    }
+  }
+
   // end is inclusive
   def removeLFToAvoidEmptyLine(beg: Int, end: Int)(implicit
       builder: Rewrite.PatchBuilder,

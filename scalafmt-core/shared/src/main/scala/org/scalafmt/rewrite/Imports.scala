@@ -68,6 +68,8 @@ object Imports extends RewriteFactory {
       .oneOf(full, none, tail)
   }
 
+  class TokenRange(val beg: T, val end: T)
+
   override def hasChanged(v1: RewriteSettings, v2: RewriteSettings): Boolean =
     v1.imports ne v2.imports
 
@@ -1144,10 +1146,10 @@ object Imports extends RewriteFactory {
         processEachGroup(stats)
       else processAllGroups(stats)
 
-    private def getTokenRange(x: Seq[ImportExportStat]): (T, T) = {
+    private def getTokenRange(x: Seq[ImportExportStat]): TokenRange = {
       val headTok = TreeOps.headTokenOrNull(x.head)
       val lastTok = TreeOps.lastTokenOrNull(x.last)
-      (
+      new TokenRange(
         getCommentsBefore(headTok).headOption.getOrElse(headTok),
         getCommentAfter(lastTok) ?? lastTok,
       )
@@ -1175,21 +1177,20 @@ object Imports extends RewriteFactory {
 
     private def processTokenRanges(
         importString: String,
-        tokenRanges: (T, T)*,
+        tokenRanges: TokenRange*,
     ): Unit = {
       implicit val patchBuilder = Seq.newBuilder[TokenPatch]
 
       // replace the first token
-      val first = tokenRanges.head._1
+      val first = tokenRanges.head.beg
       patchBuilder += TokenPatch.Replace(first, importString)
 
       // remove all tokens except first
-      val tokens = ctx.tokens.view
-      tokenRanges.foreach { case (beg, end) =>
-        val begIdx = ctx.tokenTraverser.getIndex(beg)
-        val endIdx = ctx.tokenTraverser.getIndex(end)
-        tokens.slice(if (beg eq first) begIdx + 1 else begIdx, endIdx + 1)
-          .foreach(patchBuilder += TokenPatch.Remove(_))
+      tokenRanges.foreach { rng =>
+        val begIdx = ctx.tokenTraverser.getIndex(rng.beg)
+        val endIdx = ctx.tokenTraverser.getIndex(rng.end)
+        ctx
+          .removeTokens(if (rng.beg eq first) begIdx + 1 else begIdx, endIdx + 1)
         ctx.removeLFToAvoidEmptyLine(begIdx, endIdx)
       }
       ctx.addPatchSet(patchBuilder.result())
