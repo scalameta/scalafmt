@@ -1,6 +1,8 @@
 package org.scalafmt
 package config
 
+import org.scalafmt.rewrite.Imports
+
 import metaconfig.{Conf, Configured}
 
 class ScalafmtConfigTest extends SharedFunSuiteBase {
@@ -467,6 +469,27 @@ class ScalafmtConfigTest extends SharedFunSuiteBase {
       config.getConfigFor("/a/x.scala").get.runner.ignoreWarnings,
       Seq(FailureKind.parse),
     )
+  }
+
+  Seq(
+    ("none", Imports.RemoveRedundantSelectors.none, "none"),
+    ("false", Imports.RemoveRedundantSelectors.none, "none"),
+    ("all", Imports.RemoveRedundantSelectors.all, "all"),
+    ("true", Imports.RemoveRedundantSelectors.all, "all"),
+    ("some", Imports.RemoveRedundantSelectors.some, "some"),
+  ).foreach { case (value, decoded, printed) =>
+    test(s"rewrite.imports.removeRedundantSelectors = $value") {
+      val conf = s"rewrite.imports.removeRedundantSelectors = $value"
+      val imports = ScalafmtConfig.fromHoconString(conf).get.rewrite.imports
+      assertEquals(imports.removeRedundantSelectors, decoded)
+      Imports.Settings.codec.write(imports) match {
+        case x: Conf.Obj => assertEquals(
+            x.field("removeRedundantSelectors"),
+            Some(Conf.Str(printed)),
+          )
+        case x => fail(s"expected an object: $x")
+      }
+    }
   }
 
 }

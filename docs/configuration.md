@@ -4460,6 +4460,23 @@ selectors which are identical to another or are superseded by an appropriate
 wildcard. This deduplication will only happen at the statement level unless
 [groups](#imports-groups) or [selectors](#imports-selectors) are enabled.
 
+It takes the following values (since v3.12.0; it was a boolean before):
+
+- `none` (default; was: `false`): disabled
+- `all` (was: `true`): removes all such selectors, including a name that a
+  wildcard imports, as in `import a.{b, *}`; choose this value unless your code
+  needs `some`
+- `some`: like `all`, but keeps such a name if it is in the right place (see
+  below); choose this value if you import the same name from two places, as in
+  `import a.{b, *}` and `import c.*` if `c` also has a `b`
+
+If you need to preserve an explicitly imported name even when a wildcard might cover it,
+and shield it from `removeRedundantSelectors`, use `some`, and here's where to put it, depending on the value
+of [selectors](#imports-selectors):
+
+- `fold` or `keep`: within the same braces as the wildcard, as in `import a.{b, *}`
+- `unfold`: in an import without the wildcard, as in `import a.b`
+
 Regardless of this setting, the rule will de-duplicate identical import statements.
 
 Example with statement-level dedup:
@@ -4484,10 +4501,10 @@ rewrite.rules = [Imports]
 rewrite.imports.selectors = unfold
 rewrite.imports.removeRedundantSelectors = true
 ---
-// will dedup all
+// will dedup all unfolded
 import foo.{bar, baz}
 import foo.bar
-import foo.{baz => qux, given A, _}
+import foo.{baz => qux, given A, xyzzy, _}
 import foo.given
 ```
 
@@ -4508,6 +4525,20 @@ import foo2.{bar, baz}
 import foo2.bar
 import foo2.{baz => qux, given A, _}
 import foo2.given
+```
+
+Example with a name to keep:
+
+```scala mdoc:scalafmt
+runner.dialect = scala3
+rewrite.rules = [Imports]
+rewrite.imports.selectors = fold
+rewrite.imports.removeRedundantSelectors = some
+---
+// will keep `bar` but not `baz`
+import foo.{bar, *}
+import foo.baz
+import qux.*
 ```
 
 ### Trailing commas

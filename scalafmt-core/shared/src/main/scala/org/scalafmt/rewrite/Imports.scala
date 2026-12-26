@@ -22,7 +22,8 @@ object Imports extends RewriteFactory {
       selectors: Option[Newlines.SourceHints] = None,
       contiguousGroups: ContiguousGroups = ContiguousGroups.only,
       private val groups: Seq[Seq[String]] = Nil,
-      removeRedundantSelectors: Boolean = false,
+      removeRedundantSelectors: RemoveRedundantSelectors =
+        RemoveRedundantSelectors.none,
       sortCatchallGroup: SortCatchallGroup = SortCatchallGroup.tail,
   ) {
     private lazy val regex = groups.zipWithIndex
@@ -67,6 +68,18 @@ object Imports extends RewriteFactory {
 
     implicit val codec: ConfCodecEx[SortCatchallGroup] = ConfCodecEx
       .oneOf(full, none, tail)
+  }
+
+  sealed abstract class RemoveRedundantSelectors
+  object RemoveRedundantSelectors {
+    case object all extends RemoveRedundantSelectors
+    case object none extends RemoveRedundantSelectors
+    case object some extends RemoveRedundantSelectors
+
+    implicit val codec: ConfCodecEx[RemoveRedundantSelectors] = ConfCodecEx
+      .oneOfCustom[RemoveRedundantSelectors](all, none, some) {
+        case Conf.Bool(flag) => Conf.nameOfCond(flag, all, none)
+      }
   }
 
   class TokenRange(val beg: T, val end: T) {
@@ -127,7 +140,9 @@ object Imports extends RewriteFactory {
         else if (sortAscii) Sort.ascii
         else if (sortOriginal) Sort.original
         else if (selectorsIn.contains(Newlines.fold)) Sort.fold
-        else if (obj.imports.removeRedundantSelectors) Sort.fold
+        else if (
+          obj.imports.removeRedundantSelectors ne RemoveRedundantSelectors.none
+        ) Sort.fold
         else Sort.none
       Configured.Ok(obj.copy(
         rules = Imports +: nonImportRules,
@@ -575,7 +590,8 @@ object Imports extends RewriteFactory {
   private abstract class Base(implicit ctx: RewriteCtx) extends RewriteSession {
 
     protected val settings = ctx.style.rewrite.imports
-    protected val removing = settings.removeRedundantSelectors
+    protected val removing = settings.removeRedundantSelectors ne
+      RemoveRedundantSelectors.none
     // we need `SelectorsText.raw` only to sort importers
     private val needRaw = settings.sort.isInstanceOf[Sort.SortBase]
 
