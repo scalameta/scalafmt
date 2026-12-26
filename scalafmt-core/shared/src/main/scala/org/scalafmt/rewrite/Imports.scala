@@ -633,10 +633,17 @@ object Imports extends RewriteFactory {
         importString: String,
         tokenRanges: TokenRange*,
     ): Unit = {
+      val rng = tokenRanges.head
+      val first = rng.beg
+      // the text includes the line end after the range
+      val isInSource = tokenRanges.lengthCompare(1) == 0 &&
+        importString.length == rng.end.end - first.start + eol.length &&
+        first.input.text.startsWith(importString, first.start)
+      if (isInSource) return
+
       implicit val patchBuilder = Seq.newBuilder[TokenPatch]
 
       // replace the first token
-      val first = tokenRanges.head.beg
       patchBuilder += TokenPatch.Replace(first, importString)
 
       // remove all tokens except first
