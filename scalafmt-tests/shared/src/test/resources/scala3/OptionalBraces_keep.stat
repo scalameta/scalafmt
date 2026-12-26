@@ -20364,3 +20364,2014 @@ object a:
       if (a)
          (if (b) c())
       else d()
+<<< body in parentheses, break after paren
+object a:
+  def f(c: Boolean): Unit =
+    if c then (
+      foo(bar)
+    )
+    else (
+      baz(qux)
+    )
+    if (c) (
+      foo(bar)
+    ) else (
+      baz(qux)
+    )
+    while c do (
+      foo(bar)
+    )
+    while (c) (
+      foo(bar)
+    )
+    for x <- xs do (
+      foo(x)
+    )
+    for (x <- xs) (
+      foo(x)
+    )
+    for {
+      x <- xs
+    } (
+      foo(x)
+    )
+    foo(bar)
+>>>
+object a:
+   def f(c: Boolean): Unit =
+      if c then
+         (
+           foo(bar)
+         )
+      else
+         (
+           baz(qux)
+         )
+      if (c) (
+        foo(bar)
+      ) else (
+        baz(qux)
+      )
+      while c do
+         (
+           foo(bar)
+         )
+      while (c) (
+        foo(bar)
+      )
+      for x <- xs do
+         (
+           foo(x)
+         )
+      for (x <- xs) (
+        foo(x)
+      )
+      for {
+        x <- xs
+      } (
+        foo(x)
+      )
+      foo(bar)
+<<< body in parentheses, break after paren, try and finally
+object a:
+  def f(c: Boolean): Unit =
+    try (
+      foo(bar)
+    )
+    finally (
+      baz(qux)
+    )
+    try (
+      foo(bar)
+    )
+    catch case e: E => h(e)
+    finally (
+      baz(qux)
+    )
+    foo(bar)
+>>>
+object a:
+   def f(c: Boolean): Unit =
+      try (
+          foo(bar)
+        )
+      finally (
+          baz(qux)
+        )
+      try
+         (
+           foo(bar)
+         )
+      catch case e: E => h(e)
+      finally
+         (
+           baz(qux)
+         )
+      foo(bar)
+<<< body in parentheses, break after paren, newlines.keywordAfterCurly = unfoldMultiline
+newlines.keywordAfterCurly = unfoldMultiline
+===
+object a:
+  def f(c: Boolean): Unit =
+    try (
+      foo(bar)
+    ) catch {
+      case e: E => h(e)
+    }
+    finally baz()
+>>>
+object a:
+   def f(c: Boolean): Unit =
+     try (
+         foo(bar)
+       ) catch {
+       case e: E => h(e)
+     }
+     finally baz()
+<<< body in parentheses, break after paren, closing paren after the content
+object a:
+  def f(c: Boolean): Unit =
+    if c then (
+      foo(bar)) else (
+      baz(qux))
+    try (
+      foo(bar)) finally h
+>>>
+object a:
+   def f(c: Boolean): Unit =
+      if c then
+         (
+           foo(bar)
+         ) else
+         (
+           baz(qux)
+         )
+      try (
+          foo(bar)
+        ) finally h
+<<< body in parentheses, break after paren, closing paren after the content, danglingParentheses.preset = false
+danglingParentheses.preset = false
+===
+object a:
+  def f(c: Boolean): Unit =
+    if c then (
+      foo(bar)) else (
+      baz(qux))
+    try (
+      foo(bar)) finally h
+>>>
+object a:
+   def f(c: Boolean): Unit =
+      if c then
+         (
+           foo(bar)) else
+         (
+           baz(qux))
+      try (
+          foo(bar)) finally h
+<<< body in parentheses, break after paren, tuple and lambda
+object a:
+  def f(c: Boolean): Unit =
+    if c then (
+      a, b) else (
+      c, d)
+    if c then (
+      x => foo(x)) else (
+      x => bar(x))
+>>>
+object a:
+   def f(c: Boolean): Unit =
+      if c then
+         (
+           a,
+           b
+         ) else
+         (
+           c,
+           d
+         )
+      if c then
+         (
+             x => foo(x)
+         ) else
+         (
+             x => bar(x)
+         )
+<<< body in parentheses, break after paren, tuple and lambda, align.openParenTupleSite = true
+align.openParenTupleSite = true
+===
+object a:
+  def f(c: Boolean): Unit =
+    if c then (
+      a, b) else (
+      c, d)
+    if c then (
+      x => foo(x)) else (
+      x => bar(x))
+>>>
+object a:
+   def f(c: Boolean): Unit =
+      if c then (a, b) else (c, d)
+      if c then
+         (
+             x => foo(x)
+         ) else
+         (
+             x => bar(x)
+         )
+<<< body in parentheses, break after paren, tuple and lambda, align.openParenCallSite = true
+align.openParenCallSite = true
+===
+object a:
+  def f(c: Boolean): Unit =
+    if c then (
+      a, b) else (
+      c, d)
+    if c then (
+      x => foo(x)) else (
+      x => bar(x))
+>>>
+object a:
+   def f(c: Boolean): Unit =
+      if c then (a, b) else (c, d)
+      if c then
+         (
+             x => foo(x)
+         ) else
+         (
+             x => bar(x)
+         )
+<<< body in parentheses, break after paren, tuple and lambda, binPack.callSite = always
+binPack.callSite = always
+===
+object a:
+  def f(c: Boolean): Unit =
+    if c then (
+      a, b) else (
+      c, d)
+    if c then (
+      x => foo(x)) else (
+      x => bar(x))
+>>>
+object a:
+   def f(c: Boolean): Unit =
+      if c then
+         (
+           a,
+           b
+         ) else
+         (
+           c,
+           d
+         )
+      if c then
+         (
+             x => foo(x)
+         ) else
+         (
+             x => bar(x)
+         )
+<<< body in parentheses, break after paren, tuple and lambda, binPack.defnSite = always
+binPack.defnSite = always
+===
+object a:
+  def f(c: Boolean): Unit =
+    if c then (
+      a, b) else (
+      c, d)
+    if c then (
+      x => foo(x)) else (
+      x => bar(x))
+>>>
+object a:
+   def f(c: Boolean): Unit =
+      if c then
+         (
+           a,
+           b
+         ) else
+         (
+           c,
+           d
+         )
+      if c then
+         (
+             x => foo(x)
+         ) else
+         (
+             x => bar(x)
+         )
+<<< body in parentheses, break after paren, tuple and lambda, danglingParentheses.preset = false
+danglingParentheses.preset = false
+===
+object a:
+  def f(c: Boolean): Unit =
+    if c then (
+      a, b) else (
+      c, d)
+    if c then (
+      x => foo(x)) else (
+      x => bar(x))
+>>>
+object a:
+   def f(c: Boolean): Unit =
+      if c then
+         (
+           a,
+           b) else
+         (
+           c,
+           d)
+      if c then
+         (
+             x => foo(x)) else
+         (
+             x => bar(x))
+<<< body in parentheses, break after paren, infix, match, if, try, select chain and throw
+object a:
+  def f(c: Boolean): Unit =
+    if c then (
+      foo &&
+      bar
+    ) else (
+      x match
+        case 1 => a
+        case _ => b
+    )
+    if c then (
+      if d then a() else b()
+    ) else (
+      try a()
+      finally b()
+    )
+    if c then (
+      foo.bar(baz)
+        .qux(quux)
+    ) else (
+      throw new Exception(foo)
+    )
+>>>
+object a:
+   def f(c: Boolean): Unit =
+      if c then
+         (
+           foo &&
+           bar
+         ) else
+         (
+           x match
+              case 1 => a
+              case _ => b
+         )
+      if c then
+         (
+           if d then a() else b()
+         )
+      else
+         (
+           try a()
+           finally b()
+         )
+      if c then
+         (
+           foo.bar(baz)
+             .qux(quux)
+         ) else
+         (
+           throw new Exception(foo)
+         )
+<<< body in parentheses, break after paren, infix, match, if, try, select chain and throw, indent.infix
+indent.infix = [{ exemptScope = [] }]
+===
+object a:
+  def f(c: Boolean): Unit =
+    if c then (
+      foo &&
+      bar
+    ) else (
+      x match
+        case 1 => a
+        case _ => b
+    )
+    if c then (
+      if d then a() else b()
+    ) else (
+      try a()
+      finally b()
+    )
+    if c then (
+      foo.bar(baz)
+        .qux(quux)
+    ) else (
+      throw new Exception(foo)
+    )
+>>>
+object a:
+   def f(c: Boolean): Unit =
+      if c then
+         (
+           foo &&
+           bar
+         ) else
+         (
+           x match
+              case 1 => a
+              case _ => b
+         )
+      if c then
+         (
+           if d then a() else b()
+         )
+      else
+         (
+           try a()
+           finally b()
+         )
+      if c then
+         (
+           foo.bar(baz)
+             .qux(quux)
+         ) else
+         (
+           throw new Exception(foo)
+         )
+<<< body in parentheses, break after paren, infix, match, if, try, select chain and throw, indent.contCtrlKeywords
+indent.contCtrlKeywords.include = [{ regex = ".*" }]
+===
+object a:
+  def f(c: Boolean): Unit =
+    if c then (
+      foo &&
+      bar
+    ) else (
+      x match
+        case 1 => a
+        case _ => b
+    )
+    if c then (
+      if d then a() else b()
+    ) else (
+      try a()
+      finally b()
+    )
+    if c then (
+      foo.bar(baz)
+        .qux(quux)
+    ) else (
+      throw new Exception(foo)
+    )
+>>>
+object a:
+   def f(c: Boolean): Unit =
+      if c then
+         (
+           foo &&
+           bar
+         ) else
+         (
+           x match
+              case 1 => a
+              case _ => b
+         )
+      if c then
+         (
+           if d then a() else b()
+         )
+      else
+         (
+           try a()
+           finally b()
+         )
+      if c then
+         (
+           foo.bar(baz)
+             .qux(quux)
+         ) else
+         (
+           throw new Exception(foo)
+         )
+<<< body in parentheses, break after paren, in an argument, a lambda and a case
+object a:
+  def f(c: Boolean): Unit =
+    foo(
+      if c then (
+        a(b)
+      ) else (
+        b(c)
+      )
+    )
+    xs.map { x =>
+      try (
+        a(x)
+      )
+      finally (
+        b(x)
+      )
+    }
+    x match
+      case 1 =>
+        if c then (
+          a(b)
+        ) else d
+>>>
+object a:
+   def f(c: Boolean): Unit =
+      foo(
+        if c then
+           (
+             a(b)
+           ) else
+           (
+             b(c)
+           )
+      )
+      xs.map { x =>
+        try (
+            a(x)
+          )
+        finally (
+            b(x)
+          )
+      }
+      x match
+         case 1 =>
+           if c then
+              (
+                a(b)
+              ) else d
+<<< body in parentheses, comments around the paren
+object a:
+  def f(c: Boolean): Unit =
+    if c then /* c1 */ (
+      foo(bar)
+    ) else ( // c2
+      baz(qux)
+    )
+    if (someLongCondition(node.left, node.right, node.parent)) /* c3 */ (first(node), second(node)) else other
+>>>
+object a:
+   def f(c: Boolean): Unit =
+      if c then
+         /* c1 */ (
+           foo(bar)
+         ) else
+         ( // c2
+           baz(qux)
+         )
+      if (someLongCondition(node.left, node.right, node.parent)) /* c3 */
+        (first(node), second(node)) else other
+<<< body in parentheses, content after paren, paren below keyword, block in braces and condition
+object a:
+  def f(c: Boolean): Unit =
+    if c then (try a()
+    finally b())
+    if c then (foo &&
+      bar) else (a ||
+      b) && d
+    if c then
+      (
+        foo(bar)
+      )
+    else
+      (a, b).foo
+    if c then (
+      { foo(bar)
+        baz }
+    )
+    if (a) { b } else if (
+      c
+    ) { d }
+>>>
+object a:
+   def f(c: Boolean): Unit =
+      if c then
+         (try a()
+         finally b())
+      if c then
+         (foo &&
+         bar) else
+         (a ||
+           b) && d
+      if c then
+         (
+           foo(bar)
+         )
+      else
+         (a, b).foo
+      if c then
+         ({
+           foo(bar)
+           baz
+         })
+      if (a) { b } else if (c) { d }
+<<< long tuple in parentheses, no break after paren, try and finally
+object a:
+  def f(c: Boolean): Unit =
+    try (someFunction(argumentNumberOne, argumentNumberTwo, three33),
+      someFunction(argumentNumberOne, argumentNumberTwo, three33))
+    finally (someFunction(argumentNumberOne, argumentNumberTwo, three33),
+      someFunction(argumentNumberOne, argumentNumberTwo, three33))
+>>>
+object a:
+   def f(c: Boolean): Unit =
+     try (
+         someFunction(argumentNumberOne, argumentNumberTwo, three33),
+         someFunction(argumentNumberOne, argumentNumberTwo, three33)
+       )
+     finally (
+         someFunction(argumentNumberOne, argumentNumberTwo, three33),
+         someFunction(argumentNumberOne, argumentNumberTwo, three33)
+       )
+<<< long tuple in parentheses, no break after paren, try and finally, binPack.callSite = always
+binPack.callSite = always
+===
+object a:
+  def f(c: Boolean): Unit =
+    try (someFunction(argumentNumberOne, argumentNumberTwo, three33),
+      someFunction(argumentNumberOne, argumentNumberTwo, three33))
+    finally (someFunction(argumentNumberOne, argumentNumberTwo, three33),
+      someFunction(argumentNumberOne, argumentNumberTwo, three33))
+>>>
+object a:
+   def f(c: Boolean): Unit =
+     try (someFunction(argumentNumberOne, argumentNumberTwo, three33),
+         someFunction(argumentNumberOne, argumentNumberTwo, three33))
+     finally (someFunction(argumentNumberOne, argumentNumberTwo, three33),
+         someFunction(argumentNumberOne, argumentNumberTwo, three33))
+<<< unit literal split across lines after its keyword
+object a:
+  def f(c: Boolean): Unit =
+    if c then (
+    ) else (
+    )
+    while c do (
+    )
+    if (c) (
+    )
+    h(
+    )
+    x match
+      case 1 => (
+      )
+>>>
+object a:
+   def f(c: Boolean): Unit =
+      if c then
+         (
+         ) else
+         (
+         )
+      while c do
+         (
+         )
+      if (c)
+        (
+        )
+      h(
+      )
+      x match
+         case 1 =>
+           (
+           )
+<<< unit literal split across lines after its keyword, try and finally
+lineEndings = unix
+===
+object a:
+  def f(c: Boolean): Unit =
+    try (
+    ) finally (
+    )
+>>>
+test does not parse: [dialect scala3] `outdent` expected but `finally` found
+     try
+       (
+       ) finally
+         ^
+       (
+       )
+====== full result: ======
+object a:
+   def f(c: Boolean): Unit =
+     try
+       (
+       ) finally
+       (
+       )
+<<< unit literal split across lines below its keyword
+object a:
+  def f(c: Boolean): Unit =
+    if c then
+      (
+      )
+    else
+      (
+      )
+    while c do
+      (
+      )
+    try
+      (
+      )
+    finally
+      (
+      )
+    if (c)
+      (
+      )
+    else
+      (
+      )
+>>>
+object a:
+   def f(c: Boolean): Unit =
+      if c then
+         (
+         )
+      else
+         (
+         )
+      while c do
+         (
+         )
+      try
+        (
+        )
+      finally
+        (
+        )
+      if (c)
+        (
+        )
+      else
+        (
+        )
+<<< nested if in parentheses, by depth and inner else
+object a:
+  def f(c: Boolean): Unit =
+    if a then (if b then c()) else d()
+    if a then (if b then c() else if e then g()) else d()
+    if a then if b then (if c then d()) else e() else g()
+    if a then
+      if b then c()
+    else d()
+    if a then c() else (
+      if b then d()
+    )
+>>>
+object a:
+   def f(c: Boolean): Unit =
+      if a then
+         (if b then c())
+      else d()
+      if a then
+         (if b then c() else if e then g())
+      else d()
+      if a then
+         if b then
+            (if c then d())
+         else e()
+      else g()
+      if a then
+         if b then c()
+      else d()
+      if a then c()
+      else (
+        if b then d()
+      )
+<<< body in parentheses, break after paren, newlines.beforeBody = keep
+newlines.beforeBody = keep
+===
+object a:
+  def f(c: Boolean): Unit =
+    if c then (
+      foo(bar)
+    )
+    else (
+      baz(qux)
+    )
+    if (c) (
+      foo(bar)
+    ) else (
+      baz(qux)
+    )
+    while c do (
+      foo(bar)
+    )
+    while (c) (
+      foo(bar)
+    )
+    for x <- xs do (
+      foo(x)
+    )
+    for (x <- xs) (
+      foo(x)
+    )
+    for {
+      x <- xs
+    } (
+      foo(x)
+    )
+    foo(bar)
+>>>
+object a:
+   def f(c: Boolean): Unit =
+      if c then
+         (
+           foo(bar)
+         )
+      else
+         (
+           baz(qux)
+         )
+      if (c) (
+        foo(bar)
+      ) else (
+        baz(qux)
+      )
+      while c do
+         (
+           foo(bar)
+         )
+      while (c) (
+        foo(bar)
+      )
+      for x <- xs do
+         (
+           foo(x)
+         )
+      for (x <- xs) (
+        foo(x)
+      )
+      for {
+        x <- xs
+      } (
+        foo(x)
+      )
+      foo(bar)
+<<< body in parentheses, break after paren, try and finally, newlines.beforeBody = keep
+newlines.beforeBody = keep
+===
+object a:
+  def f(c: Boolean): Unit =
+    try (
+      foo(bar)
+    )
+    finally (
+      baz(qux)
+    )
+    try (
+      foo(bar)
+    )
+    catch case e: E => h(e)
+    finally (
+      baz(qux)
+    )
+    foo(bar)
+>>>
+object a:
+   def f(c: Boolean): Unit =
+      try (
+          foo(bar)
+        )
+      finally (
+          baz(qux)
+        )
+      try
+         (
+           foo(bar)
+         )
+      catch case e: E => h(e)
+      finally
+         (
+           baz(qux)
+         )
+      foo(bar)
+<<< body in parentheses, break after paren, newlines.beforeBody = fold
+newlines.beforeBody = fold
+===
+object a:
+  def f(c: Boolean): Unit =
+    if c then (
+      foo(bar)
+    )
+    else (
+      baz(qux)
+    )
+    if (c) (
+      foo(bar)
+    ) else (
+      baz(qux)
+    )
+    while c do (
+      foo(bar)
+    )
+    while (c) (
+      foo(bar)
+    )
+    for x <- xs do (
+      foo(x)
+    )
+    for (x <- xs) (
+      foo(x)
+    )
+    for {
+      x <- xs
+    } (
+      foo(x)
+    )
+    foo(bar)
+>>>
+object a:
+   def f(c: Boolean): Unit =
+      if c then
+         (
+           foo(bar)
+         )
+      else
+         (
+           baz(qux)
+         )
+      if (c) (
+        foo(bar)
+      ) else (
+        baz(qux)
+      )
+      while c do
+         (
+           foo(bar)
+         )
+      while (c) (
+        foo(bar)
+      )
+      for x <- xs do
+         (
+           foo(x)
+         )
+      for (x <- xs) (
+        foo(x)
+      )
+      for {
+        x <- xs
+      } (
+        foo(x)
+      )
+      foo(bar)
+<<< body in parentheses, break after paren, try and finally, newlines.beforeBody = fold
+newlines.beforeBody = fold
+===
+object a:
+  def f(c: Boolean): Unit =
+    try (
+      foo(bar)
+    )
+    finally (
+      baz(qux)
+    )
+    try (
+      foo(bar)
+    )
+    catch case e: E => h(e)
+    finally (
+      baz(qux)
+    )
+    foo(bar)
+>>>
+object a:
+   def f(c: Boolean): Unit =
+      try (
+          foo(bar)
+        )
+      finally (
+          baz(qux)
+        )
+      try
+         (
+           foo(bar)
+         )
+      catch case e: E => h(e)
+      finally
+         (
+           baz(qux)
+         )
+      foo(bar)
+<<< body in parentheses, break after paren, newlines.beforeBody = unfold
+newlines.beforeBody = unfold
+===
+object a:
+  def f(c: Boolean): Unit =
+    if c then (
+      foo(bar)
+    )
+    else (
+      baz(qux)
+    )
+    if (c) (
+      foo(bar)
+    ) else (
+      baz(qux)
+    )
+    while c do (
+      foo(bar)
+    )
+    while (c) (
+      foo(bar)
+    )
+    for x <- xs do (
+      foo(x)
+    )
+    for (x <- xs) (
+      foo(x)
+    )
+    foo(bar)
+>>>
+object a:
+   def f(c: Boolean): Unit =
+      if c then
+         (
+           foo(bar)
+         )
+      else
+         (
+           baz(qux)
+         )
+      if (c)
+        (
+          foo(bar)
+        ) else
+        (
+          baz(qux)
+        )
+      while c do
+         (
+           foo(bar)
+         )
+      while (c)
+        (
+          foo(bar)
+        )
+      for x <- xs do
+         (
+           foo(x)
+         )
+      for (x <- xs)
+        (
+          foo(x)
+        )
+      foo(bar)
+<<< body in parentheses, break after paren, try and finally, newlines.beforeBody = unfold
+newlines.beforeBody = unfold
+===
+object a:
+  def f(c: Boolean): Unit =
+    try (
+      foo(bar)
+    )
+    catch case e: E => h(e)
+    finally (
+      baz(qux)
+    )
+    foo(bar)
+>>>
+object a:
+   def f(c: Boolean): Unit =
+      try
+         (
+           foo(bar)
+         )
+      catch
+         case e: E =>
+           h(e)
+      finally
+         (
+           baz(qux)
+         )
+      foo(bar)
+<<< body in parentheses, break after paren, newlines.beforeBody = unfoldMultiline
+newlines.beforeBody = unfoldMultiline
+===
+object a:
+  def f(c: Boolean): Unit =
+    if c then (
+      foo(bar)
+    )
+    else (
+      baz(qux)
+    )
+    if (c) (
+      foo(bar)
+    ) else (
+      baz(qux)
+    )
+    while c do (
+      foo(bar)
+    )
+    while (c) (
+      foo(bar)
+    )
+    for x <- xs do (
+      foo(x)
+    )
+    for (x <- xs) (
+      foo(x)
+    )
+    for {
+      x <- xs
+    } (
+      foo(x)
+    )
+    foo(bar)
+>>>
+object a:
+   def f(c: Boolean): Unit =
+      if c then
+         (
+           foo(bar)
+         )
+      else
+         (
+           baz(qux)
+         )
+      if (c) (
+        foo(bar)
+      ) else (
+        baz(qux)
+      )
+      while c do
+         (
+           foo(bar)
+         )
+      while (c) (
+        foo(bar)
+      )
+      for x <- xs do
+         (
+           foo(x)
+         )
+      for (x <- xs) (
+        foo(x)
+      )
+      for {
+        x <- xs
+      } (
+        foo(x)
+      )
+      foo(bar)
+<<< body in parentheses, break after paren, try and finally, newlines.beforeBody = unfoldMultiline
+newlines.beforeBody = unfoldMultiline
+===
+object a:
+  def f(c: Boolean): Unit =
+    try (
+      foo(bar)
+    )
+    finally (
+      baz(qux)
+    )
+    try (
+      foo(bar)
+    )
+    catch case e: E => h(e)
+    finally (
+      baz(qux)
+    )
+    foo(bar)
+>>>
+object a:
+   def f(c: Boolean): Unit =
+      try (
+        foo(bar)
+      )
+      finally (
+        baz(qux)
+      )
+      try
+         (
+           foo(bar)
+         )
+      catch case e: E => h(e)
+      finally
+         (
+           baz(qux)
+         )
+      foo(bar)
+<<< body in parentheses, break after paren, rewrite.scala3.convertToNewSyntax = true
+rewrite.scala3.convertToNewSyntax = true
+===
+object a:
+  def f(c: Boolean): Unit =
+    if c then (
+      foo(bar)
+    )
+    else (
+      baz(qux)
+    )
+    if (c) (
+      foo(bar)
+    ) else (
+      baz(qux)
+    )
+    while c do (
+      foo(bar)
+    )
+    while (c) (
+      foo(bar)
+    )
+    for x <- xs do (
+      foo(x)
+    )
+    for (x <- xs) (
+      foo(x)
+    )
+    for {
+      x <- xs
+    } (
+      foo(x)
+    )
+    foo(bar)
+>>>
+object a:
+   def f(c: Boolean): Unit =
+      if c then
+         (
+           foo(bar)
+         )
+      else
+         (
+           baz(qux)
+         )
+      if c then
+         (
+           foo(bar)
+         ) else
+         (
+           baz(qux)
+         )
+      while c do
+         (
+           foo(bar)
+         )
+      while c do
+         (
+           foo(bar)
+         )
+      for x <- xs do
+         (
+           foo(x)
+         )
+      for x <- xs do
+         (
+           foo(x)
+         )
+      for {
+        x <- xs
+      } (
+        foo(x)
+      )
+      foo(bar)
+<<< body in parentheses, break after paren, try and finally, rewrite.scala3.convertToNewSyntax = true
+rewrite.scala3.convertToNewSyntax = true
+===
+object a:
+  def f(c: Boolean): Unit =
+    try (
+      foo(bar)
+    )
+    finally (
+      baz(qux)
+    )
+    try (
+      foo(bar)
+    )
+    catch case e: E => h(e)
+    finally (
+      baz(qux)
+    )
+    foo(bar)
+>>>
+object a:
+   def f(c: Boolean): Unit =
+      try (
+          foo(bar)
+        )
+      finally (
+          baz(qux)
+        )
+      try
+         (
+           foo(bar)
+         )
+      catch case e: E => h(e)
+      finally
+         (
+           baz(qux)
+         )
+      foo(bar)
+<<< body in parentheses, break after paren, rewrite.rules = [RedundantParens]
+rewrite.rules = [RedundantParens]
+===
+object a:
+  def f(c: Boolean): Unit =
+    if c then (
+      foo(bar)
+    )
+    else (
+      baz(qux)
+    )
+    if (c) (
+      foo(bar)
+    ) else (
+      baz(qux)
+    )
+    while c do (
+      foo(bar)
+    )
+    while (c) (
+      foo(bar)
+    )
+    for x <- xs do (
+      foo(x)
+    )
+    for (x <- xs) (
+      foo(x)
+    )
+    for {
+      x <- xs
+    } (
+      foo(x)
+    )
+    foo(bar)
+>>>
+object a:
+   def f(c: Boolean): Unit =
+      if c then
+         foo(bar)
+      else
+         baz(qux)
+      if (c)
+        foo(bar)
+      else
+        baz(qux)
+      while c do
+         foo(bar)
+      while (c)
+        foo(bar)
+      for x <- xs do
+         foo(x)
+      for (x <- xs)
+        foo(x)
+      for {
+        x <- xs
+      }
+        foo(x)
+      foo(bar)
+<<< body in parentheses, break after paren, try and finally, rewrite.rules = [RedundantParens]
+rewrite.rules = [RedundantParens]
+===
+object a:
+  def f(c: Boolean): Unit =
+    try (
+      foo(bar)
+    )
+    finally (
+      baz(qux)
+    )
+    try (
+      foo(bar)
+    )
+    catch case e: E => h(e)
+    finally (
+      baz(qux)
+    )
+    foo(bar)
+>>>
+object a:
+   def f(c: Boolean): Unit =
+      try
+        foo(bar)
+      finally
+        baz(qux)
+      try
+         foo(bar)
+      catch case e: E => h(e)
+      finally
+         baz(qux)
+      foo(bar)
+<<< body in parentheses, break after paren, runner.dialect = scala213
+runner.dialect = scala213
+===
+object a {
+  def f(c: Boolean): Unit = {
+    if (c) (
+      foo(bar)
+    ) else (
+      baz(qux)
+    )
+    while (c) (
+      foo(bar)
+    )
+    for (x <- xs) (
+      foo(x)
+    )
+    for {
+      x <- xs
+    } (
+      foo(x)
+    )
+    foo(bar)
+  }
+}
+>>>
+object a {
+  def f(c: Boolean): Unit = {
+    if (c) (
+      foo(bar)
+    ) else (
+      baz(qux)
+    )
+    while (c) (
+      foo(bar)
+    )
+    for (x <- xs) (
+      foo(x)
+    )
+    for {
+      x <- xs
+    } (
+      foo(x)
+    )
+    foo(bar)
+  }
+}
+<<< body in parentheses, break after paren, try and finally, runner.dialect = scala213
+runner.dialect = scala213
+===
+object a {
+  def f(c: Boolean): Unit = {
+    try (
+      foo(bar)
+    )
+    finally (
+      baz(qux)
+    )
+    foo(bar)
+  }
+}
+>>>
+object a {
+  def f(c: Boolean): Unit = {
+    try (
+        foo(bar)
+      )
+    finally (
+        baz(qux)
+      )
+    foo(bar)
+  }
+}
+<<< curried call in parentheses, break after paren, if
+object a:
+  def f(c: Boolean): Unit =
+    if (c) (
+      someFunction(argumentNumberOne, argumentNumberTwo)(argumentNumberThree, argumentNumberFour)(five)
+    )
+>>>
+object a:
+   def f(c: Boolean): Unit =
+     if (c) (
+       someFunction(
+         argumentNumberOne,
+         argumentNumberTwo
+       )(argumentNumberThree, argumentNumberFour)(five)
+     )
+<<< tuple of calls in parentheses, break after paren, if
+object a:
+  def f(c: Boolean): (Int, Int) =
+    if (c) (
+      someFunction(argumentNumberOne, argumentNumberTwo, argumentNumberThree),
+      otherFunction(argumentNumberFour, argumentNumberFive, argumentNumberSix)
+    ) else other
+>>>
+object a:
+   def f(c: Boolean): (Int, Int) =
+     if (c) (
+       someFunction(argumentNumberOne, argumentNumberTwo, argumentNumberThree),
+       otherFunction(argumentNumberFour, argumentNumberFive, argumentNumberSix)
+     ) else other
+<<< placeholder function and throw in parentheses, break after paren
+object a:
+  def f(c: Boolean): Int => Int =
+    if c then (
+      _ + 1) else (
+      throw e)
+>>>
+object a:
+   def f(c: Boolean): Int => Int =
+     if c then
+        (
+          _ + 1
+        ) else
+        (
+          throw e
+        )
+<<< body in parentheses, break after paren, do while
+object a:
+  def f(c: Boolean): Unit =
+    do (
+      foo(bar)
+    ) while (c)
+>>>
+object a:
+   def f(c: Boolean): Unit =
+     do
+        (
+          foo(bar)
+        )
+     while (c)
+<<< long tuple in parentheses, no break after paren, try and finally, newlines.beforeBody = keep
+newlines.beforeBody = keep
+===
+object a:
+  def f(c: Boolean): Unit =
+    try (someFunction(argumentNumberOne, argumentNumberTwo, three33),
+      someFunction(argumentNumberOne, argumentNumberTwo, three33))
+    finally (someFunction(argumentNumberOne, argumentNumberTwo, three33),
+      someFunction(argumentNumberOne, argumentNumberTwo, three33))
+>>>
+object a:
+   def f(c: Boolean): Unit =
+     try (
+         someFunction(argumentNumberOne, argumentNumberTwo, three33),
+         someFunction(argumentNumberOne, argumentNumberTwo, three33)
+       )
+     finally (
+         someFunction(argumentNumberOne, argumentNumberTwo, three33),
+         someFunction(argumentNumberOne, argumentNumberTwo, three33)
+       )
+<<< long tuple in parentheses, no break after paren, try and finally, comment before the paren
+object a:
+  def f(c: Boolean): Unit =
+    try /* c */ (someFunction(argumentNumberOne, argumentNumberTwo, three33),
+      someFunction(argumentNumberOne, argumentNumberTwo, three33))
+    finally /* c */ (someFunction(argumentNumberOne, argumentNumberTwo, three33),
+      someFunction(argumentNumberOne, argumentNumberTwo, three33))
+>>>
+object a:
+   def f(c: Boolean): Unit =
+     try /* c */ (
+         someFunction(argumentNumberOne, argumentNumberTwo, three33),
+         someFunction(argumentNumberOne, argumentNumberTwo, three33)
+       )
+     finally /* c */ (
+         someFunction(argumentNumberOne, argumentNumberTwo, three33),
+         someFunction(argumentNumberOne, argumentNumberTwo, three33)
+       )
+<<< long lambda in parentheses, no break after paren, try and finally
+object a:
+  def f(c: Boolean): Unit =
+    try (x => someFunction(argumentNumberOne, argumentNumberTwo, argumentNumber3, x))
+    finally (x => someFunction(argumentNumberOne, argumentNumberTwo, argumentNumber3, x))
+>>>
+object a:
+   def f(c: Boolean): Unit =
+     try (x =>
+         someFunction(argumentNumberOne, argumentNumberTwo, argumentNumber3, x))
+     finally (x =>
+         someFunction(argumentNumberOne, argumentNumberTwo, argumentNumber3, x))
+<<< long tuple in parentheses, no break after paren, if, while and for
+object a:
+  def f(c: Boolean): Unit =
+    if (c) (someFunction(argumentNumberOne, argumentNumberTwo)(argumentNumberThree, argumentNumberFour)(five),
+      otherFunction(argumentNumberFour, argumentNumberFive, argumentNumberSix)) else (someFunction(argumentNumberOne, argumentNumberTwo)(argumentNumberThree, argumentNumberFour)(five),
+      otherFunction(argumentNumberFour, argumentNumberFive, argumentNumberSix))
+    while (c) (someFunction(argumentNumberOne, argumentNumberTwo)(argumentNumberThree, argumentNumberFour)(five),
+      otherFunction(argumentNumberFour, argumentNumberFive, argumentNumberSix))
+    for (x <- xs) (someFunction(argumentNumberOne, argumentNumberTwo)(argumentNumberThree, argumentNumberFour)(five),
+      otherFunction(argumentNumberFour, argumentNumberFive, argumentNumberSix))
+>>>
+object a:
+   def f(c: Boolean): Unit =
+      if (c) (
+        someFunction(
+          argumentNumberOne,
+          argumentNumberTwo
+        )(argumentNumberThree, argumentNumberFour)(five),
+        otherFunction(argumentNumberFour, argumentNumberFive, argumentNumberSix)
+      ) else (
+        someFunction(
+          argumentNumberOne,
+          argumentNumberTwo
+        )(argumentNumberThree, argumentNumberFour)(five),
+        otherFunction(argumentNumberFour, argumentNumberFive, argumentNumberSix)
+      )
+      while (c) (
+        someFunction(
+          argumentNumberOne,
+          argumentNumberTwo
+        )(argumentNumberThree, argumentNumberFour)(five),
+        otherFunction(argumentNumberFour, argumentNumberFive, argumentNumberSix)
+      )
+      for (x <- xs) (
+        someFunction(
+          argumentNumberOne,
+          argumentNumberTwo
+        )(argumentNumberThree, argumentNumberFour)(five),
+        otherFunction(argumentNumberFour, argumentNumberFive, argumentNumberSix)
+      )
+<<< long tuple in parentheses, no break after paren, try and finally, newlines.beforeBody = fold
+newlines.beforeBody = fold
+===
+object a:
+  def f(c: Boolean): Unit =
+    try (someFunction(argumentNumberOne, argumentNumberTwo, three33),
+      someFunction(argumentNumberOne, argumentNumberTwo, three33))
+    finally (someFunction(argumentNumberOne, argumentNumberTwo, three33),
+      someFunction(argumentNumberOne, argumentNumberTwo, three33))
+>>>
+object a:
+   def f(c: Boolean): Unit =
+     try (
+         someFunction(argumentNumberOne, argumentNumberTwo, three33),
+         someFunction(argumentNumberOne, argumentNumberTwo, three33)
+       )
+     finally (
+         someFunction(argumentNumberOne, argumentNumberTwo, three33),
+         someFunction(argumentNumberOne, argumentNumberTwo, three33)
+       )
+<<< nested if in parentheses, rewrite.rules = [RedundantParens]
+rewrite.rules = [RedundantParens]
+===
+object a:
+  def f(c: Boolean): Unit =
+    if a then (if b then c()) else d()
+    if (a) (if (b) c()) else d()
+>>>
+object a:
+   def f(c: Boolean): Unit =
+      if a then
+         (if b then c())
+      else d()
+      if (a)
+         (if (b) c())
+      else d()
+<<< body in parentheses, comments on their own lines
+object a:
+  def f(c: Boolean): Unit =
+    if c then (
+      // c1
+      foo(bar)
+    ) else (
+      baz(qux)
+      // c2
+    )
+    if (c) (
+      // c1
+      foo(bar)
+    ) else (
+      baz(qux)
+      // c2
+    )
+>>>
+object a:
+   def f(c: Boolean): Unit =
+      if c then
+         (
+           // c1
+           foo(bar)
+         ) else
+         (
+           baz(qux)
+           // c2
+         )
+      if (c) (
+        // c1
+        foo(bar)
+      ) else (
+        baz(qux)
+        // c2
+      )
+<<< body in parentheses, comments on their own lines, try and finally
+object a:
+  def f(c: Boolean): Unit =
+    try (
+      // c1
+      foo(bar)
+    ) finally (
+      baz(qux)
+      // c2
+    )
+>>>
+object a:
+   def f(c: Boolean): Unit =
+     try (
+         // c1
+         foo(bar)
+       ) finally (
+         baz(qux)
+         // c2
+       )
+<<< body in parentheses, comments around the paren, try and finally
+object a:
+  def f(c: Boolean): Unit =
+    try /* c1 */ (
+      foo(bar)
+    ) finally ( // c2
+      baz(qux)
+    )
+>>>
+object a:
+   def f(c: Boolean): Unit =
+     try /* c1 */ (
+         foo(bar)
+       ) finally ( // c2
+         baz(qux)
+       )
+<<< body in parentheses, break after paren, yield
+object a:
+  def f1 =
+    for x <- xs yield (
+      foo(x))
+  def f2 =
+    for (x <- xs) yield (
+      foo(x)
+    )
+  def f3 =
+    for x <- xs yield (
+      foo(x), bar(x))
+  def f4 =
+    for x <- xs yield ( // c
+      foo(x))
+>>>
+object a:
+   def f1 =
+     for x <- xs
+     yield (
+       foo(x)
+     )
+   def f2 =
+     for (x <- xs) yield (
+       foo(x)
+     )
+   def f3 =
+     for x <- xs
+     yield (
+       foo(x),
+       bar(x)
+     )
+   def f4 =
+     for x <- xs
+     yield ( // c
+       foo(x)
+     )
+<<< unit literal split across lines after yield
+object a:
+  def f1 =
+    for x <- xs yield (
+    )
+  def f2 =
+    for (x <- xs) yield (
+    )
+>>>
+object a:
+   def f1 =
+     for x <- xs
+     yield (
+     )
+   def f2 =
+     for (x <- xs) yield (
+     )
+<<< body in parentheses, break after paren, yield, newlines.avoidAfterYield = false
+newlines.avoidAfterYield = false
+===
+object a:
+  def f1 =
+    for x <- xs yield (
+      foo(x))
+  def f2 =
+    for (x <- xs) yield (
+      foo(x)
+    )
+  def f3 =
+    for x <- xs yield (
+      foo(x), bar(x))
+  def f4 =
+    for x <- xs yield /* c1 */ ( // c2
+      foo(x))
+  def f5 =
+    for x <- xs yield
+      (
+        foo(x)
+      )
+>>>
+object a:
+   def f1 =
+     for x <- xs
+     yield
+       (
+         foo(x)
+       )
+   def f2 =
+     for (x <- xs) yield
+       (
+         foo(x)
+       )
+   def f3 =
+     for x <- xs
+     yield
+       (
+         foo(x),
+         bar(x)
+       )
+   def f4 =
+     for x <- xs
+     yield
+       /* c1 */ ( // c2
+         foo(x)
+       )
+   def f5 =
+     for x <- xs
+     yield
+       (
+         foo(x)
+       )
+<<< body in parentheses, break after paren, yield, by enumerators and body
+object a:
+  def f1 =
+    for {
+      x <- xs
+      y <- ys
+    } yield (
+      foo(x, y))
+  def f2 =
+    for {
+      x <- xs
+      y <- ys
+    } yield (
+    )
+  def f3 =
+    for x <- xs yield (
+      foo(x) && bar(x))
+  def f4 =
+    for x <- xs yield (
+      x match
+        case 1 => foo(x)
+        case _ => bar(x)
+    )
+  def f5 =
+    for x <- xs yield (
+      if x then foo(x) else bar(x))
+  def f6 =
+    for x <- xs yield (
+      for y <- x yield y)
+>>>
+object a:
+   def f1 =
+     for {
+       x <- xs
+       y <- ys
+     } yield (
+       foo(x, y)
+     )
+   def f2 =
+     for {
+       x <- xs
+       y <- ys
+     } yield (
+     )
+   def f3 =
+     for x <- xs
+     yield (
+       foo(x) && bar(x)
+     )
+   def f4 =
+     for x <- xs
+     yield (
+       x match
+          case 1 => foo(x)
+          case _ => bar(x)
+     )
+   def f5 =
+     for x <- xs
+     yield (
+       if x then foo(x) else bar(x)
+     )
+   def f6 =
+     for x <- xs
+     yield (
+       for y <- x yield y
+     )
+<<< body in parentheses, break after paren, yield, by enumerators and body, newlines.avoidAfterYield = false
+newlines.avoidAfterYield = false
+===
+object a:
+  def f1 =
+    for {
+      x <- xs
+      y <- ys
+    } yield (
+      foo(x, y))
+  def f2 =
+    for {
+      x <- xs
+      y <- ys
+    } yield (
+    )
+  def f3 =
+    for x <- xs yield (
+      foo(x) && bar(x))
+  def f4 =
+    for x <- xs yield (
+      x match
+        case 1 => foo(x)
+        case _ => bar(x)
+    )
+  def f5 =
+    for x <- xs yield (
+      if x then foo(x) else bar(x))
+  def f6 =
+    for x <- xs yield (
+      for y <- x yield y)
+>>>
+object a:
+   def f1 =
+     for {
+       x <- xs
+       y <- ys
+     } yield
+       (
+         foo(x, y)
+       )
+   def f2 =
+     for {
+       x <- xs
+       y <- ys
+     } yield
+       (
+       )
+   def f3 =
+     for x <- xs
+     yield
+       (
+         foo(x) && bar(x)
+       )
+   def f4 =
+     for x <- xs
+     yield
+       (
+         x match
+            case 1 => foo(x)
+            case _ => bar(x)
+       )
+   def f5 =
+     for x <- xs
+     yield
+       (
+         if x then foo(x) else bar(x)
+       )
+   def f6 =
+     for x <- xs
+     yield
+       (
+         for y <- x yield y
+       )
+<<< body in parentheses, break after paren, assignment and lambda
+object a:
+  def f1: Unit =
+    x = (
+      foo(bar))
+    x = (
+    )
+  def f2 =
+    foo(x = (
+      foo(bar)))
+  def f3 =
+    foo(x => (
+      foo(bar)))
+  def f4 =
+    foo(x => (
+    ))
+>>>
+object a:
+   def f1: Unit =
+      x = (
+        foo(bar)
+      )
+      x =
+        (
+        )
+   def f2 =
+     foo(x =
+       (
+         foo(bar)
+       )
+     )
+   def f3 =
+     foo(x =>
+       (
+         foo(bar)
+       )
+     )
+   def f4 =
+     foo(x =>
+       (
+       )
+     )
