@@ -820,7 +820,7 @@ object Imports extends RewriteFactory {
       */
     protected def writesEachImporter: Boolean
 
-    protected val groups = Array.fill(settings.numGroups + 1)(new Grouping)
+    private val groups = Array.fill(settings.numGroups + 1)(new Grouping)
 
     private val folding = removing ||
       (ctx.style.importSelectorsRewrite eq Newlines.fold)
@@ -828,6 +828,11 @@ object Imports extends RewriteFactory {
     /** Each element has the comments after one importer. */
     private val tailComments = mutable.ListBuffer.empty[List[T]]
     private val partialComments = mutable.ListBuffer.empty[List[T]]
+
+    protected final def getGroupSort(group: Grouping): SortCatchallGroup =
+      if (group ne groups.last) SortCatchallGroup.full
+      else if (settings.numGroups == 0) SortCatchallGroup.full
+      else settings.sortCatchallGroup
 
     /** Returns the importees of each importer, without duplicates and without
       * those that other importers make redundant. An importer that keeps none
@@ -1195,24 +1200,18 @@ object Imports extends RewriteFactory {
         case _ =>
       }
 
-      val groupsIterator = groupEntries.iterator
-      def sortGroup(entries: GroupingEntries): GroupingEntries = {
-        val sortCatchallGroup =
-          if (groupsIterator.hasNext || settings.numGroups == 0)
-            SortCatchallGroup.full
-          else settings.sortCatchallGroup
-        sortCatchallGroup match {
-          case SortCatchallGroup.none => entries
-          case SortCatchallGroup.full => settings.sort.sortGrouping(entries)
-          case SortCatchallGroup.tail => settings.sort.sortGroupingTail(entries)
-        }
-      }
-
-      groupsIterator.foreach { entries =>
+      idx = 0
+      while (idx < groups.length) {
+        val entries = groupEntries(idx)
         if (entries.nonEmpty) {
           if (sb.nonEmpty) sb.appendNL
           // sort and add empty line in all groups
-          var sorted = sortGroup(entries)
+          var sorted = getGroupSort(groups(idx)) match {
+            case SortCatchallGroup.none => entries
+            case SortCatchallGroup.full => settings.sort.sortGrouping(entries)
+            case SortCatchallGroup.tail => settings.sort
+                .sortGroupingTail(entries)
+          }
           while (sorted.nonEmpty) {
             val entry = sorted.head
             sorted = sorted.tail
@@ -1232,6 +1231,7 @@ object Imports extends RewriteFactory {
               .appendCommentsAfter(trailingComments).appendNL
           }
         }
+        idx += 1
       }
       sb.result()
     }
@@ -1427,8 +1427,7 @@ object Imports extends RewriteFactory {
     ): List[SelectorsText] = {
       val sorting = settings.sort match {
         case x: Sort.SortBase
-            if settings.numGroups == 0 || (group ne groups.last) ||
-              (settings.sortCatchallGroup ne SortCatchallGroup.none) =>
+            if getGroupSort(group) ne SortCatchallGroup.none =>
           x.groupingOrdering
         case _ => null
       }
