@@ -19,7 +19,6 @@ trait HasTests extends FormatAssertions {
 
   import HasTests.*
 
-  lazy val debugResults = mutable.ArrayBuilder.make[Result]
   val testDir = BuildInfo.resourceDirectory.toPath
 
   def tests: Seq[DiffTest]

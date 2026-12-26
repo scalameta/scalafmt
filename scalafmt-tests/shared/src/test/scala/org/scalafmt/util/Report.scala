@@ -10,27 +10,36 @@ object Report {
 
   val MaxVisits = 8 // 2 ** 6
 
-  def heatmap(results: Seq[Result]): String = reportBody(div(
-    h1(id := "title", "Heatmap"),
-    explanation,
-    for (
-      result <- results.sortBy(-_.maxVisitsOnSingleToken)
-      if result.test.name != "Warmup"
-    ) yield div(
-      h2(result.title),
-      pre(
-        fontFamily := "monospace",
-        background := "#fff",
-        fontSize := "16px",
-        width := testWidth(result),
-        code(
-          heatmapBar(result.test.style),
-          raw(result.obtainedHtml),
-          span("\n" + "‾" * result.test.style.maxColumn),
-        ),
+  /** Opens the page; any number of [[heatmapResult]] blocks can follow, then
+    * [[heatmapFooter]].
+    */
+  def heatmapHeader: String =
+    s"""|<html><body style="background: #f9f9f9;">
+        |${h1(id := "title", "Heatmap").render}
+        |${explanation.render}
+        |<div style="display: flex; flex-direction: column;">
+        |""".stripMargin
+
+  def heatmapFooter: String = "</div></body></html>\n"
+
+  /** The browser shows the blocks with the most visits first, whatever their
+    * order in the file.
+    */
+  def heatmapResult(result: Result): String = div(
+    style := s"order: ${-result.maxVisitsOnSingleToken};",
+    h2(result.title),
+    pre(
+      fontFamily := "monospace",
+      background := "#fff",
+      fontSize := "16px",
+      width := testWidth(result),
+      code(
+        heatmapBar(result.test.style),
+        raw(result.obtainedHtml),
+        span("\n" + "‾" * result.test.style.maxColumn),
       ),
     ),
-  )).render
+  ).render + "\n"
 
   def heatmapBar(scalaStyle: ScalafmtConfig): Seq[Text.Modifier] =
     (1 to MaxVisits).map { i =>
