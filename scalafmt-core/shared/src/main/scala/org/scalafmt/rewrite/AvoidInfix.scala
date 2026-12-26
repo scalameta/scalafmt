@@ -127,7 +127,7 @@ class AvoidInfix(implicit ctx: RewriteCtx) extends RewriteSession {
       builder += TokenPatch.AddRight(lhsLast, ")", keepTok = true)
     }
 
-    ctx.addPatchSet(builder.result()*)
+    ctx.addPatchSet(builder.result())
   }
 
   @tailrec
