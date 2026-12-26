@@ -60,7 +60,7 @@ class SortModifiers(implicit ctx: RewriteCtx) extends RewriteSession {
       else {
         val tokens = old.tokens
         val removeOld = tokens.tail.map(TokenPatch.Remove.apply)
-        val addNext = TokenPatch.Replace(tokens.head, next.toString())
+        val addNext = TokenPatch.Replace(tokens.head, next.text)
         addNext +: removeOld
       }
     })
