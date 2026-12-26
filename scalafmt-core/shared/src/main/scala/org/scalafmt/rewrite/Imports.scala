@@ -528,6 +528,27 @@ object Imports extends RewriteFactory {
       if (importStats.nonEmpty) processImports(importStats)
     }
 
+    protected final def processTokenRanges(
+        importString: String,
+        tokenRanges: TokenRange*,
+    ): Unit = {
+      implicit val patchBuilder = Seq.newBuilder[TokenPatch]
+
+      // replace the first token
+      val first = tokenRanges.head.beg
+      patchBuilder += TokenPatch.Replace(first, importString)
+
+      // remove all tokens except first
+      tokenRanges.foreach { rng =>
+        val begIdx = ctx.tokenTraverser.getIndex(rng.beg)
+        val endIdx = ctx.tokenTraverser.getIndex(rng.end)
+        ctx
+          .removeTokens(if (rng.beg eq first) begIdx + 1 else begIdx, endIdx + 1)
+        ctx.removeLFToAvoidEmptyLine(begIdx, endIdx)
+      }
+      ctx.addPatchSet(patchBuilder.result())
+    }
+
     protected final def getSelector(
         selector: Importee,
         needRaw: Boolean = true,
@@ -1173,27 +1194,6 @@ object Imports extends RewriteFactory {
       val tokenRanges = stats.map(getTokenRange)
       val importString = processImports(stats.flatten)
       processTokenRanges(importString, tokenRanges*)
-    }
-
-    private def processTokenRanges(
-        importString: String,
-        tokenRanges: TokenRange*,
-    ): Unit = {
-      implicit val patchBuilder = Seq.newBuilder[TokenPatch]
-
-      // replace the first token
-      val first = tokenRanges.head.beg
-      patchBuilder += TokenPatch.Replace(first, importString)
-
-      // remove all tokens except first
-      tokenRanges.foreach { rng =>
-        val begIdx = ctx.tokenTraverser.getIndex(rng.beg)
-        val endIdx = ctx.tokenTraverser.getIndex(rng.end)
-        ctx
-          .removeTokens(if (rng.beg eq first) begIdx + 1 else begIdx, endIdx + 1)
-        ctx.removeLFToAvoidEmptyLine(begIdx, endIdx)
-      }
-      ctx.addPatchSet(patchBuilder.result())
     }
 
   }
