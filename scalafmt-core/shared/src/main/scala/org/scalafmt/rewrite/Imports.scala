@@ -640,12 +640,13 @@ object Imports extends RewriteFactory {
       patchBuilder += TokenPatch.Replace(first, importString)
 
       // remove all tokens except first
+      val endsWithNewline = importString.endsWith("\n")
       tokenRanges.foreach { rng =>
         val begIdx = ctx.tokenTraverser.getIndex(rng.beg)
         val endIdx = ctx.tokenTraverser.getIndex(rng.end)
-        ctx
-          .removeTokens(if (rng.beg eq first) begIdx + 1 else begIdx, endIdx + 1)
-        ctx.removeLFToAvoidEmptyLine(begIdx, endIdx)
+        val isFirst = rng.beg eq first
+        ctx.removeTokens(if (isFirst) begIdx + 1 else begIdx, endIdx + 1)
+        ctx.removeLFToAvoidEmptyLine(begIdx, endIdx, isFirst && endsWithNewline)
       }
       ctx.addPatchSet(patchBuilder.result())
     }

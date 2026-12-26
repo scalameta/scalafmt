@@ -82,20 +82,26 @@ case class RewriteCtx(
   }
 
   // end is inclusive
-  def removeLFToAvoidEmptyLine(beg: Int, end: Int)(implicit
-      builder: Rewrite.PatchBuilder,
+  def removeLFToAvoidEmptyLine(beg: Int, end: Int, replacementEndsLine: Boolean)(
+      implicit builder: Rewrite.PatchBuilder,
   ): Unit = {
-    if (!tokenTraverser.onlyWhitespaceBefore(beg)) return
+    // the indentation before a replacement stays
+    val beforeBegIdx =
+      if (replacementEndsLine) beg else tokenTraverser.atNonHSpaceBefore(beg)
+    if (!replacementEndsLine && !tokenTraverser.isLineBoundary(beforeBegIdx))
+      return
 
     val afterEnd = tokenTraverser.getNonHSpaceAfter(end)
-    if (!afterEnd.is[T.AtEOL]) return
+    if (!afterEnd.is[T.AtEOLorF]) return
 
     val patch = afterEnd match {
-      case t: T.AtEOL if t.newlines > 1 =>
-        TokenPatch.Replace(t, t.text.stripLineEnd)
+      // drop the first line end; what is left must end with one
+      case t: T.MultiNL => TokenPatch.Replace(t, t.text.drop(t.tokens.head.len))
       case _ => TokenPatch.Remove(afterEnd)
     }
     builder += patch
+    // if nothing is left of the line, drop its indentation too
+    removeTokens(beforeBegIdx + 1, beg)
   }
 
 }
