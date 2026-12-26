@@ -400,9 +400,9 @@ class FormatOps(
         val o = parsedOrigin(app.op)
         val res =
           if (o eq null) app.op.tokens
-            .rfindWideNotOrNull(_.is[T.HTrivia], -1, Int.MinValue)
+            .rfindWideNotOrNull(TokenOps.isHTrivia, -1, Int.MinValue)
           else o.allInputTokens()
-            .rfindNotOrNull(_.is[T.HTrivia], o.begTokenIdx - 1, -1)
+            .rfindNotOrNull(TokenOps.isHTrivia, o.begTokenIdx - 1, -1)
         res.is[T.AtEOL] // null-safe: classifier is isInstanceOf
       }
 

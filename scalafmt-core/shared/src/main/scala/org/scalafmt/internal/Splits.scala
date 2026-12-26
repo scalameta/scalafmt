@@ -1148,11 +1148,13 @@ object SplitsBeforeSemicolon extends Splits {
         if (o eq null) {
           val ltoks = leftOwner.tokens
           val maxTokens = topSourceTree.tokens.length
-          val idx = ltoks.skipWideIf(_.is[T.Whitespace], ltoks.length, maxTokens)
+          val idx = ltoks
+            .skipWideIf(TokenOps.isWhitespace, ltoks.length, maxTokens)
           ltoks.getWideOrNull(idx)
         } else {
           val all = o.allInputTokens()
-          val idx = all.skipWideIf(_.is[T.Whitespace], o.endTokenIdx, all.length)
+          val idx = all
+            .skipWideIf(TokenOps.isWhitespace, o.endTokenIdx, all.length)
           all.getWideOrNull(idx)
         }
       })
