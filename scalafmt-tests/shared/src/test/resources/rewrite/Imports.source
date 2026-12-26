@@ -23252,3 +23252,889 @@ import foo.given
 import foo.baz
 import foo.{baz => qux, _}
 import foo.given
+<<< an import repeated below blank lines and another, keep
+import a.X
+
+import b.Y
+import a.X
+
+import a.X
+
+import c.Z
+>>>
+import a.X
+
+import b.Y
+import a.X
+
+import a.X
+
+import c.Z
+<<< an import repeated below blank lines and another, keep, sort ascii
+rewrite.imports.sort = ascii
+===
+import a.X
+
+import b.Y
+import a.X
+
+import a.X
+
+import c.Z
+>>>
+import a.X
+
+import b.Y
+import a.X
+
+import a.X
+
+import c.Z
+<<< an import repeated below blank lines and another, unfold
+rewrite.imports.selectors = unfold
+===
+import a.X
+
+import b.Y
+import a.X
+
+import a.X
+
+import c.Z
+>>>
+import a.X
+
+import b.Y
+import a.X
+
+import a.X
+
+import c.Z
+<<< two selectors in four layouts, one reversed, keep
+import a.{b,c}
+import a.{ b, c }
+import a.{c, b}
+import a.{
+  b,
+  c,
+}
+>>>
+import a.{b, c}
+import a.{b, c}
+import a.{c, b}
+import a.{b, c}
+<<< two selectors in four layouts, one reversed, keep, sort ascii
+rewrite.imports.sort = ascii
+===
+import a.{b,c}
+import a.{ b, c }
+import a.{c, b}
+import a.{
+  b,
+  c,
+}
+>>>
+import a.{b, c}
+import a.{b, c}
+import a.{b, c}
+import a.{b, c}
+<<< two selectors in four layouts, one reversed, keep, removeRedundantSelectors
+rewrite.imports.removeRedundantSelectors = true
+===
+import a.{b,c}
+import a.{ b, c }
+import a.{c, b}
+import a.{
+  b,
+  c,
+}
+>>>
+import a.{b, c}
+import a.{b, c}
+import a.{c, b}
+import a.{b, c}
+<<< two selectors in four layouts, one reversed, unfold
+rewrite.imports.selectors = unfold
+===
+import a.{b,c}
+import a.{ b, c }
+import a.{c, b}
+import a.{
+  b,
+  c,
+}
+>>>
+import a.b
+import a.c
+import a.b
+import a.c
+import a.c
+import a.b
+import a.b
+import a.c
+<<< two selectors in four layouts, one reversed, unfold, sort ascii
+rewrite.imports.selectors = unfold
+rewrite.imports.sort = ascii
+===
+import a.{b,c}
+import a.{ b, c }
+import a.{c, b}
+import a.{
+  b,
+  c,
+}
+>>>
+import a.b
+import a.c
+<<< statements that share some selectors, keep
+import a.{b, c}
+import a.b
+import a.{b, d}
+>>>
+import a.{b, c}
+import a.b
+import a.{b, d}
+<<< statements that share some selectors, keep, sort ascii
+rewrite.imports.sort = ascii
+===
+import a.{b, c}
+import a.b
+import a.{b, d}
+>>>
+import a.{b, c}
+import a.b
+import a.{b, d}
+<<< statements that share some selectors, unfold
+rewrite.imports.selectors = unfold
+===
+import a.{b, c}
+import a.b
+import a.{b, d}
+>>>
+import a.b
+import a.c
+import a.b
+import a.b
+import a.d
+<<< one selector without braces, in braces and in padded braces, keep
+import a.X
+import a.{X}
+import a.{ X }
+>>>
+import a.X
+import a.{X}
+import a.{X}
+<<< one selector without braces, in braces and in padded braces, keep, sort ascii
+rewrite.imports.sort = ascii
+===
+import a.X
+import a.{X}
+import a.{ X }
+>>>
+import a.X
+import a.X
+import a.X
+<<< one selector without braces, in braces and in padded braces, keep, removeRedundantSelectors
+rewrite.imports.removeRedundantSelectors = true
+===
+import a.X
+import a.{X}
+import a.{ X }
+>>>
+import a.X
+import a.X
+import a.X
+<<< one selector without braces, in braces and in padded braces, keep, convertToNewSyntax
+rewrite.scala3.convertToNewSyntax = true
+===
+import a.X
+import a.{X}
+import a.{ X }
+>>>
+import a.X
+import a.X
+import a.X
+<<< one selector without braces, in braces and in padded braces, unfold
+rewrite.imports.selectors = unfold
+===
+import a.X
+import a.{X}
+import a.{ X }
+>>>
+import a.X
+import a.X
+import a.X
+<<< a name, then the name beside another, each with a trailing comment, keep
+import a.c // y
+import a.{b, c} // x
+>>>
+import a.c // y
+import a.{b, c} // x
+<<< a name, then two names with it first and a line comment beside it, unfold
+rewrite.imports.selectors = unfold
+===
+import a.b
+import a.{
+  b, // for Foo
+  c
+}
+>>>
+import a.b
+import a.b // for Foo
+import a.c
+<<< an import repeated in and below a region, keep
+import a.X
+// format: off
+import a.X
+// format: on
+import a.X
+import b.Y
+import b.Y
+>>>
+import a.X
+// format: off
+import a.X
+// format: on
+import a.X
+import b.Y
+import b.Y
+<<< an import repeated in and below a region, keep, sort ascii
+rewrite.imports.sort = ascii
+===
+import a.X
+// format: off
+import a.X
+// format: on
+import a.X
+import b.Y
+import b.Y
+>>>
+import a.X
+// format: off
+import a.X
+// format: on
+import a.X
+import b.Y
+import b.Y
+<<< an import repeated in and below a region, unfold
+rewrite.imports.selectors = unfold
+===
+import a.X
+// format: off
+import a.X
+// format: on
+import a.X
+import b.Y
+import b.Y
+>>>
+import a.X
+// format: off
+import a.X
+// format: on
+import a.X
+import b.Y
+import b.Y
+<<< an import repeated below a class, keep
+import a.X
+class T
+import a.X
+import b.Y
+import b.Y
+>>>
+import a.X
+class T
+import a.X
+import b.Y
+import b.Y
+<<< an import repeated below a class, keep, sort ascii
+rewrite.imports.sort = ascii
+===
+import a.X
+class T
+import a.X
+import b.Y
+import b.Y
+>>>
+import a.X
+class T
+import a.X
+import b.Y
+import b.Y
+<<< an import repeated below a class, keep, contiguousGroups = only
+rewrite.imports.contiguousGroups = only
+===
+import a.X
+class T
+import a.X
+import b.Y
+import b.Y
+>>>
+import a.X
+class T
+import a.X
+import b.Y
+import b.Y
+<<< an import repeated below a class, keep, sort ascii, contiguousGroups = only
+rewrite.imports.sort = ascii
+rewrite.imports.contiguousGroups = only
+===
+import a.X
+class T
+import a.X
+import b.Y
+import b.Y
+>>>
+import a.X
+class T
+import a.X
+import b.Y
+import b.Y
+<<< an import repeated below a class, unfold
+rewrite.imports.selectors = unfold
+===
+import a.X
+class T
+import a.X
+import b.Y
+import b.Y
+>>>
+import a.X
+class T
+import a.X
+import b.Y
+import b.Y
+<<< an import repeated below a class, unfold, contiguousGroups = only
+rewrite.imports.selectors = unfold
+rewrite.imports.contiguousGroups = only
+===
+import a.X
+class T
+import a.X
+import b.Y
+import b.Y
+>>>
+import a.X
+class T
+import a.X
+import b.Y
+import b.Y
+<<< an import and an export, both repeated, keep
+import a.X
+export a.X
+import a.X
+export a.X
+>>>
+import a.X
+export a.X
+import a.X
+export a.X
+<<< an import and an export, both repeated, keep, sort ascii
+rewrite.imports.sort = ascii
+===
+import a.X
+export a.X
+import a.X
+export a.X
+>>>
+import a.X
+export a.X
+import a.X
+export a.X
+<<< an import and an export, both repeated, unfold
+rewrite.imports.selectors = unfold
+===
+import a.X
+export a.X
+import a.X
+export a.X
+>>>
+import a.X
+export a.X
+import a.X
+export a.X
+<<< three imports on one line, two of them the same, keep
+import a.X; import a.X; import b.Y
+>>>
+import a.X; import a.X; import b.Y
+<<< three imports on one line, two of them the same, keep, sort ascii
+rewrite.imports.sort = ascii
+===
+import a.X; import a.X; import b.Y
+>>>
+import a.X; import a.X; import b.Y
+<<< three imports on one line, two of them the same, unfold
+rewrite.imports.selectors = unfold
+===
+import a.X; import a.X; import b.Y
+>>>
+import a.X; import a.X; import b.Y
+<<< an import repeated below, then a semicolon and another, keep
+import a.X
+import a.X; import b.Y
+>>>
+import a.X
+import a.X; import b.Y
+<<< an import repeated below, then a semicolon and another, keep, sort ascii
+rewrite.imports.sort = ascii
+===
+import a.X
+import a.X; import b.Y
+>>>
+import a.X
+import a.X; import b.Y
+<<< an import repeated below, then a semicolon and another, unfold
+rewrite.imports.selectors = unfold
+===
+import a.X
+import a.X; import b.Y
+>>>
+import a.X
+import a.X; import b.Y
+<<< an import repeated on its line, then another below, keep
+import a.X; import a.X
+import b.Y
+>>>
+import a.X; import a.X
+import b.Y
+<<< an import repeated on its line, then another below, unfold
+rewrite.imports.selectors = unfold
+===
+import a.X; import a.X
+import b.Y
+>>>
+import a.X; import a.X
+import b.Y
+<<< an import repeated below, a semicolon at the end of each line, keep
+import a.X;
+import a.X;
+import b.Y;
+>>>
+import a.X;
+import a.X;
+import b.Y;
+<<< an import repeated below, a semicolon at the end of each line, keep, sort ascii
+rewrite.imports.sort = ascii
+===
+import a.X;
+import a.X;
+import b.Y;
+>>>
+import a.X;
+import a.X;
+import b.Y;
+<<< an import repeated below, a semicolon at the end of each line, unfold
+rewrite.imports.selectors = unfold
+===
+import a.X;
+import a.X;
+import b.Y;
+>>>
+import a.X;
+import a.X;
+import b.Y;
+<<< two importers in one import, repeated, then the first alone, keep
+import a.X, b.Y
+import a.X,b.Y
+import a.X
+>>>
+import a.X, b.Y
+import a.X, b.Y
+import a.X
+<<< two importers in one import, repeated, then the first alone, keep, sort ascii
+rewrite.imports.sort = ascii
+===
+import a.X, b.Y
+import a.X,b.Y
+import a.X
+>>>
+import a.X, b.Y
+import a.X, b.Y
+import a.X
+<<< two importers in one import, repeated, then the first alone, unfold
+rewrite.imports.selectors = unfold
+===
+import a.X, b.Y
+import a.X,b.Y
+import a.X
+>>>
+import a.X
+import b.Y
+import a.X
+import b.Y
+import a.X
+<<< a wildcard in both syntaxes, keep
+import a._
+import a.*
+>>>
+import a._
+import a.*
+<<< a wildcard in both syntaxes, keep, sort ascii
+rewrite.imports.sort = ascii
+===
+import a._
+import a.*
+>>>
+import a._
+import a.*
+<<< a wildcard in both syntaxes, keep, convertToNewSyntax
+rewrite.scala3.convertToNewSyntax = true
+===
+import a._
+import a.*
+>>>
+import a.*
+import a.*
+<<< a wildcard in both syntaxes, keep, sort ascii, convertToNewSyntax
+rewrite.scala3.convertToNewSyntax = true
+rewrite.imports.sort = ascii
+===
+import a._
+import a.*
+>>>
+import a.*
+import a.*
+<<< a wildcard in both syntaxes, unfold
+rewrite.imports.selectors = unfold
+===
+import a._
+import a.*
+>>>
+import a._
+import a.*
+<<< a wildcard in both syntaxes, unfold, convertToNewSyntax
+rewrite.scala3.convertToNewSyntax = true
+rewrite.imports.selectors = unfold
+===
+import a._
+import a.*
+>>>
+import a.*
+import a.*
+<<< a rename in both syntaxes, with and without spaces, keep
+import a.{b=>c}
+import a.{b => c}
+import a.{b as c}
+import a.b as c
+>>>
+import a.{b => c}
+import a.{b => c}
+import a.{b as c}
+import a.b as c
+<<< a rename in both syntaxes, with and without spaces, keep, sort ascii
+rewrite.imports.sort = ascii
+===
+import a.{b=>c}
+import a.{b => c}
+import a.{b as c}
+import a.b as c
+>>>
+import a.{b => c}
+import a.{b => c}
+import a.b as c
+import a.b as c
+<<< a rename in both syntaxes, with and without spaces, keep, convertToNewSyntax
+rewrite.scala3.convertToNewSyntax = true
+===
+import a.{b=>c}
+import a.{b => c}
+import a.{b as c}
+import a.b as c
+>>>
+import a.b as c
+import a.b as c
+import a.b as c
+import a.b as c
+<<< a rename in both syntaxes, with and without spaces, unfold
+rewrite.imports.selectors = unfold
+===
+import a.{b=>c}
+import a.{b => c}
+import a.{b as c}
+import a.b as c
+>>>
+import a.{b => c}
+import a.{b => c}
+import a.b as c
+import a.b as c
+<<< a rename beside a wildcard, repeated, keep
+import a.{b => c, *}
+import a.{b=>c, *}
+>>>
+import a.{b => c, *}
+import a.{b => c, *}
+<<< a rename beside a wildcard, repeated, keep, sort ascii
+rewrite.imports.sort = ascii
+===
+import a.{b => c, *}
+import a.{b=>c, *}
+>>>
+import a.{b => c, *}
+import a.{b => c, *}
+<<< a rename beside a wildcard, repeated, unfold
+rewrite.imports.selectors = unfold
+===
+import a.{b => c, *}
+import a.{b=>c, *}
+>>>
+import a.{b => c, *}
+import a.{b => c, *}
+<<< a given and a wildcard in both orders, repeated, keep
+import a.{given, *}
+import a.{*, given}
+import a.{given, *}
+>>>
+import a.{given, *}
+import a.{*, given}
+import a.{given, *}
+<<< a given and a wildcard in both orders, repeated, keep, sort ascii
+rewrite.imports.sort = ascii
+===
+import a.{given, *}
+import a.{*, given}
+import a.{given, *}
+>>>
+import a.{given, *}
+import a.{given, *}
+import a.{given, *}
+<<< a given and a name in both orders, keep
+import a.{given, X}
+import a.{X, given}
+>>>
+import a.{given, X}
+import a.{X, given}
+<<< a given and a name in both orders, keep, sort ascii
+rewrite.imports.sort = ascii
+===
+import a.{given, X}
+import a.{X, given}
+>>>
+import a.{X, given}
+import a.{X, given}
+<<< a rename and a wildcard in both orders, keep
+import a.{b => c, *}
+import a.{*, b => c}
+>>>
+import a.{b => c, *}
+import a.{*, b => c}
+<<< an import repeated, comments above and beside each, keep
+// a1
+import a.X // a2
+// b1
+import a.X // b2
+// c1
+import b.Y // c2
+>>>
+// a1
+import a.X // a2
+// b1
+import a.X // b2
+// c1
+import b.Y // c2
+<<< an import repeated, comments above and beside each, keep, sort ascii
+rewrite.imports.sort = ascii
+===
+// a1
+import a.X // a2
+// b1
+import a.X // b2
+// c1
+import b.Y // c2
+>>>
+// a1
+import a.X // a2
+// b1
+import a.X // b2
+// c1
+import b.Y // c2
+<<< an import repeated, comments above and beside each, unfold
+rewrite.imports.selectors = unfold
+===
+// a1
+import a.X // a2
+// b1
+import a.X // b2
+// c1
+import b.Y // c2
+>>>
+// a1
+import a.X // a2
+// b1
+import a.X // b2
+// c1
+import b.Y // c2
+<<< an import repeated, a comment above a blank line above the second, keep
+import a.X
+// b1
+
+import a.X
+import b.Y
+>>>
+import a.X
+// b1
+
+import a.X
+import b.Y
+<<< an import repeated, a comment above a blank line above the second, unfold
+rewrite.imports.selectors = unfold
+===
+import a.X
+// b1
+
+import a.X
+import b.Y
+>>>
+import a.X
+// b1
+
+import a.X
+import b.Y
+<<< two selectors, a comment between them in two of three copies, keep
+import a.{b, /* x */ c}
+import a.{b, c}
+import a.{b,/* x */ c}
+>>>
+import a.{b, /* x */ c}
+import a.{b, c}
+import a.{b, /* x */ c}
+<<< two selectors, a comment between them in two of three copies, keep, sort ascii
+rewrite.imports.sort = ascii
+===
+import a.{b, /* x */ c}
+import a.{b, c}
+import a.{b,/* x */ c}
+>>>
+import a.{b, /* x */ c}
+import a.{b, c}
+import a.{b, /* x */ c}
+<<< two selectors, a comment between them in two of three copies, unfold
+rewrite.imports.selectors = unfold
+===
+import a.{b, /* x */ c}
+import a.{b, c}
+import a.{b,/* x */ c}
+>>>
+import a.b
+/* x */
+import a.c
+import a.b
+import a.c
+import a.b
+/* x */
+import a.c
+<<< a name, then two importers with it last and a line comment, unfold
+rewrite.imports.selectors = unfold
+===
+import b.Y
+import a.X, b.Y // x
+>>>
+import b.Y
+import a.X
+import b.Y // x
+<<< a name, then two importers with it first and comments above and beside, unfold
+rewrite.imports.selectors = unfold
+===
+import a.X
+// w
+import a.X, b.Y // x
+>>>
+import a.X
+// w
+import a.X
+import b.Y // x
+<<< two names, then an importer, then one with both and a line comment, unfold
+rewrite.imports.selectors = unfold
+===
+import b.{Y, Z}
+import a.X, b.{Y, Z} // x
+>>>
+import b.Y
+import b.Z
+import a.X
+import b.Y
+import b.Z // x
+<<< an import repeated in the bodies of a package and two objects, keep
+package p {
+  import a.X
+  import a.X
+  object A {
+    import a.X
+    val x = 1; import a.X
+    import a.X
+  }
+  object B { import a.X; import a.X }
+}
+>>>
+package p {
+  import a.X
+  import a.X
+  object A {
+    import a.X
+    val x = 1; import a.X
+    import a.X
+  }
+  object B { import a.X; import a.X }
+}
+<<< an import repeated in the bodies of a package and two objects, keep, sort ascii
+rewrite.imports.sort = ascii
+===
+package p {
+  import a.X
+  import a.X
+  object A {
+    import a.X
+    val x = 1; import a.X
+    import a.X
+  }
+  object B { import a.X; import a.X }
+}
+>>>
+package p {
+  import a.X
+  import a.X
+  object A {
+    import a.X
+    val x = 1; import a.X
+    import a.X
+  }
+  object B { import a.X; import a.X }
+}
+<<< an import repeated in the bodies of a package and two objects, unfold
+rewrite.imports.selectors = unfold
+===
+package p {
+  import a.X
+  import a.X
+  object A {
+    import a.X
+    val x = 1; import a.X
+    import a.X
+  }
+  object B { import a.X; import a.X }
+}
+>>>
+package p {
+  import a.X
+  import a.X
+  object A {
+    import a.X
+    val x = 1; import a.X
+    import a.X
+  }
+  object B { import a.X; import a.X }
+}
+<<< an import repeated in a block, keep
+object A {
+  def f = {
+    import a.X
+    import a.X
+    1
+  }
+}
+>>>
+object A {
+  def f = {
+    import a.X
+    import a.X
+    1
+  }
+}
