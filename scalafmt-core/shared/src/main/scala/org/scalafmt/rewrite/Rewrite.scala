@@ -24,7 +24,7 @@ case class RewriteCtx(
 
   implicit val dialect: Dialect = style.dialect
 
-  private val patchBuilder = mutable.LongMap.empty[TokenPatch]
+  private val patchBuilder = new PatchBuilderMap(mutable.LongMap.empty)
 
   val tokens: Tokens = tree.tokens
   val tokenTraverser = new TokenTraverser(tokens, input)(style)
@@ -40,22 +40,22 @@ case class RewriteCtx(
   @inline
   def getIndex(token: T): Int = tokenTraverser.getIndex(token)
 
+  /** Returns the new text, or null if there are no patches. */
   def applyPatches: String = {
+    if (patchBuilder.isEmpty) return null
+
     // pre-sized, coder-matched builder; append directly, avoiding an intermediate
     // mapped iterator, mkString's regrowth, and a Some per patched token
     val sb = FormatWriter.presizedStringBuilder(input.text)
-    tokens.foreach { x =>
-      val p = patchBuilder.getOrElse(lookupKey(x), null)
-      sb.append(if (p eq null) x.text else p.newTok)
-    }
+    tokens.foreach(x => sb.append(patchBuilder.text(x)))
     sb.toString
   }
 
+  private val isExcluded = (tp: TokenPatch) => tokenTraverser.isExcluded(tp.tok)
+  private val addPatch = (tp: TokenPatch) => patchBuilder.update(tp)
+
   def addPatchSet(ps: Iterable[TokenPatch]): Unit =
-    if (!ps.exists(p => tokenTraverser.isExcluded(p.tok))) ps.foreach(p =>
-      patchBuilder
-        .updateWith(lookupKey(p.tok))(v => Some(v.fold(p)(TokenPatch.merge(_, p)))),
-    )
+    if (!ps.exists(isExcluded)) ps.foreach(addPatch)
 
   def addPatchSet(ps: TokenPatch*): Unit = addPatchSet(ps)
 
@@ -172,5 +172,22 @@ object RewriteCtx {
   @inline
   private def lookupKey(tok: T): Long = tok.start.toLong << 32 |
     tok.end.toLong & 0xffffffffL
+
+  class PatchBuilderMap(val self: mutable.LongMap[TokenPatch]) extends AnyVal {
+
+    def isEmpty: Boolean = self.isEmpty
+
+    def text(tok: T): String = {
+      val p = self.getOrNull(lookupKey(tok))
+      if (p eq null) tok.text else p.newTok
+    }
+
+    def update(tp: TokenPatch) = {
+      val key = lookupKey(tp.tok)
+      val prev = self.getOrNull(key)
+      val next = if (null eq prev) tp else TokenPatch.merge(prev, tp)
+      self.update(key, next)
+    }
+  }
 
 }
