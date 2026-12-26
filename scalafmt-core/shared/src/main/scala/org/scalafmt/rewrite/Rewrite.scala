@@ -59,34 +59,21 @@ case class RewriteCtx(
 
   def addPatchSet(ps: TokenPatch*): Unit = addPatchSet(ps)
 
-  def onlyWhitespaceBefore(index: Int): Boolean = tokenTraverser
-    .findAtOrBefore(index - 1) {
-      case _: T.AtEOL | _: T.BOF => MaybeBool.True
-      case _: T.Whitespace => MaybeBool.Maybe
-      case _ => MaybeBool.False
-    } ne null
-
-  def findNonWhitespaceWith(f: (T => MaybeBool) => T): (T, T.AtEOL) = {
-    var lf: T.AtEOL = null
-    val nonWs = f {
-      case t: T.AtEOL =>
-        if (lf ne null) MaybeBool.False else { lf = t; MaybeBool.Maybe }
-      case _: T.Whitespace => MaybeBool.Maybe
-      case _ => MaybeBool.True
-    }
-    if (nonWs eq null) null else (nonWs, lf)
-  }
-
   // end is inclusive
   def removeLFToAvoidEmptyLine(beg: Int, end: Int)(implicit
       builder: Rewrite.PatchBuilder,
-  ): Unit = if (onlyWhitespaceBefore(beg)) tokenTraverser.findAtOrAfter(end + 1) {
-    case t: T.AtEOL =>
-      if (t.newlines > 1) builder += TokenPatch.Replace(t, t.text.stripLineEnd)
-      else builder += TokenPatch.Remove(t)
-      MaybeBool.False
-    case _: T.HSpace => MaybeBool.Maybe
-    case _ => MaybeBool.False
+  ): Unit = {
+    if (!tokenTraverser.onlyWhitespaceBefore(beg)) return
+
+    val afterEnd = tokenTraverser.getNonHSpaceAfter(end)
+    if (!afterEnd.is[T.AtEOL]) return
+
+    val patch = afterEnd match {
+      case t: T.AtEOL if t.newlines > 1 =>
+        TokenPatch.Replace(t, t.text.stripLineEnd)
+      case _ => TokenPatch.Remove(afterEnd)
+    }
+    builder += patch
   }
 
 }
