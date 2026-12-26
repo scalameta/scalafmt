@@ -29,6 +29,7 @@ object Imports extends RewriteFactory {
       .flatMap { case (patterns, index) => patterns.map((_, index)) }
       .sortBy(_._1)(Ordering.String.reverse) // longest pattern first
       .map { case (pattern, index) => Pattern.compile(pattern) -> index }
+      .toIndexedSeq
 
     private[scalafmt] val numGroups = groups.length
 
@@ -133,24 +134,34 @@ object Imports extends RewriteFactory {
     }
   }
 
-  case class Selectors(
+  case class SelectorsText(
       pretty: String,
       raw: String,
-      importees: Seq[Importee],
-      commentsBefore: Seq[T] = Seq.empty,
+      importees: Clause,
+      commentsBefore: List[T] = Nil,
       commentAfter: T = null,
       padding: String = "",
   )
+
+  /** Consecutive imports or exports. */
+  private type ImportStats = IndexedSeq[ImportExportStat]
+  private type ImportStatsGroups = List[ImportStats]
+
+  /** The importees of one importer. */
+  private type Clause = List[Importee]
+
+  /** The importees of each of several importers. */
+  private type Clauses = IndexedSeq[Clause]
 
   private class Grouping(
       buffer: mutable.ListBuffer[GroupingEntry] = mutable.ListBuffer.empty,
       stats: mutable.HashSet[String] = mutable.HashSet.empty,
   ) {
-    def add(kw: String, ref: String, selectors: Selectors): Unit = {
+    def add(kw: String, ref: String, selectors: SelectorsText): Unit = {
       val stat = s"$kw $ref${selectors.pretty}"
       if (stats.add(stat)) buffer += GroupingEntry(kw, ref, selectors)
     }
-    def result(): Seq[GroupingEntry] =
+    def result(): GroupingEntries =
       try buffer.result()
       finally {
         stats.clear()
@@ -158,16 +169,20 @@ object Imports extends RewriteFactory {
       }
   }
 
-  case class GroupingEntry(kw: String, ref: String, selectors: Selectors) {
+  private type GroupingEntries = List[GroupingEntry]
+
+  case class GroupingEntry(kw: String, ref: String, selectors: SelectorsText) {
     lazy val labels = ref.split('.') :+ selectors.raw
   }
+
+  private type Selectors = List[Selector]
 
   class Selector(val tree: Importee, val text: String)
 
   sealed abstract class Sort {
-    def sortGrouping(buf: Seq[GroupingEntry]): Iterable[GroupingEntry]
-    def sortGroupingTail(buf: Seq[GroupingEntry]): Iterable[GroupingEntry]
-    def sortSelector(buf: Seq[Selector]): Iterable[Selector]
+    def sortGrouping(buf: GroupingEntries): GroupingEntries
+    def sortGroupingTail(buf: GroupingEntries): GroupingEntries
+    def sortSelector(buf: Selectors): Selectors
   }
 
   private[scalafmt] object Sort {
@@ -178,12 +193,11 @@ object Imports extends RewriteFactory {
     abstract class ByPosition extends Sort {
 
       /** Returns the named importees, then the others, each in source order. */
-      override final def sortSelector(buf: Seq[Selector]): Iterable[Selector] =
-        buf.sortBy(_.tree)(NamedFirstOrdering)
+      override final def sortSelector(buf: Selectors): Selectors = buf
+        .sortBy(_.tree)(NamedFirstOrdering)
 
-      def sortGrouping(buf: Seq[GroupingEntry]): Iterable[GroupingEntry] = buf
-      def sortGroupingTail(buf: Seq[GroupingEntry]): Iterable[GroupingEntry] =
-        buf
+      def sortGrouping(buf: GroupingEntries): GroupingEntries = buf
+      def sortGroupingTail(buf: GroupingEntries): GroupingEntries = buf
 
     }
 
@@ -245,31 +259,35 @@ object Imports extends RewriteFactory {
         iter(0)
       }
 
-      def sortSelector(buf: Seq[Selector]): Iterable[Selector] = {
+      def sortSelector(buf: Selectors): Selectors = {
         // https://docs.scala-lang.org/scala3/reference/contextual/given-imports.html
         val others = new mutable.ListBuffer[Selector]
         val givens = new mutable.ListBuffer[Selector]
         val givenAlls = new mutable.ListBuffer[Selector]
         val wildcards = new mutable.ListBuffer[Selector]
-        buf.foreach(x =>
+        var rest = buf
+        while (rest.nonEmpty) {
+          val x = rest.head
+          rest = rest.tail
           (x.tree match {
             case _: Importee.Given => givens
             case _: Importee.GivenAll => givenAlls
             case _: Importee.Wildcard => wildcards
             case _ => others
-          }) += x,
-        )
+          }) += x
+        }
         def sorted(obj: mutable.ListBuffer[Selector]) = obj.result()
           .sortBy(_.text)(selectorOrdering)
         // don't sort wildcards
-        sorted(others) ++ sorted(givens) ++ givenAlls ++ wildcards
+        sorted(others) ::: sorted(givens) ::: givenAlls.result() :::
+          wildcards.result()
       }
 
-      def sortGrouping(buf: Seq[GroupingEntry]): Iterable[GroupingEntry] = buf
-        .view.sorted(GroupingEntryOrdering)
+      def sortGrouping(buf: GroupingEntries): GroupingEntries = buf
+        .sorted(GroupingEntryOrdering)
 
-      def sortGroupingTail(buf: Seq[GroupingEntry]): Iterable[GroupingEntry] =
-        buf.view.sorted(GroupingEntryTailOrdering)
+      def sortGroupingTail(buf: GroupingEntries): GroupingEntries = buf
+        .sorted(GroupingEntryTailOrdering)
     }
 
     case object ascii extends SortBase {
@@ -423,7 +441,7 @@ object Imports extends RewriteFactory {
       .sortBy(_._1).map(_._2)
   }
 
-  private implicit class ImplicitImportees(private val obj: Seq[Importee])
+  private implicit class ImplicitImportees(private val obj: Clause)
       extends AnyVal {
 
     def hasWildcard: Boolean = obj.exists(isWildcard)
@@ -458,14 +476,14 @@ object Imports extends RewriteFactory {
       .exists(getRenamedMember(_) == member)
 
     /** The renames and unimports that belong to a wildcard or given unit. */
-    def unitRenames: Seq[Importee] =
+    def unitRenames: Clause =
       if (isWildcardUnit) obj.filter(isARename)
       else if (isGivenUnit) obj.filter(isUnimport)
       else Nil
 
   }
 
-  private implicit class ImplicitClauses(private val obj: Seq[Seq[Importee]])
+  private implicit class ImplicitClauses(private val obj: Clauses)
       extends AnyVal {
     def hasUnimport: Boolean = obj.exists(_.hasUnimport)
     def hasGivenAll: Boolean = obj.exists(_.hasGivenAll)
@@ -474,7 +492,7 @@ object Imports extends RewriteFactory {
 
   private final def filterWithImporteesToKeep(
       importeesToKeep: Set[Importee],
-  )(someImportees: Seq[Importee]): Seq[Importee] =
+  )(someImportees: Clause): Clause =
     if (importeesToKeep.isEmpty) someImportees
     else someImportees.filter(importeesToKeep.contains)
 
@@ -497,30 +515,36 @@ object Imports extends RewriteFactory {
     private val keepsWidth = writesAs && ctx.style.align.loose > 0 &&
       ctx.range.isEmpty
 
-    protected def processImports(stats: Seq[Seq[ImportExportStat]]): Unit
+    protected def processImports(stats: ImportStatsGroups): Unit
 
     override final def rewrite(tree: Tree): Unit = tree match {
       case t: Source => processStats(t.stats)
       case t: Pkg.Body => processStats(t.stats)
       case t: Template.Body => processStats(t.stats)
-      case t: ImportExportStat if t.parent.isEmpty => processStats(Seq(t))
+      case t: ImportExportStat if t.parent.isEmpty => processStats(t :: Nil)
       case _ =>
     }
 
-    private def processStats(stats: Seq[Stat]): Unit = {
-      val seqSeqBuilder = Seq.newBuilder[Seq[ImportExportStat]]
+    private def processStats(stats: List[Stat]): Unit = {
+      if (!stats.exists(_.isInstanceOf[ImportExportStat])) return
+
+      val seqSeqBuilder = List.newBuilder[ImportStats]
       val seqBuffer = new mutable.ArrayBuffer[ImportExportStat]
 
       def flush() = if (seqBuffer.nonEmpty) {
-        seqSeqBuilder += seqBuffer.toList
+        seqSeqBuilder += seqBuffer.toIndexedSeq
         seqBuffer.clear()
       }
 
-      stats.foreach {
-        case t: ImportExportStat =>
-          if (ctx.tokenTraverser.isExcluded(TreeOps.headTokenOrNull(t))) flush()
-          else seqBuffer += t
-        case _ => flush()
+      var rest = stats
+      while (rest.nonEmpty) {
+        rest.head match {
+          case t: ImportExportStat =>
+            if (ctx.tokenTraverser.isExcluded(TreeOps.headTokenOrNull(t))) flush()
+            else seqBuffer += t
+          case _ => flush()
+        }
+        rest = rest.tail
       }
       flush()
 
@@ -552,13 +576,16 @@ object Imports extends RewriteFactory {
     protected final def getSelector(
         selector: Importee,
         needRaw: Boolean = true,
-    ): Selectors = {
+    ): SelectorsText = {
       val selectorString = getText(selector)
       val (commentsBefore, commentAfter) = getCommentsAround(selector)
       if (mustUseBraces(selector)) {
         val sb = new StringBuilder
         sb.append(openBrace)
-        commentsBefore.foreach { x =>
+        var comments = commentsBefore
+        while (comments.nonEmpty) {
+          val x = comments.head
+          comments = comments.tail
           sb.appendNL
           if (x.pos.startColumn != 0) sb.append(' ')
           sb.append(x.text).appendNL
@@ -570,11 +597,11 @@ object Imports extends RewriteFactory {
         val useRaw = needRaw &&
           (commentsBefore.nonEmpty || (commentAfter ne null) || padBraces)
         val raw = if (useRaw) s"{$selectorString}" else pretty
-        Selectors(pretty, raw, Seq(selector))
-      } else Selectors(
+        SelectorsText(pretty, raw, selector :: Nil)
+      } else SelectorsText(
         selectorString,
         selectorString,
-        Seq(selector),
+        selector :: Nil,
         commentsBefore,
         commentAfter,
         if (keepsWidth && hasArrow(selector)) {
@@ -587,36 +614,38 @@ object Imports extends RewriteFactory {
     }
 
     protected final def getSelectors(
-        selectors: Seq[Importee],
+        selectors: Clause,
         needRaw: Boolean = true,
-    ): Selectors = {
-      val selectorCount = selectors.length
-      if (selectorCount == 1) getSelector(selectors.head, needRaw = needRaw)
+    ): SelectorsText =
+      if (selectors.lengthCompare(1) == 0)
+        getSelector(selectors.head, needRaw = needRaw)
       else {
         val tuples = settings.sort.sortSelector(selectors.map(toSelector))
         val sb = new StringBuilder
         sb.append(openBrace)
-        var index = 0
-        val iter = tuples.iterator
-        while (iter.hasNext) {
-          val selector = iter.next()
-          index += 1
-          val (commentBefore, commentAfter) = getCommentsAround(selector.tree)
-          commentBefore.foreach { x =>
+        var rest = tuples
+        while (rest.nonEmpty) {
+          val selector = rest.head
+          rest = rest.tail
+          val (commentsBefore, commentAfter) = getCommentsAround(selector.tree)
+          // comments are rare; avoid creating functions for each selector
+          var comments = commentsBefore
+          while (comments.nonEmpty) {
+            val x = comments.head
+            comments = comments.tail
             if (!sb.lastOption.contains('\n')) sb.appendNL
-            sb.append(x).appendNL
+            sb.append(x.text).appendNL
           }
           sb.append(selector.text)
-          if (index != selectorCount) sb.append(", ")
+          if (rest.nonEmpty) sb.append(", ")
           else if (commentAfter ne null) sb.append(' ')
-          if (commentAfter ne null) sb.append(commentAfter).appendNL
+          if (commentAfter ne null) sb.append(commentAfter.text).appendNL
         }
         val pretty = sb.append(closeBrace).result()
         val raw =
           if (needRaw) tuples.map(_.text).mkString("{", ",", "}") else pretty
-        Selectors(pretty, raw, selectors)
+        SelectorsText(pretty, raw, selectors)
       }
-    }
 
     protected final def getImporteesToKeep(importer: Importer): Set[Importee] =
       if (!settings.removeRedundantSelectors) Set.empty
@@ -647,7 +676,7 @@ object Imports extends RewriteFactory {
         res.result()
       }
 
-    protected final def filterImportees(importer: Importer): Seq[Importee] =
+    protected final def filterImportees(importer: Importer): Clause =
       filterWithImporteesToKeep(getImporteesToKeep(importer))(importer.importees)
 
     /** The text of the importee as the formatter writes it. */
@@ -672,10 +701,10 @@ object Imports extends RewriteFactory {
         .is[T.RightArrow]
     }
 
-    protected final def getCommentsAround(tree: Tree): (Seq[T], T) =
+    protected final def getCommentsAround(tree: Tree): (List[T], T) =
       getCommentsBefore(tree) -> getCommentAfter(tree)
 
-    protected final def getCommentsBefore(tok: T): Seq[T] = {
+    protected final def getCommentsBefore(tok: T): List[T] = {
       var hadLf = false
       val slc = new mutable.ListBuffer[T]
       ctx.tokenTraverser.findAtOrBefore(ctx.getIndex(tok) - 1) {
@@ -691,7 +720,7 @@ object Imports extends RewriteFactory {
       slc.result()
     }
 
-    protected final def getCommentsBefore(tree: Tree): Seq[T] =
+    protected final def getCommentsBefore(tree: Tree): List[T] =
       getCommentsBefore(TreeOps.headTokenOrNull(tree))
 
     protected final def getCommentAfter(tok: T): T = ctx.tokenTraverser
@@ -749,7 +778,7 @@ object Imports extends RewriteFactory {
         group: Grouping,
         kw: String,
         ref: String,
-        importers: Seq[Importer],
+        importers: List[Importer],
     ): Unit
 
     protected val groups = Array.fill(settings.numGroups + 1)(new Grouping)
@@ -758,7 +787,7 @@ object Imports extends RewriteFactory {
         group: Grouping,
         kw: String,
         ref: String,
-        importees: Seq[Importee],
+        importees: Clause,
     ): Unit = if (importees.nonEmpty) group.add(kw, ref, getSelectors(importees))
 
     /** Returns the importees of each importer that keeps any, without
@@ -768,9 +797,9 @@ object Imports extends RewriteFactory {
       *   `rewrite.imports.groups`
       */
     protected final def removeRedundant(
-        importers: Seq[Importer],
+        importers: List[Importer],
         writesEachImporter: Boolean,
-    ): IndexedSeq[Seq[Importee]] = {
+    ): Clauses = {
       val removing = settings.removeRedundantSelectors
       val clauses = importers.iterator.map(x => removeDuplicates(x.importees))
         .toIndexedSeq
@@ -793,9 +822,9 @@ object Imports extends RewriteFactory {
       *   earliest.
       */
     private def removeRepeatedGivens(
-        clauses: IndexedSeq[Seq[Importee]],
+        clauses: Clauses,
         keepsLastGivenT: Boolean,
-    ): IndexedSeq[Seq[Importee]] = {
+    ): Clauses = {
       val first = clauses.indexWhere(_.hasGiven)
       if (first < 0 || clauses.indexWhere(_.hasGiven, first + 1) < 0) clauses
       else {
@@ -840,9 +869,7 @@ object Imports extends RewriteFactory {
     /** Returns the importers without those that repeat an earlier one, whatever
       * the order of their importees.
       */
-    protected final def removeRepeatedImporters(
-        clauses: IndexedSeq[Seq[Importee]],
-    ): IndexedSeq[Seq[Importee]] =
+    protected final def removeRepeatedImporters(clauses: Clauses): Clauses =
       if (clauses.lengthCompare(1) <= 0) clauses
       else {
         val seen = mutable.HashSet.empty[Set[String]]
@@ -853,9 +880,7 @@ object Imports extends RewriteFactory {
       * redundant, and without the importers left empty. An importer must not
       * repeat an importee of its own.
       */
-    private def removeRedundantImportees(
-        clauses: IndexedSeq[Seq[Importee]],
-    ): IndexedSeq[Seq[Importee]] = {
+    private def removeRedundantImportees(clauses: Clauses): Clauses = {
       val removing = settings.removeRedundantSelectors
       var res = clauses
       if (removing) {
@@ -888,7 +913,7 @@ object Imports extends RewriteFactory {
       *   unless set, A's importer must not hide a member
       */
     private def getCoveredWildcards(
-        clauses: IndexedSeq[Seq[Importee]],
+        clauses: Clauses,
         removing: Boolean,
     ): BitSet = {
       val wildcards = clauses.indices.filter(clauses(_).hasWildcard)
@@ -919,7 +944,7 @@ object Imports extends RewriteFactory {
     }
 
     /** Returns the importees without duplicates, keeping the earliest. */
-    private def removeDuplicates(importees: Seq[Importee]): Seq[Importee] =
+    private def removeDuplicates(importees: Clause): Clause =
       if (importees.lengthCompare(1) <= 0) importees
       else {
         val keys = mutable.HashSet.empty[String]
@@ -927,15 +952,13 @@ object Imports extends RewriteFactory {
       }
 
     /** Whether the importer keeps its wildcard beside any other wildcard. */
-    private def keepsWildcard(clause: Seq[Importee]): Boolean =
+    private def keepsWildcard(clause: Clause): Boolean =
       ctx.dialect.allowGivenImports && clause.hasGivenAll
 
     /** Returns the index of the importer whose plain wildcard stays, or -1 if
       * none has one.
       */
-    protected final def getKeptWildcard(
-        clauses: IndexedSeq[Seq[Importee]],
-    ): Int = {
+    protected final def getKeptWildcard(clauses: Clauses): Int = {
       val pair =
         if (!ctx.dialect.allowGivenImports) -1
         else clauses.indexWhere(x => x.hasGivenAll && x.hasPlainWildcard)
@@ -945,9 +968,7 @@ object Imports extends RewriteFactory {
     /** Returns the importers, keeping an unimport only if they would import
       * more without it.
       */
-    private def removeUnimports(
-        clauses: IndexedSeq[Seq[Importee]],
-    ): IndexedSeq[Seq[Importee]] =
+    private def removeUnimports(clauses: Clauses): Clauses =
       if (!clauses.hasUnimport) clauses
       else clauses.indices.map { i =>
         val clause = clauses(i)
@@ -955,8 +976,8 @@ object Imports extends RewriteFactory {
         else {
           val hasOwnWildcard = clause.hasWildcard
           val hasOwnGiven = clause.hasGiven
-          def existsOther(f: Seq[Importee] => Boolean): Boolean = clauses
-            .indices.exists(j => j != i && f(clauses(j)))
+          def existsOther(f: Clause => Boolean): Boolean = clauses.indices
+            .exists(j => j != i && f(clauses(j)))
           clause.filter {
             case x: Importee.Unimport =>
               val member = x.name.value
@@ -976,9 +997,7 @@ object Imports extends RewriteFactory {
       * the earliest rename of its member outside units, and without that rename
       * in its own importer.
       */
-    private def replaceUnimports(
-        clauses: IndexedSeq[Seq[Importee]],
-    ): IndexedSeq[Seq[Importee]] =
+    private def replaceUnimports(clauses: Clauses): Clauses =
       if (!clauses.exists(x => x.hasUnimport && x.hasWildcard)) clauses
       else {
         val unimported = mutable.HashSet.empty[String]
@@ -1018,9 +1037,9 @@ object Imports extends RewriteFactory {
       *   that repeats an earlier one outside units
       */
     private def removeRepeatedRenames(
-        clauses: IndexedSeq[Seq[Importee]],
+        clauses: Clauses,
         removing: Boolean,
-    ): IndexedSeq[Seq[Importee]] =
+    ): Clauses =
       if (!clauses.hasRename) clauses
       else {
         val unitRenames = clauses.map(_.unitRenames)
@@ -1045,9 +1064,7 @@ object Imports extends RewriteFactory {
       }
 
     /** Returns the importers without the names that a wildcard imports. */
-    private def removeNamesUnderWildcard(
-        clauses: IndexedSeq[Seq[Importee]],
-    ): IndexedSeq[Seq[Importee]] = {
+    private def removeNamesUnderWildcard(clauses: Clauses): Clauses = {
       val wildcards = clauses.filter(_.hasWildcard)
       if (wildcards.isEmpty) clauses
       else clauses.map(_.filter {
@@ -1056,17 +1073,23 @@ object Imports extends RewriteFactory {
       })
     }
 
-    private def processImports(stats: Iterable[ImportExportStat]): String = {
+    private def processImports(stats: ImportStats): String = {
       val indent = getIndent(TreeOps.headTokenOrNull(stats.head))
       val folding = settings.removeRedundantSelectors ||
         (ctx.style.importSelectorsRewrite eq Newlines.fold)
       val foldMap = mutable.LinkedHashMap
         .empty[(String, String), mutable.ListBuffer[Importer]]
-      def addToGroup(kw: String, ref: String, importers: Seq[Importer]): Unit =
+      def addToGroup(kw: String, ref: String, importers: List[Importer]): Unit =
         addClausesToGroup(groups(settings.group(ref)), kw, ref, importers)
-      stats.foreach { s =>
-        val kw = TreeOps.headTokenOrNull(s).toString
-        s.importers.foreach { i =>
+      var idx = 0
+      while (idx < stats.length) {
+        val s = stats(idx)
+        idx += 1
+        val kw = TreeOps.headTokenOrNull(s).text
+        var importers = s.importers
+        while (importers.nonEmpty) {
+          val i = importers.head
+          importers = importers.tail
           val ref = getRef(i)
           if (!folding) addToGroup(kw, ref, i :: Nil)
           else foldMap.getOrElseUpdate((kw, ref), mutable.ListBuffer.empty)
@@ -1089,7 +1112,14 @@ object Imports extends RewriteFactory {
       val sb = new StringBuilder()
       @inline
       def appendIndent(): Unit = if (sb.nonEmpty) sb.append(indent)
-      def appendComment(token: T) = sb.appendCommentLine(token, indent)
+      def appendComment(comment: T): Unit = sb.appendCommentLine(comment, indent)
+      def appendComments(comments: List[T]): Unit = {
+        var rest = comments
+        while (rest.nonEmpty) {
+          appendComment(rest.head)
+          rest = rest.tail
+        }
+      }
       def processImporteeComments(
           appendTailComment: T => Unit,
       )(tree: Importee): Unit = tree.parent match {
@@ -1107,15 +1137,15 @@ object Imports extends RewriteFactory {
             case Some(pp: ImportExportStat) =>
               if (
                 isHead && (pp.importers.findOrNull(countsToWrite.contains) eq p)
-              ) getCommentsBefore(pp).foreach(appendComment)
+              ) appendComments(getCommentsBefore(pp))
             case _ =>
           }
-          if (isHead) getCommentsBefore(p).foreach(appendComment)
+          if (isHead) appendComments(getCommentsBefore(p))
         case _ =>
       }
 
       val groupsIterator = groupEntries.iterator
-      def sortGroup(entries: Seq[GroupingEntry]): Iterable[GroupingEntry] = {
+      def sortGroup(entries: GroupingEntries): GroupingEntries = {
         val sortCatchallGroup =
           if (groupsIterator.hasNext || settings.numGroups == 0)
             SortCatchallGroup.full
@@ -1131,12 +1161,15 @@ object Imports extends RewriteFactory {
         if (entries.nonEmpty) {
           if (sb.nonEmpty) sb.appendNL
           // sort and add empty line in all groups
-          sortGroup(entries).foreach { entry =>
+          var sorted = sortGroup(entries)
+          while (sorted.nonEmpty) {
+            val entry = sorted.head
+            sorted = sorted.tail
             import entry.*, selectors.*
             val commentsAfterBuilder = Seq.newBuilder[T]
             val appendTailComment: T => Unit = commentsAfterBuilder += _
             importees.foreach(processImporteeComments(appendTailComment))
-            commentsBefore.foreach(appendComment)
+            appendComments(commentsBefore)
             // prefer the comment of an importer that we write whole
             if (partialComments.nonEmpty) {
               commentsAfterBuilder ++= partialComments
@@ -1160,40 +1193,55 @@ object Imports extends RewriteFactory {
       sb.result()
     }
 
-    override protected def processImports(
-        stats: Seq[Seq[ImportExportStat]],
-    ): Unit =
+    override protected def processImports(stats: ImportStatsGroups): Unit =
       if (settings.noGroups) processEachLine(stats)
       else if (settings.contiguousGroups eq ContiguousGroups.only)
         processEachGroup(stats)
       else processAllGroups(stats)
 
-    private def getTokenRange(x: Seq[ImportExportStat]): TokenRange = {
-      val headTok = TreeOps.headTokenOrNull(x.head)
-      val lastTok = TreeOps.lastTokenOrNull(x.last)
+    private def getTokenRange(
+        head: ImportExportStat,
+        last: ImportExportStat,
+    ): TokenRange = {
+      val headTok = TreeOps.headTokenOrNull(head)
+      val lastTok = TreeOps.lastTokenOrNull(last)
       new TokenRange(
         getCommentsBefore(headTok).headOption.getOrElse(headTok),
         getCommentAfter(lastTok) ?? lastTok,
       )
     }
 
-    private def processEachLine(stats: Seq[Seq[ImportExportStat]]): Unit = stats
-      .flatten.foreach { stat =>
-        val group = Seq(stat)
-        val importString = processImports(group)
-        processTokenRanges(importString, getTokenRange(group))
+    private def processEachLine(stats: ImportStatsGroups): Unit = {
+      var rest = stats
+      while (rest.nonEmpty) {
+        val imports = rest.head
+        rest = rest.tail
+        var idx = 0
+        while (idx < imports.length) {
+          val stat = imports(idx)
+          val tokenRange = getTokenRange(stat, stat)
+          val importString = processImports(IndexedSeq(stat))
+          processTokenRanges(importString, tokenRange)
+          idx += 1
+        }
       }
+    }
 
-    private def processEachGroup(stats: Seq[Seq[ImportExportStat]]): Unit =
-      stats.foreach { group =>
-        val tokenRange = getTokenRange(group)
+    private def processEachGroup(stats: ImportStatsGroups): Unit = {
+      var rest = stats
+      while (rest.nonEmpty) {
+        val group = rest.head
+        rest = rest.tail
+        val tokenRange = getTokenRange(group.head, group.last)
         val importString = processImports(group)
         processTokenRanges(importString, tokenRange)
       }
+    }
 
-    private def processAllGroups(stats: Seq[Seq[ImportExportStat]]): Unit = {
-      val tokenRanges = stats.map(getTokenRange)
-      val importString = processImports(stats.flatten)
+    private def processAllGroups(stats: ImportStatsGroups): Unit = {
+      val tokenRanges = stats.map(x => getTokenRange(x.head, x.last))
+      val allStats = stats.iterator.flatten.toIndexedSeq
+      val importString = processImports(allStats)
       processTokenRanges(importString, tokenRanges*)
     }
 
@@ -1214,23 +1262,30 @@ object Imports extends RewriteFactory {
     */
   private class ExpandFull(implicit ctx: RewriteCtx) extends Fold {
     override protected final def getSelectorsToWrite(
-        clauses: IndexedSeq[Seq[Importee]],
+        clauses: Clauses,
         group: Grouping,
-    ): Iterable[Selectors] = {
-      val parts = new mutable.ArrayBuffer[Seq[Importee]]
-      removeRepeatedWildcards(clauses).foreach(splitByMember(_, parts))
-      val res = new mutable.ArrayBuffer[Selectors]
-      parts.foreach(expand(_, res))
-      res
+    ): List[SelectorsText] = {
+      val kept = removeRepeatedWildcards(clauses)
+      val parts = new mutable.ArrayBuffer[Clause](kept.length)
+      var idx = 0
+      while (idx < kept.length) {
+        splitByMember(kept(idx), parts)
+        idx += 1
+      }
+      val buf = new mutable.ListBuffer[SelectorsText]
+      idx = 0
+      while (idx < parts.length) {
+        expand(parts(idx), buf)
+        idx += 1
+      }
+      buf.result()
     }
 
     /** Returns the importers without their plain wildcards, except that of
       * `getKeptWildcard`. If the dialect has `allowGivenImports`, the importers
       * also lose the plain `given` beside each removed wildcard.
       */
-    private def removeRepeatedWildcards(
-        clauses: IndexedSeq[Seq[Importee]],
-    ): IndexedSeq[Seq[Importee]] = {
+    private def removeRepeatedWildcards(clauses: Clauses): Clauses = {
       val isRemoved: Importee => Boolean =
         if (ctx.dialect.allowGivenImports) isAWildcard else isWildcard
       val kept = getKeptWildcard(clauses)
@@ -1245,21 +1300,28 @@ object Imports extends RewriteFactory {
       * that must stay together.
       */
     private def expand(
-        clause: Seq[Importee],
-        dst: mutable.ArrayBuffer[Selectors],
+        clause: Clause,
+        dst: mutable.ListBuffer[SelectorsText],
     ): Unit = {
       val wildcards = clause.count(isAWildcard)
       val keepTogether = wildcards > 1 && ctx.dialect.allowGivenImports ||
         wildcards != 0 && clause.hasRename
       val givenUnit = clause.isGivenUnit
-      if (!keepTogether && !givenUnit) clause.foreach(x => dst += getSelector(x))
+      def expandAll(importees: Clause): Unit = {
+        var rest = importees
+        while (rest.nonEmpty) {
+          dst += getSelector(rest.head)
+          rest = rest.tail
+        }
+      }
+      if (!keepTogether && !givenUnit) expandAll(clause)
       else {
         val (core, others) = clause.partition(x =>
           keepTogether && (isAWildcard(x) || isARename(x)) ||
             givenUnit && inGivenUnit(x),
         )
         dst += getSelectors(core)
-        others.foreach(x => dst += getSelector(x))
+        expandAll(others)
       }
     }
   }
@@ -1280,24 +1342,22 @@ object Imports extends RewriteFactory {
         group: Grouping,
         kw: String,
         ref: String,
-        importers: Seq[Importer],
+        importers: List[Importer],
     ): Unit = {
-      val clauses: Iterable[Seq[Importee]] =
-        if (!settings.removeRedundantSelectors) importers.view.map(_.importees)
-        else {
-          val kept = removeRedundant(importers, writesEachImporter = true)
-          removeRepeatedImporters(removeRepeats(kept))
-        }
-      clauses.foreach(addSelectorsToGroup(group, kw, ref, _))
+      val add = (clause: Clause) => addSelectorsToGroup(group, kw, ref, clause)
+      if (!settings.removeRedundantSelectors) importers
+        .foreach(x => add(x.importees))
+      else {
+        val kept = removeRedundant(importers, writesEachImporter = true)
+        removeRepeatedImporters(removeRepeats(kept)).foreach(add)
+      }
     }
 
     /** Returns the importers without the importees that repeat those of another
       * importer. One plain wildcard stays, that of `getKeptWildcard`. Of each
       * name, the last stays.
       */
-    private def removeRepeats(
-        clauses: IndexedSeq[Seq[Importee]],
-    ): IndexedSeq[Seq[Importee]] = {
+    private def removeRepeats(clauses: Clauses): Clauses = {
       val kept = getKeptWildcard(clauses)
       val last = mutable.HashMap.empty[String, Importee.Name]
       clauses.foreach(_.foreach {
@@ -1333,7 +1393,7 @@ object Imports extends RewriteFactory {
         group: Grouping,
         kw: String,
         ref: String,
-        importers: Seq[Importer],
+        importers: List[Importer],
     ): Unit = {
       val clauses = removeRepeatedNames(
         removeRedundant(importers, writesEachImporter = false),
@@ -1346,9 +1406,7 @@ object Imports extends RewriteFactory {
       * without the names that an earlier importer imports, and without those
       * left empty.
       */
-    private def removeRepeatedNames(
-        clauses: IndexedSeq[Seq[Importee]],
-    ): IndexedSeq[Seq[Importee]] =
+    private def removeRepeatedNames(clauses: Clauses): Clauses =
       if (!settings.removeRedundantSelectors || clauses.lengthCompare(1) <= 0)
         clauses
       else {
@@ -1369,9 +1427,9 @@ object Imports extends RewriteFactory {
 
     /** Returns the selectors to write for the importees left after removal. */
     protected def getSelectorsToWrite(
-        clauses: IndexedSeq[Seq[Importee]],
+        clauses: Clauses,
         group: Grouping,
-    ): Iterable[Selectors] = {
+    ): List[SelectorsText] = {
       val sorting = settings.sort match {
         case x: Sort.SortBase
             if settings.numGroups == 0 || (group ne groups.last) ||
@@ -1387,8 +1445,8 @@ object Imports extends RewriteFactory {
       * and a given unit stays whole in the first part.
       */
     protected final def splitByMember(
-        clause: Seq[Importee],
-        dst: mutable.ArrayBuffer[Seq[Importee]],
+        clause: Clause,
+        dst: mutable.ArrayBuffer[Clause],
     ): Unit = {
       val repeats = clause.lengthCompare(1) > 0 && !clause.hasWildcard && {
         val members = mutable.HashSet.empty[String]
@@ -1421,15 +1479,19 @@ object Imports extends RewriteFactory {
       *   the order of the importers' text, or null for source order
       */
     private def pack(
-        clauses: IndexedSeq[Seq[Importee]],
+        clauses: Clauses,
         sorting: Ordering[String],
-    ): Iterable[Selectors] = {
-      val items = new mutable.ArrayBuffer[Seq[Importee]]
-      clauses.foreach(splitByMember(_, items))
+    ): List[SelectorsText] = {
+      val items = new mutable.ArrayBuffer[Clause](clauses.length)
+      var idx = 0
+      while (idx < clauses.length) {
+        splitByMember(clauses(idx), items)
+        idx += 1
+      }
       val packed = new mutable.ArrayBuffer[mutable.ArrayBuffer[Importee]]
       // selectors of an output importer made of one item, else null
-      val selectorsOf = new mutable.ArrayBuffer[Selectors]
-      def place(item: Seq[Importee], selectors: Selectors): Unit = {
+      val selectorsOf = new mutable.ArrayBuffer[SelectorsText]
+      def place(item: Clause, selectors: SelectorsText): Unit = {
         val i = packed.indexWhere(!_.exists(x => item.exists(isConflict(x, _))))
         if (i < 0) {
           packed += mutable.ArrayBuffer(item*); selectorsOf += selectors
@@ -1439,7 +1501,7 @@ object Imports extends RewriteFactory {
         .foreach(x => place(x.importees, x))
       else sortImporters(items)(identity).foreach(place(_, null)) // no selectors yet
       // duplicates keep the earliest
-      packed.indices.map { i =>
+      List.tabulate(packed.length) { i =>
         val selectors = selectorsOf(i)
         if (selectors ne null) selectors
         else {
@@ -1450,7 +1512,7 @@ object Imports extends RewriteFactory {
             if ((y eq null) || t.begOffset < y.begOffset) duplicates
               .update(key, t)
           }
-          getSelectors(duplicates.values.toSeq)
+          getSelectors(duplicates.values.toList)
         }
       }
     }
@@ -1467,9 +1529,7 @@ object Imports extends RewriteFactory {
     * }}}
     */
   private class ExpandNone(implicit ctx: RewriteCtx) extends Base {
-    override protected def processImports(
-        stats: Seq[Seq[ImportExportStat]],
-    ): Unit = {
+    override protected def processImports(stats: ImportStatsGroups): Unit = {
       val sb = new StringBuilder()
       val patchBuilder = new mutable.ArrayBuffer[TokenPatch]
       val commentsAbove = new mutable.ArrayBuffer[T]
