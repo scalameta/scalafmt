@@ -2,6 +2,11 @@ package scala.collection
 
 package object mutable {
 
+  implicit class ImplicitIndexedSeq[A](private val obj: IndexedSeq[A])
+      extends AnyVal {
+    def mapInPlace(f: A => A): Unit = obj.transform(f)
+  }
+
   implicit class ImplicitMap[K, V](private val obj: Map[K, V]) extends AnyVal {
     def updateWith(
         key: K,
