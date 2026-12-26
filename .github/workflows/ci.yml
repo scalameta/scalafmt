@@ -92,6 +92,7 @@ jobs:
     timeout-minutes: 60
     env:
       SCALANATIVE_GC_TRAP_BASED_YIELDPOINTS: "0"   # avoid intermittent SIGSEGV (scala-native#4917)
+      GC_MAXIMUM_HEAP_SIZE: 5G   # the default is all the RAM, which sbt needs too
     steps:
       - *checkout
       - *jdk
