@@ -139,7 +139,7 @@ object Imports extends RewriteFactory {
       raw: String,
       importees: Clause,
       commentsBefore: List[T] = Nil,
-      commentAfter: T = null,
+      commentsAfter: List[T] = Nil,
       padding: String = "",
   )
 
@@ -578,7 +578,8 @@ object Imports extends RewriteFactory {
         needRaw: Boolean = true,
     ): SelectorsText = {
       val selectorString = getText(selector)
-      val (commentsBefore, commentAfter) = getCommentsAround(selector)
+      val commentsBefore = getCommentsBefore(selector)
+      val commentsAfter = getCommentsAfter(selector)
       if (mustUseBraces(selector)) {
         val sb = new StringBuilder
         sb.append(openBrace)
@@ -591,11 +592,15 @@ object Imports extends RewriteFactory {
           sb.append(x.text).appendNL
         }
         sb.append(selectorString)
-        if (commentAfter ne null) sb.append(' ').append(commentAfter.text)
-          .appendNL
+        comments = commentsAfter
+        while (comments.nonEmpty) {
+          val x = comments.head
+          comments = comments.tail
+          sb.append(' ').append(x.text).appendNL
+        }
         val pretty = sb.append(closeBrace).result()
         val useRaw = needRaw &&
-          (commentsBefore.nonEmpty || (commentAfter ne null) || padBraces)
+          (commentsBefore.nonEmpty || commentsAfter.nonEmpty || padBraces)
         val raw = if (useRaw) s"{$selectorString}" else pretty
         SelectorsText(pretty, raw, selector :: Nil)
       } else SelectorsText(
@@ -603,7 +608,7 @@ object Imports extends RewriteFactory {
         selectorString,
         selector :: Nil,
         commentsBefore,
-        commentAfter,
+        commentsAfter,
         if (keepsWidth && hasArrow(selector)) {
           // replace the braces with spaces, to keep the column of a comment
           val width = openBrace.length + selector.text.length +
@@ -627,7 +632,9 @@ object Imports extends RewriteFactory {
         while (rest.nonEmpty) {
           val selector = rest.head
           rest = rest.tail
-          val (commentsBefore, commentAfter) = getCommentsAround(selector.tree)
+          val isLast = rest.isEmpty
+          val commentsBefore = getCommentsBefore(selector.tree)
+          val commentsAfter = getCommentsAfter(selector.tree)
           // comments are rare; avoid creating functions for each selector
           var comments = commentsBefore
           while (comments.nonEmpty) {
@@ -637,9 +644,14 @@ object Imports extends RewriteFactory {
             sb.append(x.text).appendNL
           }
           sb.append(selector.text)
-          if (rest.nonEmpty) sb.append(", ")
-          else if (commentAfter ne null) sb.append(' ')
-          if (commentAfter ne null) sb.append(commentAfter.text).appendNL
+          comments = commentsAfter
+          if (!isLast) sb.append(", ")
+          while (comments.nonEmpty) {
+            val x = comments.head
+            comments = comments.tail
+            if (isLast) sb.append(' ')
+            sb.append(x.text).appendNL
+          }
         }
         val pretty = sb.append(closeBrace).result()
         val raw =
@@ -701,9 +713,6 @@ object Imports extends RewriteFactory {
         .is[T.RightArrow]
     }
 
-    protected final def getCommentsAround(tree: Tree): (List[T], T) =
-      getCommentsBefore(tree) -> getCommentAfter(tree)
-
     protected final def getCommentsBefore(tok: T): List[T] = {
       var hadLf = false
       val slc = new mutable.ListBuffer[T]
@@ -730,13 +739,26 @@ object Imports extends RewriteFactory {
         case _ => MaybeBool.False
       }
 
-    protected final def getCommentAfter(tree: Tree): T =
+    protected final def getCommentsAfter(tree: Tree): List[T] =
       getCommentAfter(TreeOps.lastTokenOrNull(tree))
+        .nnFold(List.empty[T])(_ :: Nil)
 
     /** The spaces to write between an import and the comment after it. */
-    protected final def spacesBefore(comment: T): String = {
+    private def spacesBefore(comment: T): String = {
       val prev = ctx.tokenTraverser.prevNonTrivialToken(comment)
       " " * (comment.start - prev.end)
+    }
+
+    /** Whether only spaces follow the token on its line.
+      * @param skipComments
+      *   whether comments may follow too
+      */
+    protected final def endsLine(
+        tok: T,
+        skipComments: Boolean = false,
+    ): Boolean = {
+      val pred = if (skipComments) TokenOps.isHTrivia else TokenOps.isHSpace
+      ctx.tokens.findNotOrNull(pred, ctx.getIndex(tok) + 1).is[T.AtEOLorF]
     }
 
     /** Returns the indentation of the line that holds the token. */
@@ -762,11 +784,32 @@ object Imports extends RewriteFactory {
       def appendNL: StringBuilder = sb.append(eol)
 
       /** Appends the comment as a line at the indentation; a column-0 comment
-        * keeps column 0. The source provides the indentation of the first line.
+        * keeps column 0.
+        * @param firstIndent
+        *   the indentation of the first line; empty if it stays in the source
         */
-      def appendCommentLine(comment: T, indent: String): StringBuilder = {
-        if (sb.nonEmpty && comment.pos.startColumn != 0) sb.append(indent)
+      def appendCommentLine(
+          comment: T,
+          indent: String,
+          firstIndent: String = "",
+      ): StringBuilder = {
+        if (sb.isEmpty) sb.append(firstIndent)
+        else if (comment.pos.startColumn != 0) sb.append(indent)
         sb.append(comment.text).appendNL
+      }
+
+      /** Appends the comments after an import, on its line. */
+      def appendCommentsAfter(comments: List[T]): StringBuilder = {
+        if (comments.nonEmpty) {
+          val head = comments.head
+          sb.append(spacesBefore(head)).append(head.text)
+          var rest = comments.tail
+          while (rest.nonEmpty) {
+            sb.append(' ').append(rest.head.text)
+            rest = rest.tail
+          }
+        }
+        sb
       }
     }
 
@@ -782,6 +825,10 @@ object Imports extends RewriteFactory {
     ): Unit
 
     protected val groups = Array.fill(settings.numGroups + 1)(new Grouping)
+
+    /** Each element has the comments after one importer. */
+    private val tailComments = mutable.ListBuffer.empty[List[T]]
+    private val partialComments = mutable.ListBuffer.empty[List[T]]
 
     protected def addSelectorsToGroup(
         group: Grouping,
@@ -1107,8 +1154,6 @@ object Imports extends RewriteFactory {
       }
       groupEntries.foreach(_.foreach(_.selectors.importees.foreach(countImportee)))
       val seenImports = mutable.HashMap.empty[Importer, Int]
-      val partialComments = mutable.ListBuffer.empty[T]
-      val appendPartialComment: T => Unit = partialComments += _
       val sb = new StringBuilder()
       @inline
       def appendIndent(): Unit = if (sb.nonEmpty) sb.append(indent)
@@ -1120,19 +1165,19 @@ object Imports extends RewriteFactory {
           rest = rest.tail
         }
       }
-      def processImporteeComments(
-          appendTailComment: T => Unit,
-      )(tree: Importee): Unit = tree.parent match {
+      def processImporteeComments(tree: Importee): Unit = tree.parent match {
         case Some(p: Importer) =>
           val newSeen = seenImports.getOrElse(p, 0) + 1
           seenImports(p) = newSeen
           val isHead = newSeen == 1
           val isLast = newSeen == countsToWrite.getOrElse(p, 0)
           // for `a.b // c`, we write `// c` with the selector `b`
-          if (isLast && p.pos.end != tree.pos.end) getCommentAfter(p).nnFor(
-            if (newSeen == p.importees.length) appendTailComment
-            else appendPartialComment,
-          )
+          if (isLast && p.endOffset != tree.endOffset) {
+            val comments = getCommentsAfter(p)
+            if (comments.nonEmpty)
+              if (newSeen == p.importees.length) tailComments += comments
+              else partialComments += comments
+          }
           p.parent match {
             case Some(pp: ImportExportStat) =>
               if (
@@ -1166,27 +1211,19 @@ object Imports extends RewriteFactory {
             val entry = sorted.head
             sorted = sorted.tail
             import entry.*, selectors.*
-            val commentsAfterBuilder = Seq.newBuilder[T]
-            val appendTailComment: T => Unit = commentsAfterBuilder += _
-            importees.foreach(processImporteeComments(appendTailComment))
+            importees.foreach(processImporteeComments)
             appendComments(commentsBefore)
             // prefer the comment of an importer that we write whole
-            if (partialComments.nonEmpty) {
-              commentsAfterBuilder ++= partialComments
-              partialComments.clear()
-            }
-            val commentsAfter = commentsAfterBuilder.result().iterator
-            val trailingComment = commentAfter ?? {
-              if (commentsAfter.hasNext) commentsAfter.next() else null
-            }
-            commentsAfter.foreach(comment =>
-              if (commentAfter ne comment) appendComment(comment),
-            )
+            tailComments ++= partialComments
+            partialComments.clear()
+            val trailingComments =
+              if (commentsAfter.nonEmpty || tailComments.isEmpty) commentsAfter
+              else tailComments.remove(0)
+            tailComments.foreach(appendComments)
+            tailComments.clear()
             appendIndent()
             sb.append(kw).append(' ').append(ref).append(padding).append(pretty)
-            if (trailingComment ne null) sb.append(spacesBefore(trailingComment))
-              .append(trailingComment.text)
-            sb.appendNL
+              .appendCommentsAfter(trailingComments).appendNL
           }
         }
       }
@@ -1204,10 +1241,9 @@ object Imports extends RewriteFactory {
         last: ImportExportStat,
     ): TokenRange = {
       val headTok = TreeOps.headTokenOrNull(head)
-      val lastTok = TreeOps.lastTokenOrNull(last)
       new TokenRange(
         getCommentsBefore(headTok).headOption.getOrElse(headTok),
-        getCommentAfter(lastTok) ?? lastTok,
+        getCommentsAfter(last).lastOrNull ?? TreeOps.lastTokenOrNull(last),
       )
     }
 
@@ -1540,16 +1576,19 @@ object Imports extends RewriteFactory {
         t.importers.foreach { importer =>
           val selectors =
             getSelectors(filterImportees(importer), needRaw = false)
-          import selectors.{commentAfter, commentsBefore}
+          import selectors.{commentsAfter, commentsBefore}
           commentsAbove ++= commentsBefore
           sb.clear()
           sb.append(getRef(importer)).append(selectors.padding)
             .append(selectors.pretty)
           // leave a comment after the importer in place
-          if ((commentAfter ne null) && commentAfter.end < importer.pos.end)
+          if (
+            commentsAfter.nonEmpty &&
+            commentsAfter.head.end < importer.endOffset
+          )
             if (endsLine(TreeOps.lastTokenOrNull(importer))) sb
-              .append(spacesBefore(commentAfter)).append(commentAfter.text)
-            else commentsAbove += commentAfter
+              .appendCommentsAfter(commentsAfter)
+            else commentsAbove ++= commentsAfter
           val tokens = importer.tokens
           // replace the first token
           patchBuilder += TokenPatch.Replace(tokens(0), sb.result())
@@ -1574,13 +1613,6 @@ object Imports extends RewriteFactory {
         ctx.addPatchSet(patchBuilder)
       }
     }
-
-    private def endsLine(tok: T): Boolean = ctx.tokenTraverser
-      .findAtOrAfter(ctx.getIndex(tok) + 1) {
-        case _: T.AtEOL | _: T.EOF => MaybeBool.True
-        case _: T.HSpace => MaybeBool.Maybe
-        case _ => MaybeBool.False
-      } ne null
   }
 
   private def getRef(importer: Importer): String = {
