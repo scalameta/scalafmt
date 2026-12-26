@@ -55,10 +55,14 @@ case class RunnerSettings(
       cb: FormatEvent.CompleteFormat => Unit,
   ) = copy(completeCallback = cb)
 
-  private implicit val parserOptions: ParserOptions = ParserOptions.default
-    .withCaptureComments(false)
-
-  def parse(input: meta.inputs.Input): Parsed[? <: Tree] = getParser(input)
+  def parse(
+      input: meta.inputs.Input,
+      captureComments: Boolean = false,
+  ): Parsed[? <: Tree] = {
+    implicit val options: ParserOptions = ParserOptions.default
+      .withCaptureComments(captureComments)
+    getParser(input)
+  }
 
   @inline
   def isDefaultDialect = dialect.source == NamedDialect.defaultName
