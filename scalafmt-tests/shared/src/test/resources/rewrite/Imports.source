@@ -17378,6 +17378,8 @@ import a.*
 import a.b
 >>>
 import a.*
+// c
+import a.b
 <<< removeRedundantSelectors and groups, a wildcard, then a name after a comment
 rewrite.imports {
   removeRedundantSelectors = true
@@ -20475,8 +20477,8 @@ rewrite.imports {
 import a.{X, b as c, *}
 import a.*
 >>>
-import a.*
 import a.b as c
+import a.{X, *}
 <<< removeRedundantSelectors, fold, a name and a rename beside a wildcard, then a wildcard after a class, contiguousGroups = only
 runner.dialect = scala3
 rewrite.imports {
@@ -20541,8 +20543,11 @@ import a.{
 import a.*
 >>>
 // above
+import a.{
+  X, // why
+  *
+}
 import a.b as c
-import a.*
 <<< a wildcard between two beside names and renames, removeRedundantSelectors = some, fold, scala3
 runner.dialect = scala3
 rewrite.imports {
@@ -20554,8 +20559,8 @@ import a.{X, b as c, *}
 import a.*
 import a.{Y, d as e, *}
 >>>
+import a.{X, Y, *}
 import a.{b as c, d as e}
-import a.*
 <<< a wildcard between two beside names and renames, removeRedundantSelectors = some, unfold, scala3
 runner.dialect = scala3
 rewrite.imports {
@@ -20586,11 +20591,11 @@ import a.{Z, d as e, *}
 import a.*
 >>>
 package p
+// third
 // first
 // second
+import a.{X, Y, Z, *}
 import a.{b as c, d as e}
-// third
-import a.*
 <<< names beside a wildcard, removeRedundantSelectors = some, fold, scala3
 runner.dialect = scala3
 rewrite.imports {
@@ -20622,19 +20627,19 @@ import l.X
 import m.{X, X, *}
 import n.X, n.*, o.Y
 >>>
-import a.*
+import a.{X, *}
 import b.*
 import c.*
 import d.*
-import e.*
-import f.*
-import g.*
-import h.*
-import i.{b as c, *}
+import e.{X, *}
+import f.{X, *}
+import g.{X, Y, *}
+import h.{X, *}
+import i.{X, b as c, *}
 import j.{b as c, *}
 import k.{b, b as z, *}
 import l.*
-import m.*
+import m.{X, *}
 import n.*
 import o.Y
 <<< names beside a wildcard, removeRedundantSelectors = some, unfold, scala3
@@ -20669,19 +20674,27 @@ import m.{X, X, *}
 import n.X, n.*, o.Y
 >>>
 import a.*
+import b.X
 import b.*
 import c.*
+import c.X
+import d.X
+import d.Y
 import d.*
 import e.*
+import e.X
 import f.*
 import g.*
 import h.*
 import i.{b as c, *}
+import j.X
 import j.{b as c, *}
 import k.b
 import k.{b as z, *}
 import l.*
+import l.X
 import m.*
+import n.X
 import n.*
 import o.Y
 <<< names beside a wildcard, removeRedundantSelectors = some and groups, scala3
@@ -20715,19 +20728,20 @@ import l.X
 import m.{X, X, *}
 import n.X, n.*, o.Y
 >>>
-import a.*
+import a.{X, *}
 import b.*
 import c.*
 import d.*
-import e.*
-import f.*
-import g.*
-import h.*
-import i.{b as c, *}
+import e.{X, *}
+import f.{X, *}
+import g.{X, *}
+import g.{Y, *}
+import h.{X, *}
+import i.{X, b as c, *}
 import j.{b as c, *}
 import k.{b, b as z, *}
 import l.*
-import m.*
+import m.{X, *}
 import n.*
 import o.Y
 <<< names beside a wildcard, removeRedundantSelectors = some only, scala3
@@ -20758,28 +20772,28 @@ import l.X
 import m.{X, X, *}
 import n.X, n.*, o.Y
 >>>
-import a.*
+import a.{X, *}
 import b.X
 import b.*
 import c.*
 import c.X
 import d.{X, Y}
 import d.*
-import e.*
+import e.{X, *}
 import e.X
-import f.*
-import f.*
-import g.*
-import g.*
+import f.{X, *}
+import f.{X, *}
+import g.{X, *}
+import g.{Y, *}
 import h.*
-import h.*
-import i.{b as c, *}
+import h.{X, *}
+import i.{X, b as c, *}
 import j.X
 import j.{b as c, *}
 import k.{b, b as z, *}
 import l.{X as _, *}
 import l.X
-import m.*
+import m.{X, *}
 import n.X, n.*, o.Y
 <<< names beside two wildcards, removeRedundantSelectors = some, fold, scala3
 runner.dialect = scala3
@@ -20819,32 +20833,32 @@ import m.{X as Z, *}
 import n.{X, b as c, *}
 import n.{X as _, *}
 >>>
+import a.{X, *}
 import a.b as c
-import a.*
-import b.*
+import b.{X, *}
 import b.b as c
-import c.{b as c, *}
-import d.*
+import c.{X, b as c, Y, *}
+import d.{X, *}
+import e.{X, *}
 import e.b as c
-import e.*
-import f.*
+import f.{X, *}
 import f.b as c
-import g.{b as c, *}
+import g.{X, b as c, *}
 import g.{d as e, *}
-import h.{b as c, *}
-import h.{d as e, *}
-import i.{b as c, *}
+import h.{X, b as c, *}
+import h.{Y, d as e, *}
+import i.{X, b as c, *}
 import i.{d as e, *}
+import j.{X, Y, *}
 import j.{b as c, d as e}
-import j.*
+import k.{b, *}
 import k.b as c
-import k.*
 import l.{b, d as e}
 import l.{b as c, *}
-import m.{b as c, *}
+import m.{X, b as c, *}
 import m.{X as Z, *}
+import n.{X, *}
 import n.b as c
-import n.*
 <<< names beside two wildcards, removeRedundantSelectors = some and groups, scala3
 runner.dialect = scala3
 rewrite.imports {
@@ -20883,31 +20897,34 @@ import m.{X as Z, *}
 import n.{X, b as c, *}
 import n.{X as _, *}
 >>>
-import a.b as c
+import a.{X, b as c, *}
 import a.*
 import b.*
-import b.b as c
-import c.{b as c, *}
-import d.*
+import b.{X, b as c, *}
+import c.{X, b as c, *}
+import c.{Y, b as c, *}
+import d.{X, *}
 import e.b as c
-import e.*
+import e.{X, *}
 import f.*
-import f.b as c
+import f.{X, b as c, *}
 import g.{b as c, *}
-import g.{d as e, *}
-import h.{b as c, *}
-import h.{d as e, *}
+import g.{X, d as e, *}
+import h.{X, b as c, *}
+import h.{Y, d as e, *}
+import i.{X, b as c, d as e, *}
 import i.{b as c, *}
 import i.{d as e, *}
-import j.{b as c, d as e}
+import j.{X, b as c, d as e, *}
+import j.{Y, b as c, *}
 import j.*
-import k.b as c
+import k.{b, b as c, *}
 import k.*
 import l.{b, d as e}
 import l.{b as c, *}
-import m.{b as c, *}
+import m.{X, b as c, *}
 import m.{X as Z, *}
-import n.b as c
+import n.{X, b as c, *}
 import n.*
 <<< names beside two wildcards, removeRedundantSelectors = some only, scala3
 runner.dialect = scala3
@@ -20944,35 +20961,35 @@ import m.{X as Z, *}
 import n.{X, b as c, *}
 import n.{X as _, *}
 >>>
-import a.{b as c, *}
+import a.{X, b as c, *}
 import a.*
 import b.*
-import b.{b as c, *}
-import c.{b as c, *}
-import c.{b as c, *}
-import d.{b as _, *}
+import b.{X, b as c, *}
+import c.{X, b as c, *}
+import c.{Y, b as c, *}
+import d.{X, b as _, *}
 import d.*
-import e.{b as c, *}
-import e.*
-import f.*
-import f.{b as c, *}
-import g.{b as c, *}
-import g.{d as e, *}
-import h.{b as c, *}
-import h.{d as e, *}
-import i.{b as c, d as e, *}
+import e.{X, b as c, *}
+import e.{X, *}
+import f.{X, *}
+import f.{X, b as c, *}
+import g.{X, b as c, *}
+import g.{X, d as e, *}
+import h.{X, b as c, *}
+import h.{Y, d as e, *}
+import i.{X, b as c, d as e, *}
 import i.{b as c, *}
 import i.{d as e, *}
-import j.{b as c, d as e, *}
-import j.{b as c, *}
+import j.{X, b as c, d as e, *}
+import j.{Y, b as c, *}
 import j.*
 import k.{b, b as c, *}
 import k.*
 import l.{b, b as c, d as e, *}
 import l.{b as c, *}
-import m.{b as c, *}
+import m.{X, b as c, *}
 import m.{X as Z, *}
-import n.{b as c, *}
+import n.{X, b as c, *}
 import n.{X as _, *}
 <<< names beside their renames and wildcards, removeRedundantSelectors = some, fold, scala3
 runner.dialect = scala3
@@ -21017,14 +21034,14 @@ import d.{b as c, *}
 import d.b
 import e.{b, c}
 import f.{b, b as c, *}
+import g.{b, *}
 import g.b as c
-import g.*
-import h.{b as c, *}
+import h.{b, b as c, *}
 import h.{d as e, *}
-import i.*
-import j.{b as _, *}
-import k.{b, b as c, *}
-import l.{b, b as c, *}
+import i.{b, *}
+import j.{X, b as _, *}
+import k.{b, b as c, X, *}
+import l.{X, b, b as c, *}
 <<< names beside their renames and wildcards, removeRedundantSelectors = some, unfold, scala3
 runner.dialect = scala3
 rewrite.imports {
@@ -21072,6 +21089,7 @@ import e.b
 import e.c
 import f.b
 import f.{b as c, *}
+import f.X
 import g.b as c
 import g.*
 import h.{b as c, *}
@@ -21128,15 +21146,14 @@ import e.c
 import e.b
 import f.{b as c, *}
 import f.b
-import g.b as c
 import g.*
-import h.{b as c, *}
+import g.{b, b as c, *}
 import h.{d as e, *}
-import i.*
-import j.{b as _, *}
-import k.{b as c, *}
-import k.b
-import l.{b as c, *}
+import h.{b, b as c, *}
+import i.{b, *}
+import j.{X, b as _, *}
+import k.{X, b, b as c, *}
+import l.{X, b as c, *}
 import l.b
 <<< names beside their renames and wildcards, removeRedundantSelectors = some only, scala3
 runner.dialect = scala3
@@ -21191,11 +21208,11 @@ import h.{d as e, *}
 import h.{b, b as c, *}
 import i.{b, b as _, *}
 import i.{b, b as _, *}
-import j.{b as _, *}
-import j.{b as _, *}
+import j.{X, b as _, *}
+import j.{X, b as _, *}
 import k.{b, b as c, *}
-import k.{b, b as c, *}
-import l.{b, b as c, *}
+import k.{X, b, b as c, *}
+import l.{X, b, b as c, *}
 import l.{b, b as c, *}
 <<< names beside plain givens and wildcards, removeRedundantSelectors = some, fold, scala3
 runner.dialect = scala3
@@ -21221,17 +21238,17 @@ import h.{given, *}
 import h.given
 import i.{X, given A, given, *}
 >>>
-import a.{given, *}
+import a.{X, given, *}
 import b.{given, *}
-import c.{given, *}
+import c.{X, given, *}
+import d.{X, given, *}
 import d.b as c
-import d.{given, *}
+import e.{X, *}
 import e.{b as c, given}
-import e.*
 import f.{given, *}
 import g.{given, *}
 import h.{given, *}
-import i.{given, *}
+import i.{X, given, *}
 <<< names beside plain givens and wildcards, removeRedundantSelectors = some, unfold, scala3
 runner.dialect = scala3
 rewrite.imports {
@@ -21258,6 +21275,7 @@ import i.{X, given A, given, *}
 >>>
 import a.given
 import a.*
+import b.X
 import b.given
 import b.*
 import c.given
@@ -21299,20 +21317,21 @@ import h.{given, *}
 import h.given
 import i.{X, given A, given, *}
 >>>
-import a.{given, *}
+import a.{X, given, *}
 import b.given
 import b.*
-import c.{given, *}
-import d.b as c
+import c.given
+import c.{X, *}
+import d.{X, b as c, *}
 import d.{given, *}
-import e.{b as c, given}
+import e.{X, b as c, given, *}
 import e.*
 import f.given
 import f.*
 import g.given
 import g.*
 import h.{given, *}
-import i.{given, *}
+import i.{X, given, *}
 <<< names beside plain givens and wildcards, removeRedundantSelectors = some only, scala3
 runner.dialect = scala3
 rewrite.imports.removeRedundantSelectors = some
@@ -21334,14 +21353,14 @@ import h.{given, *}
 import h.given
 import i.{X, given A, given, *}
 >>>
-import a.{given, *}
+import a.{X, given, *}
 import b.{X, given}
 import b.*
 import c.{given, *}
-import c.*
-import d.{b as c, *}
+import c.{X, *}
+import d.{X, b as c, *}
 import d.{given, *}
-import e.{b as c, given, *}
+import e.{X, b as c, given, *}
 import e.*
 import f.given
 import f.*
@@ -21349,7 +21368,7 @@ import g.given
 import g.{given, *}
 import h.{given, *}
 import h.given
-import i.{given, *}
+import i.{X, given, *}
 <<< names beside plain givens and wildcards, removeRedundantSelectors = some, unfold, scala213source3
 runner.dialect = scala213source3
 rewrite.imports {
@@ -21374,12 +21393,15 @@ import h.{given, *}
 import h.given
 >>>
 import a.{given, *}
+import b.X
+import b.given
 import b.*
 import c.{given, *}
 import d.b as c
 import d.{given, *}
 import e.{b as c, given, *}
 import e.*
+import f.given
 import f.*
 import g.{given, *}
 import h.{given, *}
