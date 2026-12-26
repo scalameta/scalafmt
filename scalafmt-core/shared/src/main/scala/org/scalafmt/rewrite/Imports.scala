@@ -1094,12 +1094,13 @@ object Imports extends RewriteFactory {
           appendTailComment: T => Unit,
       )(tree: Importee): Unit = tree.parent match {
         case Some(p: Importer) =>
-          val newSeen = seenImports.updateWith(p)(x => Some(1 + x.getOrElse(0)))
-          val isHead = newSeen.contains(1)
-          val isLast = newSeen.contains(countsToWrite.getOrElse(p, 0))
+          val newSeen = seenImports.getOrElse(p, 0) + 1
+          seenImports(p) = newSeen
+          val isHead = newSeen == 1
+          val isLast = newSeen == countsToWrite.getOrElse(p, 0)
           // for `a.b // c`, we write `// c` with the selector `b`
           if (isLast && p.pos.end != tree.pos.end) getCommentAfter(p).nnFor(
-            if (newSeen.contains(p.importees.length)) appendTailComment
+            if (newSeen == p.importees.length) appendTailComment
             else appendPartialComment,
           )
           p.parent match {
@@ -1446,7 +1447,7 @@ object Imports extends RewriteFactory {
           packed(i).foreach { t =>
             val key = getDuplicateKey(t)
             val y = duplicates.getOrElse(key, null)
-            if ((y eq null) || t.pos.start < y.pos.start) duplicates
+            if ((y eq null) || t.begOffset < y.begOffset) duplicates
               .update(key, t)
           }
           getSelectors(duplicates.values.toSeq)
