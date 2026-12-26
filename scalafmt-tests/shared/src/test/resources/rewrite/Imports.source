@@ -830,6 +830,225 @@ class B:
   import baz._
 // foo
   import foo._
+<<< import after an open brace on its line
+rewrite.imports.expand = true
+rewrite.imports.sort = ascii
+===
+object a { import b.B
+  def f = 1
+}
+>>>
+object a {
+  import b.B
+
+  def f = 1
+}
+<<< import after a block comment on its line, then a blank line
+rewrite.imports.expand = true
+rewrite.imports.sort = ascii
+===
+object a:
+  /* c */ import b.B
+
+  def f = 1
+>>>
+object a:
+  /* c */
+  import b.B
+
+  def f = 1
+<<< import after a block comment on its line, then a line of spaces, then an outdent
+rewrite.imports.expand = true
+rewrite.imports.sort = ascii
+===
+object a:
+  /* c */ import b.B
+  
+object c
+>>>
+object a:
+  /* c */
+  import b.B
+
+object c
+<<< import, then a line of spaces, then an outdent
+rewrite.imports.expand = true
+rewrite.imports.sort = ascii
+===
+object a:
+  import b.B
+  
+object c
+>>>
+object a:
+  import b.B
+
+  object c
+<<< import, then blank lines with and without spaces, then an outdent
+rewrite.imports.expand = true
+rewrite.imports.sort = ascii
+===
+object a:
+  import b.B
+    
+
+  
+object c
+>>>
+object a:
+  import b.B
+
+  object c
+<<< import, then a blank line, then an outdent
+rewrite.imports.expand = true
+rewrite.imports.sort = ascii
+===
+object a:
+  import b.B
+
+object c
+>>>
+object a:
+  import b.B
+
+object c
+<<< import, then a line of spaces, then a statement
+rewrite.imports.expand = true
+rewrite.imports.sort = ascii
+===
+object a:
+  import b.B
+    
+  def f = 1
+>>>
+object a:
+  import b.B
+
+  def f = 1
+<<< import repeated after a body, then a statement
+rewrite.imports.expand = true
+rewrite.imports.groups = [[".*"]]
+rewrite.imports.sort = ascii
+===
+object a:
+  import b.B
+  def f =
+    1
+  import b.B
+  def g = 2
+>>>
+object a:
+  import b.B
+  def f =
+    1
+    def g = 2
+<<< import repeated, then an outdent
+rewrite.imports.expand = true
+rewrite.imports.groups = [[".*"]]
+rewrite.imports.sort = ascii
+===
+object a:
+  import b.B
+  def f = 1
+  import b.B
+object c
+>>>
+object a:
+  import b.B
+  def f = 1
+  object c
+<<< import repeated, then a line of spaces, then an outdent
+rewrite.imports.expand = true
+rewrite.imports.groups = [[".*"]]
+rewrite.imports.sort = ascii
+===
+object a:
+  import b.B
+  def f = 1
+  import b.B
+  
+object c
+>>>
+object a:
+  import b.B
+  def f = 1
+
+  object c
+<<< import after an open brace, then code on its line
+rewrite.imports.expand = true
+rewrite.imports.sort = ascii
+===
+object a { import b.B; def f = 1 }
+>>>
+object a { import b.B; def f = 1 }
+<<< line comment after an open brace, above an import
+rewrite.imports.expand = true
+rewrite.imports.sort = ascii
+===
+object a { // c
+  import b.B
+  def f = 1
+}
+>>>
+object a { // c
+  import b.B
+
+  def f = 1
+}
+<<< two imports on one line, separated by a semicolon
+rewrite.imports.expand = true
+===
+object a {
+  import b.B; import c.C
+  def f = 1
+}
+>>>
+object a {
+  import b.B; import c.C
+
+  def f = 1
+}
+<<< import after a block comment on its line, below a def, then a statement
+rewrite.imports.expand = true
+rewrite.imports.groups = [[".*"]]
+rewrite.imports.sort = ascii
+===
+object a:
+  import b.B
+  def f = 1
+  /* c */ import c.C
+  def g = 2
+>>>
+object a:
+  import b.B
+  import c.C
+  def f = 1
+  /* c */
+  def g = 2
+<<< format: off below an import, sort, a region that holds a val after imports
+rewrite.imports.selectors = fold
+rewrite.imports.groups = [[".*"]]
+rewrite.imports.sort = ascii
+===
+object A {
+  import c.W
+  def f = 1
+  import a.X
+  // format: off
+  val identity = Array(1, 0,
+                       0, 1)
+  // format: on
+}
+>>>
+object A {
+  import a.X
+  import c.W
+  def f = 1
+    // format: off
+  val identity = Array(1, 0,
+                       0, 1)
+  // format: on
+}
 <<< #3189 ascii expand
 rewrite.imports.sort = ascii
 rewrite.imports.expand = true
