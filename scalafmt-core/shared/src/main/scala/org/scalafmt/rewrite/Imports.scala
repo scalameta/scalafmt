@@ -96,7 +96,7 @@ object Imports extends RewriteFactory {
     else if (selectors eq Newlines.fold) new Fold
     else if (settings.numGroups != 0) new ExpandPart
     else if (settings.sort ne Sort.none) new ExpandNone
-    else null
+    else new RemoveRepeated
   }
 
   private val allImportRules: Set[Rewrite] =
@@ -611,7 +611,7 @@ object Imports extends RewriteFactory {
     private val toNewSyntax = ConvertToNewScala3Syntax.enabled(ctx.style)
     private val writesStar = toNewSyntax &&
       ConvertToNewScala3Syntax.convertsImportWildcard(ctx.style)
-    private val writesAs = toNewSyntax &&
+    protected val writesAs = toNewSyntax &&
       ConvertToNewScala3Syntax.convertsImportRename(ctx.style)
     /* Check only that a range exists: the formatter applies it to the lines
      * after the rewrite, and would print the padding of those outside it. */
@@ -653,6 +653,12 @@ object Imports extends RewriteFactory {
 
       val importStats = seqSeqBuilder.result()
       if (importStats.nonEmpty) processImports(importStats)
+    }
+
+    /** Removes the statement, and its line if nothing else is there. */
+    protected final def removeStat(stat: ImportExportStat): Unit = {
+      val beg = TreeOps.headTokenOrNull(stat)
+      processTokenRanges("", new TokenRange(beg, TreeOps.lastTokenOrNull(stat)))
     }
 
     protected final def processTokenRanges(
@@ -1474,12 +1480,12 @@ object Imports extends RewriteFactory {
       while (rest.nonEmpty) {
         val imports = rest.head
         rest = rest.tail
+        val seen = mutable.HashSet.empty[String]
         var idx = 0
         while (idx < imports.length) {
           val stat = imports(idx)
           val tokenRange = getTokenRange(stat, stat)
-          val importString =
-            processImports(IndexedSeq(stat), mutable.HashSet.empty, tokenRange)
+          val importString = processImports(IndexedSeq(stat), seen, tokenRange)
           processTokenRanges(importString, tokenRange)
           idx += 1
         }
@@ -1787,7 +1793,9 @@ object Imports extends RewriteFactory {
       }
 
     private def processConsecutive(stats: ImportStats): Unit = {
+      val seen = mutable.HashSet.empty[String]
       val sb = new StringBuilder()
+      val text = new StringBuilder()
       val newTexts = new mutable.ArrayBuffer[String]
       val commentsAbove = new mutable.ArrayBuffer[T]
 
@@ -1796,6 +1804,8 @@ object Imports extends RewriteFactory {
         val t = stats(idx)
         idx += 1
         val head = TreeOps.headTokenOrNull(t)
+        text.clear()
+        text.append(head.text)
         newTexts.clear()
         commentsAbove.clear()
         var changed = false
@@ -1810,6 +1820,8 @@ object Imports extends RewriteFactory {
             commentsBefore.nonEmpty &&
             commentsBefore.head.start >= importer.begOffset
           ) commentsAbove ++= commentsBefore
+          text.append(' ').append(getRefAndDotToCompare(importer))
+            .append(selectors.pretty)
           sb.clear()
           sb.append(getRefAndDotAsInSource(importer)).append(selectors.padding)
             .append(selectors.pretty)
@@ -1824,7 +1836,8 @@ object Imports extends RewriteFactory {
           changed ||= newText != importer.text
           newTexts += newText
         }
-        if (changed) {
+        if (!seen.add(text.result())) removeStat(t)
+        else if (changed) {
           implicit val patchBuilder = Seq.newBuilder[TokenPatch]
           val iter = newTexts.iterator
           importers = t.importers
@@ -1848,6 +1861,39 @@ object Imports extends RewriteFactory {
           ctx.addPatchSet(patchBuilder.result())
         }
       }
+    }
+  }
+
+  /** Removes each statement that repeats an earlier one, among consecutive
+    * imports.
+    */
+  private class RemoveRepeated(implicit ctx: RewriteCtx) extends Base {
+    override protected def processImports(stats: ImportStatsGroups): Unit = {
+      var rest = stats
+      while (rest.nonEmpty) {
+        val imports = rest.head
+        rest = rest.tail
+        if (imports.length > 1) {
+          val seen = mutable.HashSet.empty[String]
+          var idx = 0
+          while (idx < imports.length) {
+            val t = imports(idx)
+            idx += 1
+            val kw = TreeOps.headTokenOrNull(t).text
+            if (!seen.add(t.importers.map(getKey).mkString(kw, ",", "")))
+              removeStat(t)
+          }
+        }
+      }
+    }
+
+    private def getKey(importer: Importer): String = {
+      // `pretty` omits the braces around a lone selector; the output has them
+      val inBraces = !writesAs && TreeOps.lastTokenOrNull(importer)
+        .is[T.RightBrace]
+      val selectors = getSelectors(importer.importees)
+      getRefAndDotToCompare(importer) + selectors.pretty +
+        (if (inBraces) "}" else "")
     }
   }
 
