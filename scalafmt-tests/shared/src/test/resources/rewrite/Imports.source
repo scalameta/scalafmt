@@ -19271,6 +19271,1270 @@ export c.{given, *}
 export a.{given, *}
 export b.{*, given}
 export c.{given, *}
+<<< names beside a wildcard, removeRedundantSelectors, fold, scala3
+runner.dialect = scala3
+rewrite.imports {
+  selectors = fold
+  removeRedundantSelectors = true
+}
+===
+import a.{X, *}
+import b.X
+import b.*
+import c.*
+import c.X
+import d.{X, Y}
+import d.*
+import e.{X, *}
+import e.X
+import f.{X, *}
+import f.{X, *}
+import g.{X, *}
+import g.{Y, *}
+import h.*
+import h.{X, *}
+import i.{X, b as c, *}
+import j.X
+import j.{b as c, *}
+import k.{b, b as z, *}
+import l.{X as _, *}
+import l.X
+import m.{X, X, *}
+import n.X, n.*, o.Y
+>>>
+import a.*
+import b.*
+import c.*
+import d.*
+import e.*
+import f.*
+import g.*
+import h.*
+import i.{b as c, *}
+import j.{b as c, *}
+import k.{b, b as z, *}
+import l.*
+import m.*
+import n.*
+import o.Y
+<<< names beside a wildcard, removeRedundantSelectors, unfold, scala3
+runner.dialect = scala3
+rewrite.imports {
+  selectors = unfold
+  removeRedundantSelectors = true
+}
+===
+import a.{X, *}
+import b.X
+import b.*
+import c.*
+import c.X
+import d.{X, Y}
+import d.*
+import e.{X, *}
+import e.X
+import f.{X, *}
+import f.{X, *}
+import g.{X, *}
+import g.{Y, *}
+import h.*
+import h.{X, *}
+import i.{X, b as c, *}
+import j.X
+import j.{b as c, *}
+import k.{b, b as z, *}
+import l.{X as _, *}
+import l.X
+import m.{X, X, *}
+import n.X, n.*, o.Y
+>>>
+import a.*
+import b.*
+import c.*
+import d.*
+import e.*
+import f.*
+import g.*
+import h.*
+import i.{b as c, *}
+import j.{b as c, *}
+import k.b
+import k.{b as z, *}
+import l.*
+import m.*
+import n.*
+import o.Y
+<<< names beside a wildcard, removeRedundantSelectors and groups, scala3
+runner.dialect = scala3
+rewrite.imports {
+  removeRedundantSelectors = true
+  groups = [["x\\..*"]]
+}
+===
+import a.{X, *}
+import b.X
+import b.*
+import c.*
+import c.X
+import d.{X, Y}
+import d.*
+import e.{X, *}
+import e.X
+import f.{X, *}
+import f.{X, *}
+import g.{X, *}
+import g.{Y, *}
+import h.*
+import h.{X, *}
+import i.{X, b as c, *}
+import j.X
+import j.{b as c, *}
+import k.{b, b as z, *}
+import l.{X as _, *}
+import l.X
+import m.{X, X, *}
+import n.X, n.*, o.Y
+>>>
+import a.*
+import b.*
+import c.*
+import d.*
+import e.*
+import f.*
+import g.*
+import h.*
+import i.{b as c, *}
+import j.{b as c, *}
+import k.{b, b as z, *}
+import l.*
+import m.*
+import n.*
+import o.Y
+<<< names beside a wildcard, removeRedundantSelectors only, scala3
+runner.dialect = scala3
+rewrite.imports.removeRedundantSelectors = true
+===
+import a.{X, *}
+import b.X
+import b.*
+import c.*
+import c.X
+import d.{X, Y}
+import d.*
+import e.{X, *}
+import e.X
+import f.{X, *}
+import f.{X, *}
+import g.{X, *}
+import g.{Y, *}
+import h.*
+import h.{X, *}
+import i.{X, b as c, *}
+import j.X
+import j.{b as c, *}
+import k.{b, b as z, *}
+import l.{X as _, *}
+import l.X
+import m.{X, X, *}
+import n.X, n.*, o.Y
+>>>
+import a.*
+import b.X
+import b.*
+import c.*
+import c.X
+import d.{X, Y}
+import d.*
+import e.*
+import e.X
+import f.*
+import f.*
+import g.*
+import g.*
+import h.*
+import h.*
+import i.{b as c, *}
+import j.X
+import j.{b as c, *}
+import k.{b, b as z, *}
+import l.{X as _, *}
+import l.X
+import m.*
+import n.X, n.*, o.Y
+<<< names beside two wildcards, removeRedundantSelectors, fold, scala3
+runner.dialect = scala3
+rewrite.imports {
+  selectors = fold
+  removeRedundantSelectors = true
+}
+===
+import a.{X, b as c, *}
+import a.*
+import b.*
+import b.{X, b as c, *}
+import c.{X, b as c, *}
+import c.{Y, b as c, *}
+import d.{X, b as _, *}
+import d.*
+import e.{X, b as c, *}
+import e.{X, *}
+import f.{X, *}
+import f.{X, b as c, *}
+import g.{X, b as c, *}
+import g.{X, d as e, *}
+import h.{X, b as c, *}
+import h.{Y, d as e, *}
+import i.{X, b as c, d as e, *}
+import i.{b as c, *}
+import i.{d as e, *}
+import j.{X, b as c, d as e, *}
+import j.{Y, b as c, *}
+import j.*
+import k.{b, b as c, *}
+import k.*
+import l.{b, b as c, d as e, *}
+import l.{b as c, *}
+import m.{X, b as c, *}
+import m.{X as Z, *}
+import n.{X, b as c, *}
+import n.{X as _, *}
+>>>
+import a.b as c
+import a.*
+import b.*
+import b.b as c
+import c.{b as c, *}
+import d.*
+import e.b as c
+import e.*
+import f.*
+import f.b as c
+import g.{b as c, *}
+import g.{d as e, *}
+import h.{b as c, *}
+import h.{d as e, *}
+import i.{b as c, *}
+import i.{d as e, *}
+import j.{b as c, d as e}
+import j.*
+import k.b as c
+import k.*
+import l.{b, d as e}
+import l.{b as c, *}
+import m.{b as c, *}
+import m.{X as Z, *}
+import n.b as c
+import n.*
+<<< names beside two wildcards, removeRedundantSelectors, unfold, scala3
+runner.dialect = scala3
+rewrite.imports {
+  selectors = unfold
+  removeRedundantSelectors = true
+}
+===
+import a.{X, b as c, *}
+import a.*
+import b.*
+import b.{X, b as c, *}
+import c.{X, b as c, *}
+import c.{Y, b as c, *}
+import d.{X, b as _, *}
+import d.*
+import e.{X, b as c, *}
+import e.{X, *}
+import f.{X, *}
+import f.{X, b as c, *}
+import g.{X, b as c, *}
+import g.{X, d as e, *}
+import h.{X, b as c, *}
+import h.{Y, d as e, *}
+import i.{X, b as c, d as e, *}
+import i.{b as c, *}
+import i.{d as e, *}
+import j.{X, b as c, d as e, *}
+import j.{Y, b as c, *}
+import j.*
+import k.{b, b as c, *}
+import k.*
+import l.{b, b as c, d as e, *}
+import l.{b as c, *}
+import m.{X, b as c, *}
+import m.{X as Z, *}
+import n.{X, b as c, *}
+import n.{X as _, *}
+>>>
+import a.b as c
+import a.*
+import b.*
+import b.b as c
+import c.{b as c, *}
+import d.*
+import e.b as c
+import e.*
+import f.*
+import f.b as c
+import g.{b as c, *}
+import g.{d as e, *}
+import h.{b as c, *}
+import h.{d as e, *}
+import i.{b as c, *}
+import i.{d as e, *}
+import j.b as c
+import j.d as e
+import j.*
+import k.b as c
+import k.*
+import l.b
+import l.d as e
+import l.{b as c, *}
+import m.{b as c, *}
+import m.{X as Z, *}
+import n.b as c
+import n.*
+<<< names beside two wildcards, removeRedundantSelectors and groups, scala3
+runner.dialect = scala3
+rewrite.imports {
+  removeRedundantSelectors = true
+  groups = [["x\\..*"]]
+}
+===
+import a.{X, b as c, *}
+import a.*
+import b.*
+import b.{X, b as c, *}
+import c.{X, b as c, *}
+import c.{Y, b as c, *}
+import d.{X, b as _, *}
+import d.*
+import e.{X, b as c, *}
+import e.{X, *}
+import f.{X, *}
+import f.{X, b as c, *}
+import g.{X, b as c, *}
+import g.{X, d as e, *}
+import h.{X, b as c, *}
+import h.{Y, d as e, *}
+import i.{X, b as c, d as e, *}
+import i.{b as c, *}
+import i.{d as e, *}
+import j.{X, b as c, d as e, *}
+import j.{Y, b as c, *}
+import j.*
+import k.{b, b as c, *}
+import k.*
+import l.{b, b as c, d as e, *}
+import l.{b as c, *}
+import m.{X, b as c, *}
+import m.{X as Z, *}
+import n.{X, b as c, *}
+import n.{X as _, *}
+>>>
+import a.b as c
+import a.*
+import b.*
+import b.b as c
+import c.{b as c, *}
+import d.*
+import e.b as c
+import e.*
+import f.*
+import f.b as c
+import g.{b as c, *}
+import g.{d as e, *}
+import h.{b as c, *}
+import h.{d as e, *}
+import i.{b as c, *}
+import i.{d as e, *}
+import j.{b as c, d as e}
+import j.*
+import k.b as c
+import k.*
+import l.{b, d as e}
+import l.{b as c, *}
+import m.{b as c, *}
+import m.{X as Z, *}
+import n.b as c
+import n.*
+<<< names beside two wildcards, removeRedundantSelectors only, scala3
+runner.dialect = scala3
+rewrite.imports.removeRedundantSelectors = true
+===
+import a.{X, b as c, *}
+import a.*
+import b.*
+import b.{X, b as c, *}
+import c.{X, b as c, *}
+import c.{Y, b as c, *}
+import d.{X, b as _, *}
+import d.*
+import e.{X, b as c, *}
+import e.{X, *}
+import f.{X, *}
+import f.{X, b as c, *}
+import g.{X, b as c, *}
+import g.{X, d as e, *}
+import h.{X, b as c, *}
+import h.{Y, d as e, *}
+import i.{X, b as c, d as e, *}
+import i.{b as c, *}
+import i.{d as e, *}
+import j.{X, b as c, d as e, *}
+import j.{Y, b as c, *}
+import j.*
+import k.{b, b as c, *}
+import k.*
+import l.{b, b as c, d as e, *}
+import l.{b as c, *}
+import m.{X, b as c, *}
+import m.{X as Z, *}
+import n.{X, b as c, *}
+import n.{X as _, *}
+>>>
+import a.{b as c, *}
+import a.*
+import b.*
+import b.{b as c, *}
+import c.{b as c, *}
+import c.{b as c, *}
+import d.{b as _, *}
+import d.*
+import e.{b as c, *}
+import e.*
+import f.*
+import f.{b as c, *}
+import g.{b as c, *}
+import g.{d as e, *}
+import h.{b as c, *}
+import h.{d as e, *}
+import i.{b as c, d as e, *}
+import i.{b as c, *}
+import i.{d as e, *}
+import j.{b as c, d as e, *}
+import j.{b as c, *}
+import j.*
+import k.{b, b as c, *}
+import k.*
+import l.{b, b as c, d as e, *}
+import l.{b as c, *}
+import m.{b as c, *}
+import m.{X as Z, *}
+import n.{b as c, *}
+import n.{X as _, *}
+<<< names beside their renames and wildcards, removeRedundantSelectors, fold, scala3
+runner.dialect = scala3
+rewrite.imports {
+  selectors = fold
+  removeRedundantSelectors = true
+}
+===
+import a.{b, b as c, *}
+import a.{b, b as c, *}
+import b.{b, b as c, *}
+import b.b
+import c.b
+import c.{b, b as c, *}
+import d.{b as c, *}
+import d.{b, b as c, *}
+import e.{b, c}
+import e.b
+import f.{b, b as c, *}
+import f.{b, X}
+import f.{b, b as c, *}
+import g.{b, b as c, *}
+import g.*
+import g.{b, b as c, *}
+import h.{b, b as c, *}
+import h.{d as e, *}
+import h.{b, b as c, *}
+import i.{b, b as _, *}
+import i.{b, b as _, *}
+import j.{X, b as _, *}
+import j.{X, b as _, *}
+import k.{b, b as c, *}
+import k.{X, b, b as c, *}
+import l.{X, b, b as c, *}
+import l.{b, b as c, *}
+>>>
+import a.{b, b as c, *}
+import b.{b, b as c, *}
+import c.b
+import c.{b as c, *}
+import d.{b as c, *}
+import d.b
+import e.{b, c}
+import f.{b, b as c, *}
+import g.b as c
+import g.*
+import h.{b as c, *}
+import h.{d as e, *}
+import i.*
+import j.{b as _, *}
+import k.{b, b as c, *}
+import l.{b, b as c, *}
+<<< names beside their renames and wildcards, removeRedundantSelectors, unfold, scala3
+runner.dialect = scala3
+rewrite.imports {
+  selectors = unfold
+  removeRedundantSelectors = true
+}
+===
+import a.{b, b as c, *}
+import a.{b, b as c, *}
+import b.{b, b as c, *}
+import b.b
+import c.b
+import c.{b, b as c, *}
+import d.{b as c, *}
+import d.{b, b as c, *}
+import e.{b, c}
+import e.b
+import f.{b, b as c, *}
+import f.{b, X}
+import f.{b, b as c, *}
+import g.{b, b as c, *}
+import g.*
+import g.{b, b as c, *}
+import h.{b, b as c, *}
+import h.{d as e, *}
+import h.{b, b as c, *}
+import i.{b, b as _, *}
+import i.{b, b as _, *}
+import j.{X, b as _, *}
+import j.{X, b as _, *}
+import k.{b, b as c, *}
+import k.{X, b, b as c, *}
+import l.{X, b, b as c, *}
+import l.{b, b as c, *}
+>>>
+import a.b
+import a.{b as c, *}
+import b.b
+import b.{b as c, *}
+import c.b
+import c.{b as c, *}
+import d.{b as c, *}
+import d.b
+import e.b
+import e.c
+import f.b
+import f.{b as c, *}
+import g.b as c
+import g.*
+import h.{b as c, *}
+import h.{d as e, *}
+import i.*
+import j.{b as _, *}
+import k.b
+import k.{b as c, *}
+import l.b
+import l.{b as c, *}
+<<< names beside their renames and wildcards, removeRedundantSelectors and groups, scala3
+runner.dialect = scala3
+rewrite.imports {
+  removeRedundantSelectors = true
+  groups = [["x\\..*"]]
+}
+===
+import a.{b, b as c, *}
+import a.{b, b as c, *}
+import b.{b, b as c, *}
+import b.b
+import c.b
+import c.{b, b as c, *}
+import d.{b as c, *}
+import d.{b, b as c, *}
+import e.{b, c}
+import e.b
+import f.{b, b as c, *}
+import f.{b, X}
+import f.{b, b as c, *}
+import g.{b, b as c, *}
+import g.*
+import g.{b, b as c, *}
+import h.{b, b as c, *}
+import h.{d as e, *}
+import h.{b, b as c, *}
+import i.{b, b as _, *}
+import i.{b, b as _, *}
+import j.{X, b as _, *}
+import j.{X, b as _, *}
+import k.{b, b as c, *}
+import k.{X, b, b as c, *}
+import l.{X, b, b as c, *}
+import l.{b, b as c, *}
+>>>
+import a.{b as c, *}
+import a.b
+import b.{b as c, *}
+import b.b
+import c.{b, b as c, *}
+import d.{b as c, *}
+import d.b
+import e.c
+import e.b
+import f.{b as c, *}
+import f.b
+import g.b as c
+import g.*
+import h.{b as c, *}
+import h.{d as e, *}
+import i.*
+import j.{b as _, *}
+import k.{b as c, *}
+import k.b
+import l.{b as c, *}
+import l.b
+<<< names beside their renames and wildcards, removeRedundantSelectors only, scala3
+runner.dialect = scala3
+rewrite.imports.removeRedundantSelectors = true
+===
+import a.{b, b as c, *}
+import a.{b, b as c, *}
+import b.{b, b as c, *}
+import b.b
+import c.b
+import c.{b, b as c, *}
+import d.{b as c, *}
+import d.{b, b as c, *}
+import e.{b, c}
+import e.b
+import f.{b, b as c, *}
+import f.{b, X}
+import f.{b, b as c, *}
+import g.{b, b as c, *}
+import g.*
+import g.{b, b as c, *}
+import h.{b, b as c, *}
+import h.{d as e, *}
+import h.{b, b as c, *}
+import i.{b, b as _, *}
+import i.{b, b as _, *}
+import j.{X, b as _, *}
+import j.{X, b as _, *}
+import k.{b, b as c, *}
+import k.{X, b, b as c, *}
+import l.{X, b, b as c, *}
+import l.{b, b as c, *}
+>>>
+import a.{b, b as c, *}
+import a.{b, b as c, *}
+import b.{b, b as c, *}
+import b.b
+import c.b
+import c.{b, b as c, *}
+import d.{b as c, *}
+import d.{b, b as c, *}
+import e.{b, c}
+import e.b
+import f.{b, b as c, *}
+import f.{b, X}
+import f.{b, b as c, *}
+import g.{b, b as c, *}
+import g.*
+import g.{b, b as c, *}
+import h.{b, b as c, *}
+import h.{d as e, *}
+import h.{b, b as c, *}
+import i.{b, b as _, *}
+import i.{b, b as _, *}
+import j.{b as _, *}
+import j.{b as _, *}
+import k.{b, b as c, *}
+import k.{b, b as c, *}
+import l.{b, b as c, *}
+import l.{b, b as c, *}
+<<< names beside plain givens and wildcards, removeRedundantSelectors, fold, scala3
+runner.dialect = scala3
+rewrite.imports {
+  selectors = fold
+  removeRedundantSelectors = true
+}
+===
+import a.{X, given, *}
+import b.{X, given}
+import b.*
+import c.{given, *}
+import c.{X, *}
+import d.{X, b as c, *}
+import d.{given, *}
+import e.{X, b as c, given, *}
+import e.*
+import f.given
+import f.*
+import g.given
+import g.{given, *}
+import h.{given, *}
+import h.given
+import i.{X, given A, given, *}
+>>>
+import a.{given, *}
+import b.{given, *}
+import c.{given, *}
+import d.b as c
+import d.{given, *}
+import e.{b as c, given}
+import e.*
+import f.{given, *}
+import g.{given, *}
+import h.{given, *}
+import i.{given, *}
+<<< names beside plain givens and wildcards, removeRedundantSelectors, unfold, scala3
+runner.dialect = scala3
+rewrite.imports {
+  selectors = unfold
+  removeRedundantSelectors = true
+}
+===
+import a.{X, given, *}
+import b.{X, given}
+import b.*
+import c.{given, *}
+import c.{X, *}
+import d.{X, b as c, *}
+import d.{given, *}
+import e.{X, b as c, given, *}
+import e.*
+import f.given
+import f.*
+import g.given
+import g.{given, *}
+import h.{given, *}
+import h.given
+import i.{X, given A, given, *}
+>>>
+import a.given
+import a.*
+import b.given
+import b.*
+import c.given
+import c.*
+import d.b as c
+import d.given
+import d.*
+import e.{b as c, given}
+import e.*
+import f.given
+import f.*
+import g.given
+import g.*
+import h.given
+import h.*
+import i.given
+import i.*
+<<< names beside plain givens and wildcards, removeRedundantSelectors and groups, scala3
+runner.dialect = scala3
+rewrite.imports {
+  removeRedundantSelectors = true
+  groups = [["x\\..*"]]
+}
+===
+import a.{X, given, *}
+import b.{X, given}
+import b.*
+import c.{given, *}
+import c.{X, *}
+import d.{X, b as c, *}
+import d.{given, *}
+import e.{X, b as c, given, *}
+import e.*
+import f.given
+import f.*
+import g.given
+import g.{given, *}
+import h.{given, *}
+import h.given
+import i.{X, given A, given, *}
+>>>
+import a.{given, *}
+import b.given
+import b.*
+import c.{given, *}
+import d.b as c
+import d.{given, *}
+import e.{b as c, given}
+import e.*
+import f.given
+import f.*
+import g.given
+import g.*
+import h.{given, *}
+import i.{given, *}
+<<< names beside plain givens and wildcards, removeRedundantSelectors only, scala3
+runner.dialect = scala3
+rewrite.imports.removeRedundantSelectors = true
+===
+import a.{X, given, *}
+import b.{X, given}
+import b.*
+import c.{given, *}
+import c.{X, *}
+import d.{X, b as c, *}
+import d.{given, *}
+import e.{X, b as c, given, *}
+import e.*
+import f.given
+import f.*
+import g.given
+import g.{given, *}
+import h.{given, *}
+import h.given
+import i.{X, given A, given, *}
+>>>
+import a.{given, *}
+import b.{X, given}
+import b.*
+import c.{given, *}
+import c.*
+import d.{b as c, *}
+import d.{given, *}
+import e.{b as c, given, *}
+import e.*
+import f.given
+import f.*
+import g.given
+import g.{given, *}
+import h.{given, *}
+import h.given
+import i.{given, *}
+<<< names beside plain givens and wildcards, removeRedundantSelectors, fold, scala213source3
+runner.dialect = scala213source3
+rewrite.imports {
+  selectors = fold
+  removeRedundantSelectors = true
+}
+===
+import a.{X, given, *}
+import b.{X, given}
+import b.*
+import c.{given, *}
+import c.{X, *}
+import d.{X, b as c, *}
+import d.{given, *}
+import e.{X, b as c, given, *}
+import e.*
+import f.given
+import f.*
+import g.given
+import g.{given, *}
+import h.{given, *}
+import h.given
+>>>
+import a.{given, *}
+import b.*
+import c.{given, *}
+import d.b as c
+import d.{given, *}
+import e.{b as c, given, *}
+import e.*
+import f.*
+import g.{given, *}
+import h.{given, *}
+<<< names beside plain givens and wildcards, removeRedundantSelectors, unfold, scala213source3
+runner.dialect = scala213source3
+rewrite.imports {
+  selectors = unfold
+  removeRedundantSelectors = true
+}
+===
+import a.{X, given, *}
+import b.{X, given}
+import b.*
+import c.{given, *}
+import c.{X, *}
+import d.{X, b as c, *}
+import d.{given, *}
+import e.{X, b as c, given, *}
+import e.*
+import f.given
+import f.*
+import g.given
+import g.{given, *}
+import h.{given, *}
+import h.given
+>>>
+import a.{given, *}
+import b.*
+import c.{given, *}
+import d.b as c
+import d.{given, *}
+import e.{b as c, given, *}
+import e.*
+import f.*
+import g.{given, *}
+import h.{given, *}
+<<< names beside plain givens and wildcards, removeRedundantSelectors and groups, scala213source3
+runner.dialect = scala213source3
+rewrite.imports {
+  removeRedundantSelectors = true
+  groups = [["x\\..*"]]
+}
+===
+import a.{X, given, *}
+import b.{X, given}
+import b.*
+import c.{given, *}
+import c.{X, *}
+import d.{X, b as c, *}
+import d.{given, *}
+import e.{X, b as c, given, *}
+import e.*
+import f.given
+import f.*
+import g.given
+import g.{given, *}
+import h.{given, *}
+import h.given
+>>>
+import a.{given, *}
+import b.*
+import c.{given, *}
+import d.b as c
+import d.{given, *}
+import e.{b as c, given, *}
+import e.*
+import f.*
+import g.{given, *}
+import h.{given, *}
+<<< names beside plain givens and wildcards, removeRedundantSelectors only, scala213source3
+runner.dialect = scala213source3
+rewrite.imports.removeRedundantSelectors = true
+===
+import a.{X, given, *}
+import b.{X, given}
+import b.*
+import c.{given, *}
+import c.{X, *}
+import d.{X, b as c, *}
+import d.{given, *}
+import e.{X, b as c, given, *}
+import e.*
+import f.given
+import f.*
+import g.given
+import g.{given, *}
+import h.{given, *}
+import h.given
+>>>
+import a.{given, *}
+import b.{X, given}
+import b.*
+import c.{given, *}
+import c.*
+import d.{b as c, *}
+import d.{given, *}
+import e.{b as c, given, *}
+import e.*
+import f.given
+import f.*
+import g.given
+import g.{given, *}
+import h.{given, *}
+import h.given
+<<< names beside plain givens and wildcards, removeRedundantSelectors, fold, scala213
+runner.dialect = scala213
+rewrite.imports {
+  selectors = fold
+  removeRedundantSelectors = true
+}
+===
+import a.{given, _}
+import b.given
+import b._
+import c.{given, b => c, _}
+import c._
+>>>
+import a._
+import b._
+import c.{b => c}
+import c._
+<<< names beside plain givens and wildcards, removeRedundantSelectors, unfold, scala213
+runner.dialect = scala213
+rewrite.imports {
+  selectors = unfold
+  removeRedundantSelectors = true
+}
+===
+import a.{given, _}
+import b.given
+import b._
+import c.{given, b => c, _}
+import c._
+>>>
+import a._
+import b._
+import c.{b => c}
+import c._
+<<< names beside plain givens and wildcards, removeRedundantSelectors and groups, scala213
+runner.dialect = scala213
+rewrite.imports {
+  removeRedundantSelectors = true
+  groups = [["x\\..*"]]
+}
+===
+import a.{given, _}
+import b.given
+import b._
+import c.{given, b => c, _}
+import c._
+>>>
+import a._
+import b._
+import c.{b => c}
+import c._
+<<< names beside plain givens and wildcards, removeRedundantSelectors only, scala213
+runner.dialect = scala213
+rewrite.imports.removeRedundantSelectors = true
+===
+import a.{given, _}
+import b.given
+import b._
+import c.{given, b => c, _}
+import c._
+>>>
+import a._
+import b.given
+import b._
+import c.{b => c, _}
+import c._
+<<< a name `given` beside a plain given, removeRedundantSelectors, fold, scala3
+runner.dialect = scala3
+rewrite.imports {
+  selectors = fold
+  removeRedundantSelectors = true
+}
+===
+import a.{given, `given`}
+import b.given T
+import b.{given, `given`}
+import c.given
+import c.`given`
+import d.`given`
+import d.given
+>>>
+import a.{`given`, given}
+import b.{`given`, given}
+import c.{`given`, given}
+import d.{`given`, given}
+<<< a name `given` and a plain given in two statements, removeRedundantSelectors, unfold, scala3
+runner.dialect = scala3
+rewrite.imports {
+  selectors = unfold
+  removeRedundantSelectors = true
+}
+===
+import c.given
+import c.`given`
+import d.`given`
+import d.given
+>>>
+import c.given
+import c.`given`
+import d.`given`
+import d.given
+<<< a name `given` beside a plain given, removeRedundantSelectors and groups, scala3
+runner.dialect = scala3
+rewrite.imports {
+  removeRedundantSelectors = true
+  groups = [["x\\..*"]]
+}
+===
+import a.{given, `given`}
+import b.given T
+import b.{given, `given`}
+import c.given
+import c.`given`
+import d.`given`
+import d.given
+>>>
+import a.{`given`, given}
+import b.{`given`, given}
+import c.given
+import c.`given`
+import d.`given`
+import d.given
+<<< exports of names beside wildcards, removeRedundantSelectors, fold, scala3
+runner.dialect = scala3
+rewrite.imports {
+  selectors = fold
+  removeRedundantSelectors = true
+}
+===
+export a.{X, *}
+export b.X
+export b.*
+import c.{X, *}
+export c.X
+>>>
+export a.*
+export b.*
+import c.*
+export c.X
+<<< exports of names beside wildcards, removeRedundantSelectors, unfold, scala3
+runner.dialect = scala3
+rewrite.imports {
+  selectors = unfold
+  removeRedundantSelectors = true
+}
+===
+export a.{X, *}
+export b.X
+export b.*
+import c.{X, *}
+export c.X
+>>>
+export a.*
+export b.*
+import c.*
+export c.X
+<<< exports of names beside wildcards, removeRedundantSelectors and groups, scala3
+runner.dialect = scala3
+rewrite.imports {
+  removeRedundantSelectors = true
+  groups = [["x\\..*"]]
+}
+===
+export a.{X, *}
+export b.X
+export b.*
+import c.{X, *}
+export c.X
+>>>
+export a.*
+export b.*
+import c.*
+export c.X
+<<< exports of names beside wildcards, removeRedundantSelectors only, scala3
+runner.dialect = scala3
+rewrite.imports.removeRedundantSelectors = true
+===
+export a.{X, *}
+export b.X
+export b.*
+import c.{X, *}
+export c.X
+>>>
+export a.*
+export b.X
+export b.*
+import c.*
+export c.X
+<<< names beside wildcards, removeRedundantSelectors, newlines.source = fold
+runner.dialect = scala3
+newlines.source = fold
+rewrite.imports.removeRedundantSelectors = true
+===
+import a.{X, *}
+import b.X
+import b.*
+import c.{X, b as c, *}
+import c.*
+>>>
+import a.*
+import b.*
+import c.b as c
+import c.*
+<<< names beside wildcards, removeRedundantSelectors, newlines.source = unfold
+runner.dialect = scala3
+newlines.source = unfold
+rewrite.imports.removeRedundantSelectors = true
+===
+import a.{X, *}
+import b.X
+import b.*
+import c.{X, b as c, *}
+import c.*
+>>>
+import a.*
+import b.*
+import c.b as c
+import c.*
+<<< names beside wildcards, removeRedundantSelectors, newlines.source = keep
+runner.dialect = scala3
+newlines.source = keep
+rewrite.imports.removeRedundantSelectors = true
+===
+import a.{X, *}
+import b.X
+import b.*
+import c.{X, b as c, *}
+import c.*
+>>>
+import a.*
+import b.X
+import b.*
+import c.{b as c, *}
+import c.*
+<<< a name and a rename beside a wildcard, then a wildcard, fold
+runner.dialect = scala3
+rewrite.imports.selectors = fold
+===
+import a.{X, b as c, *}
+import a.*
+>>>
+import a.{X, b as c}
+import a.*
+<<< removeRedundantSelectors, fold, groups and sort ascii, a name and a rename beside a wildcard, then a wildcard
+runner.dialect = scala3
+rewrite.imports {
+  selectors = fold
+  removeRedundantSelectors = true
+  groups = [["x\\..*"]]
+  sort = ascii
+}
+===
+import a.{X, b as c, *}
+import a.*
+>>>
+import a.*
+import a.b as c
+<<< removeRedundantSelectors, fold, a name and a rename beside a wildcard, then a wildcard after a class, contiguousGroups = only
+runner.dialect = scala3
+rewrite.imports {
+  selectors = fold
+  removeRedundantSelectors = true
+  contiguousGroups = only
+}
+===
+import a.{X, b as c, *}
+class C
+import a.*
+>>>
+import a.{b as c, *}
+class C
+import a.*
+<<< removeRedundantSelectors, fold, a name and a rename beside a wildcard, then a wildcard after a class, contiguousGroups = no
+runner.dialect = scala3
+rewrite.imports {
+  selectors = fold
+  removeRedundantSelectors = true
+  contiguousGroups = no
+}
+===
+import a.{X, b as c, *}
+class C
+import a.*
+>>>
+import a.b as c
+import a.*
+class C
+<<< removeRedundantSelectors, fold, a name with a trailing comment and a rename beside a wildcard, then a wildcard
+runner.dialect = scala3
+rewrite.imports {
+  selectors = fold
+  removeRedundantSelectors = true
+}
+===
+// above
+import a.{
+  X, // why
+  b as c,
+  *
+}
+import a.*
+>>>
+// above
+import a.b as c
+import a.*
 <<< a wildcard beside a wildcard with a plain given, fold, scala3
 runner.dialect = scala3
 rewrite.imports {
@@ -20716,3 +21980,328 @@ rewrite.imports.sort = ascii
 import /* e */ a as c
 >>>
 import /* e */ a as c
+<<< two importers of one reference, newlines.source = fold
+newlines.source = fold
+===
+import a.X
+import a.Y
+>>>
+import a.X
+import a.Y
+<<< two importers of one reference, newlines.source = fold, keep
+newlines.source = fold
+rewrite.imports.selectors = keep
+===
+import a.X
+import a.Y
+>>>
+import a.X
+import a.Y
+<<< two importers of one reference, fold
+rewrite.imports.selectors = fold
+===
+import a.X
+import a.Y
+>>>
+import a.{X, Y}
+<<< two importers of one reference, newlines.source = unfold
+newlines.source = unfold
+===
+import a.X
+import a.Y
+>>>
+import a.X
+import a.Y
+<<< two importers of one reference, newlines.source = fold, contiguousGroups = only
+newlines.source = fold
+rewrite.imports.contiguousGroups = only
+===
+import a.X
+import a.Y
+>>>
+import a.X
+import a.Y
+<<< two importers of one reference with a statement between, newlines.source = fold, contiguousGroups = only
+newlines.source = fold
+rewrite.imports.contiguousGroups = only
+===
+object A {
+  import a.X
+  def f = 1
+  import a.Y
+}
+>>>
+object A {
+  import a.X
+  def f = 1
+  import a.Y
+}
+<<< two importers of one reference with a statement between, newlines.source = fold
+newlines.source = fold
+===
+object A {
+  import a.X
+  def f = 1
+  import a.Y
+}
+>>>
+object A {
+  import a.X
+  def f = 1
+  import a.Y
+}
+<<< two importers of one reference with a blank line between, newlines.source = fold
+newlines.source = fold
+===
+import a.X
+
+import a.Y
+>>>
+import a.X
+
+import a.Y
+<<< two importers of one reference with a comment line above a blank line between, newlines.source = fold
+newlines.source = fold
+===
+import a.X
+// c
+
+import a.Y
+>>>
+import a.X
+// c
+
+import a.Y
+<<< two importers of one reference with a comment line between, newlines.source = fold
+newlines.source = fold
+===
+import a.X
+// c
+import a.Y
+>>>
+import a.X
+// c
+import a.Y
+<<< two importers of two references with a blank line between, newlines.source = fold
+newlines.source = fold
+===
+import a.X
+
+import b.Y
+>>>
+import a.X
+
+import b.Y
+<<< a name in two imports with a statement between, newlines.source = fold
+newlines.source = fold
+===
+object A {
+  import a.{X, Y}
+  def f = 1
+  import a.{X, Z}
+}
+>>>
+object A {
+  import a.{X, Y}
+  def f = 1
+  import a.{X, Z}
+}
+<<< a name in two imports with a statement between, newlines.source = fold, contiguousGroups = only
+newlines.source = fold
+rewrite.imports.contiguousGroups = only
+===
+object A {
+  import a.{X, Y}
+  def f = 1
+  import a.{X, Z}
+}
+>>>
+object A {
+  import a.{X, Y}
+  def f = 1
+  import a.{X, Z}
+}
+<<< an importer of another reference between two of one reference, newlines.source = fold
+newlines.source = fold
+===
+import a.X
+import b.Y
+import a.Z
+>>>
+import a.X
+import b.Y
+import a.Z
+<<< an import and an export of one reference, newlines.source = fold
+newlines.source = fold
+===
+import a.X
+export a.Y
+>>>
+import a.X
+export a.Y
+<<< two importers of one reference in one import, newlines.source = fold
+newlines.source = fold
+===
+import a.X, a.Y
+>>>
+import a.{X, Y}
+<<< two importers of one reference, newlines.source = fold, sort ascii
+newlines.source = fold
+rewrite.imports.sort = ascii
+===
+import a.X
+import a.Y
+>>>
+import a.{X, Y}
+<<< two importers of one reference, newlines.source = fold, removeRedundantSelectors
+newlines.source = fold
+rewrite.imports.removeRedundantSelectors = true
+===
+import a.X
+import a.Y
+>>>
+import a.{X, Y}
+<<< two importers of one reference, fold, contiguousGroups = only
+rewrite.imports.selectors = fold
+rewrite.imports.contiguousGroups = only
+===
+import a.X
+import a.Y
+>>>
+import a.{X, Y}
+<<< two importers of one reference with a statement between, fold
+rewrite.imports.selectors = fold
+===
+object A {
+  import a.X
+  def f = 1
+  import a.Y
+}
+>>>
+object A {
+  import a.{X, Y}
+  def f = 1
+}
+<<< two importers of one reference with a blank line between, fold
+rewrite.imports.selectors = fold
+===
+import a.X
+
+import a.Y
+>>>
+import a.{X, Y}
+<<< two importers of one reference with a comment line above a blank line between, fold
+rewrite.imports.selectors = fold
+===
+import a.X
+// c
+
+import a.Y
+>>>
+// c
+import a.{X, Y}
+<<< two importers of one reference with a comment line between, fold
+rewrite.imports.selectors = fold
+===
+import a.X
+// c
+import a.Y
+>>>
+// c
+import a.{X, Y}
+<<< two importers of two references with a blank line between, fold
+rewrite.imports.selectors = fold
+===
+import a.X
+
+import b.Y
+>>>
+import a.X
+import b.Y
+<<< a name in two imports with a statement between, fold
+rewrite.imports.selectors = fold
+===
+object A {
+  import a.{X, Y}
+  def f = 1
+  import a.{X, Z}
+}
+>>>
+object A {
+  import a.{X, Y, Z}
+  def f = 1
+}
+<<< an importer of another reference between two of one reference, fold
+rewrite.imports.selectors = fold
+===
+import a.X
+import b.Y
+import a.Z
+>>>
+import a.{X, Z}
+import b.Y
+<<< two references, one of them twice, between blank lines, newlines.source = fold
+newlines.source = fold
+===
+import a.X
+
+import b.Y
+import b.Z
+
+import c.W
+>>>
+import a.X
+
+import b.Y
+import b.Z
+
+import c.W
+<<< a rename of a name below another reference, between blank lines, newlines.source = fold
+newlines.source = fold
+===
+import a.X
+import a.Y
+
+import b.Z
+
+import a.{X => W}
+>>>
+import a.X
+import a.Y
+
+import b.Z
+
+import a.{X => W}
+<<< two imports on one line, newlines.source = fold
+newlines.source = fold
+===
+import a.X; import b.Y
+>>>
+import a.X; import b.Y
+<<< groups, removeRedundantSelectors, a wildcard repeated below another reference
+rewrite.imports {
+  removeRedundantSelectors = true
+  groups = [["x\\..*"]]
+}
+===
+import a.{b, b as c, *}
+import b.Y
+import a.{b, b as c, *}
+>>>
+import a.{b as c, *}
+import a.b
+import b.Y
+<<< unfold, removeRedundantSelectors, names and givens of one reference beside its wildcard
+rewrite.imports {
+  selectors = unfold
+  removeRedundantSelectors = true
+}
+===
+import foo.{bar, baz}
+import foo.bar
+import foo.{baz => qux, given A, xyzzy, _}
+import foo.given
+>>>
+import foo.baz
+import foo.{baz => qux, _}
+import foo.given
