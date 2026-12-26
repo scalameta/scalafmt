@@ -1344,7 +1344,7 @@ object Imports extends RewriteFactory {
     }
 
     override protected def processImports(stats: ImportStatsGroups): Unit =
-      if (settings.noGroups) processEachLine(stats)
+      if (!folding && settings.noGroups) processEachLine(stats)
       else if (settings.contiguousGroups eq ContiguousGroups.only)
         processEachGroup(stats)
       else processAllGroups(stats)

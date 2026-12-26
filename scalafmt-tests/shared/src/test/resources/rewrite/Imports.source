@@ -13877,24 +13877,19 @@ import gb.given
 import gb.{b => _, given, _}
 import gc.{y => z, given}
 import gc.{_, given}
-import gd.{c => d, given}
-import gd.{x, given}
+import gd.{c => d, x, given}
 import ge.{b => _, given}
 import ge.{b => _, given, _}
 import gf.{b => _, given}
 import gf.{c => _, given}
 import gg.{b => _, given}
 import gg.{b => _, c => _, given}
-import ra.{c => d, given}
-import ra.{c => d, x}
+import ra.{c => d, x, given}
 import rb.{c => d, x}
-import rb.{c => d}
-import rc.{c => d}
 import rc.{c => d, x}
 import rd.{c => d, b => _, given}
-import rd.{c => d}
 import re.{c => d, x => _, _}
-import re.{c => d, given}
+import re.given
 import na.{x, c}
 import na.{x, c => y}
 import nb.{x, b => _, given}
@@ -13942,28 +13937,20 @@ import gb.given
 import gb.{b => _, given, _}
 import gc.{y => z, given}
 import gc.{_, given}
-import gd.{c => d, given}
-import gd.{x, given}
-import ge.{b => _, given}
+import gd.{c => d, given, x}
+import ge.given
 import ge.{b => _, given, _}
-import gf.{b => _, given}
-import gf.{c => _, given}
-import gg.{b => _, given}
-import gg.{b => _, c => _, given}
-import ra.{c => d, given}
-import ra.{c => d, x}
+import gf.{b => _, given, c => _}
+import gg.{b => _, given, c => _}
+import ra.{c => d, given, x}
 import rb.{c => d, x}
-import rb.{c => d}
-import rc.{c => d}
 import rc.{c => d, x}
 import rd.{c => d, b => _, given}
-import rd.{c => d}
 import re.{c => d, x => _, _}
-import re.{c => d, given}
+import re.given
 import na.{x, c}
 import na.{x, c => y}
-import nb.{x, b => _, given}
-import nb.{x, c => _, given}
+import nb.{x, b => _, given, c => _}
 <<< repeated importees without removeRedundantSelectors, newlines.source = fold, scala212source3
 runner.dialect = scala212source3
 newlines.source = fold
@@ -14007,28 +13994,20 @@ import gb.given
 import gb.{b => _, given, _}
 import gc.{y => z, given}
 import gc.{_, given}
-import gd.{c => d, given}
-import gd.{x, given}
-import ge.{b => _, given}
+import gd.{c => d, given, x}
+import ge.given
 import ge.{b => _, given, _}
-import gf.{b => _, given}
-import gf.{c => _, given}
-import gg.{b => _, given}
-import gg.{b => _, c => _, given}
-import ra.{c => d, given}
-import ra.{c => d, x}
+import gf.{b => _, given, c => _}
+import gg.{b => _, given, c => _}
+import ra.{c => d, given, x}
 import rb.{c => d, x}
-import rb.{c => d}
-import rc.{c => d}
 import rc.{c => d, x}
 import rd.{c => d, b => _, given}
-import rd.{c => d}
 import re.{c => d, x => _, _}
-import re.{c => d, given}
+import re.given
 import na.{x, c}
 import na.{x, c => y}
-import nb.{x, b => _, given}
-import nb.{x, c => _, given}
+import nb.{x, b => _, given, c => _}
 <<< repeated importees without removeRedundantSelectors, newlines.source = fold, scala213
 runner.dialect = scala213
 newlines.source = fold
@@ -14067,33 +14046,21 @@ import nb.{x, c => _, given}
 import z.{b => _, given, _}
 import z.{b => _, c => d, given, _}
 import ga.{b => _, given, _}
-import ga.given
-import gb.given
-import gb.{b => _, given, _}
+import gb.{given, b => _, _}
 import gc.{y => z, given}
 import gc.{given, _}
-import gd.{c => d, given}
-import gd.{x, given}
-import ge.{b => _, given}
-import ge.{b => _, given, _}
-import gf.{b => _, given}
-import gf.{c => _, given}
-import gg.{b => _, given}
-import gg.{b => _, c => _, given}
-import ra.{c => d, given}
-import ra.{c => d, x}
+import gd.{c => d, given, x}
+import ge.{given, b => _, _}
+import gf.{b => _, given, c => _}
+import gg.{b => _, given, c => _}
+import ra.{c => d, given, x}
 import rb.{c => d, x}
-import rb.{c => d}
-import rc.{c => d}
 import rc.{c => d, x}
 import rd.{c => d, b => _, given}
-import rd.{c => d}
-import re.{c => d, x => _, _}
-import re.{c => d, given}
+import re.{c => d, x => _, given, _}
 import na.{x, c}
 import na.{x, c => y}
-import nb.{x, b => _, given}
-import nb.{x, c => _, given}
+import nb.{x, b => _, given, c => _}
 <<< repeated importees without removeRedundantSelectors, newlines.source = fold, sort ascii
 runner.dialect = scala3
 newlines.source = fold
@@ -15019,7 +14986,7 @@ import a.{c => d, _}
 import a.{c => _, _}
 import e.{c => d, x => _, _}
 import e.{c => d, _}
-import h.{c => d, _}
+import h.{c => d}
 import h._
 <<< covering wildcards without removeRedundantSelectors, newlines.source = unfold
 runner.dialect = scala3
@@ -15284,7 +15251,7 @@ import a.{c => d, _}
 import a.{c => _, _}
 import e.{c => d, x => _, _}
 import e.{c => d, _}
-import h.{c => d, _}
+import h.{c => d}
 import h._
 <<< covering wildcards without removeRedundantSelectors, newlines.source = fold, scala212source3
 runner.dialect = scala212source3
@@ -15301,7 +15268,7 @@ import a.{c => d, _}
 import a.{c => _, _}
 import e.{c => d, x => _, _}
 import e.{c => d, _}
-import h.{c => d, _}
+import h.{c => d}
 import h._
 <<< covering wildcards without removeRedundantSelectors, newlines.source = fold, scala213
 runner.dialect = scala213
@@ -15318,7 +15285,7 @@ import a.{c => d, _}
 import a.{c => _, _}
 import e.{c => d, x => _, _}
 import e.{c => d, _}
-import h.{c => d, _}
+import h.{c => d}
 import h._
 <<< covering wildcards without removeRedundantSelectors, newlines.source = fold, sort ascii
 runner.dialect = scala3
@@ -16899,8 +16866,7 @@ import d.{b => _, given}
 import a.given
 import b.{b => _, given, _}
 import b.given
-import c.given
-import c._
+import c.{given, _}
 import d.{b => _, given}
 <<< plain givens apart from a wildcard, newlines.source = fold, scala3 with allowGivenImports
 runner.dialect = scala3
@@ -16917,8 +16883,7 @@ import d.{b => _, given}
 import a.given
 import b.{b => _, given, _}
 import b.given
-import c.given
-import c._
+import c.{given, _}
 import d.{b => _, given}
 <<< two plain givens beside renames, scala3, fold
 runner.dialect = scala3
@@ -17772,8 +17737,8 @@ newlines.source = fold
 import a.{b, c} // x
 import a.{d, e} // y
 >>>
-import a.{b, c} // x
-import a.{d, e} // y
+// y
+import a.{b, c, d, e} // x
 <<< removeRedundantSelectors, a rename beside a wildcard, then an unimport of it beside a wildcard, with a trailing comment, fold
 rewrite.imports {
   selectors = fold
@@ -21986,8 +21951,7 @@ newlines.source = fold
 import a.X
 import a.Y
 >>>
-import a.X
-import a.Y
+import a.{X, Y}
 <<< two importers of one reference, newlines.source = fold, keep
 newlines.source = fold
 rewrite.imports.selectors = keep
@@ -22019,8 +21983,7 @@ rewrite.imports.contiguousGroups = only
 import a.X
 import a.Y
 >>>
-import a.X
-import a.Y
+import a.{X, Y}
 <<< two importers of one reference with a statement between, newlines.source = fold, contiguousGroups = only
 newlines.source = fold
 rewrite.imports.contiguousGroups = only
@@ -22046,9 +22009,8 @@ object A {
 }
 >>>
 object A {
-  import a.X
+  import a.{X, Y}
   def f = 1
-  import a.Y
 }
 <<< two importers of one reference with a blank line between, newlines.source = fold
 newlines.source = fold
@@ -22057,9 +22019,7 @@ import a.X
 
 import a.Y
 >>>
-import a.X
-
-import a.Y
+import a.{X, Y}
 <<< two importers of one reference with a comment line above a blank line between, newlines.source = fold
 newlines.source = fold
 ===
@@ -22068,10 +22028,8 @@ import a.X
 
 import a.Y
 >>>
-import a.X
 // c
-
-import a.Y
+import a.{X, Y}
 <<< two importers of one reference with a comment line between, newlines.source = fold
 newlines.source = fold
 ===
@@ -22079,9 +22037,8 @@ import a.X
 // c
 import a.Y
 >>>
-import a.X
 // c
-import a.Y
+import a.{X, Y}
 <<< two importers of two references with a blank line between, newlines.source = fold
 newlines.source = fold
 ===
@@ -22090,7 +22047,6 @@ import a.X
 import b.Y
 >>>
 import a.X
-
 import b.Y
 <<< a name in two imports with a statement between, newlines.source = fold
 newlines.source = fold
@@ -22102,9 +22058,8 @@ object A {
 }
 >>>
 object A {
-  import a.{X, Y}
+  import a.{X, Y, Z}
   def f = 1
-  import a.{X, Z}
 }
 <<< a name in two imports with a statement between, newlines.source = fold, contiguousGroups = only
 newlines.source = fold
@@ -22128,9 +22083,8 @@ import a.X
 import b.Y
 import a.Z
 >>>
-import a.X
+import a.{X, Z}
 import b.Y
-import a.Z
 <<< an import and an export of one reference, newlines.source = fold
 newlines.source = fold
 ===
@@ -22251,10 +22205,7 @@ import b.Z
 import c.W
 >>>
 import a.X
-
-import b.Y
-import b.Z
-
+import b.{Y, Z}
 import c.W
 <<< a rename of a name below another reference, between blank lines, newlines.source = fold
 newlines.source = fold
@@ -22266,18 +22217,16 @@ import b.Z
 
 import a.{X => W}
 >>>
-import a.X
-import a.Y
-
-import b.Z
-
+import a.{X, Y}
 import a.{X => W}
+import b.Z
 <<< two imports on one line, newlines.source = fold
 newlines.source = fold
 ===
 import a.X; import b.Y
 >>>
-import a.X; import b.Y
+import a.X
+import b.Y
 <<< groups, removeRedundantSelectors, a wildcard repeated below another reference
 rewrite.imports {
   removeRedundantSelectors = true
