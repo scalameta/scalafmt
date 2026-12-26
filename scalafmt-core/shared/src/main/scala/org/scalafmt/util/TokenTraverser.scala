@@ -12,75 +12,67 @@ class TokenTraverser(tokens: Tokens, input: Input)(implicit
     style: ScalafmtConfig,
 ) {
 
-  private[this] val (tok2idx, excludedTokens) = {
-    val map = Map.newBuilder[T, Int]
+  private[this] val excludedTokens = {
     val excluded = Set.newBuilder[TokenOps.TokenHash]
     var formatOff = false
     var i = 0
-    tokens.foreach { tok =>
+    while (i < tokens.length) {
+      val tok = tokens(i)
       if (!formatOff) { if (style.isFormatOff(tok)) formatOff = true }
       else if (style.isFormatOn(tok)) formatOff = false
       else excluded += TokenOps.hash(tok)
-      map += tok -> i
       i += 1
     }
     if (input.isInstanceOf[Input.Ammonite]) {
       val realTokens = tokens.dropWhile(_.is[T.BOF])
-      realTokens.headOption.foreach {
+      realTokens.headOrNull match {
         // shebang in .sc files
         case t: T.Ident if t.value.startsWith("#!") =>
-          realTokens.takeWhile(!_.is[T.AtEOL])
-            .foreach(excluded += TokenOps.hash(_))
+          var idx = 0
+          while (
+            idx < realTokens.length && {
+              val tok = realTokens(idx)
+              val ok = !tok.is[T.AtEOL]
+              if (ok) excluded += TokenOps.hash(tok)
+              ok
+            }
+          ) idx += 1
         case _ =>
       }
     }
 
-    (map.result(), excluded.result())
+    excluded.result()
   }
 
-  final def isExcluded(token: T): Boolean =
+  final def isExcluded(token: T): Boolean = excludedTokens.nonEmpty &&
     (token ne null) && excludedTokens.contains(TokenOps.hash(token))
 
-  @inline
-  def getIndex(token: T): Int = tok2idx(token)
-
-  def nextToken(token: T): T = tok2idx.get(token) match {
-    case Some(i) if i < tokens.length - 1 => tokens(i + 1)
-    case _ => token
-  }
-
-  def prevToken(token: T): T = tok2idx.get(token) match {
-    case Some(i) if i > 0 => tokens(i - 1)
-    case _ => token
-  }
-
-  def nextNonTrivialToken(token: T): T =
-    findAfter(token)(TokenTraverser.isTrivialPred)
-
-  def prevNonTrivialToken(token: T): T =
-    findBefore(token)(TokenTraverser.isTrivialPred)
-
-  /** Find a token after the given one. The search stops when the predicate
-    * returns Some value (or the end is reached).
-    * @return
-    *   Some(token) if the predicate returned Some(true), else None.
-    */
-  def findAfter(token: T)(predicate: T => MaybeBool): T =
-    tok2idx.get(token) match {
-      case Some(x) => findAtOrAfter(x + 1)(predicate)
-      case None => null
+  /** Returns the index of the token, or -1 if `tokens` does not have it. */
+  def getIndex(token: T): Int =
+    if (token eq null) -1
+    else {
+      // a map would have to hash every token of the file
+      val start = token.start
+      var idx = 0
+      var end = tokens.length
+      while (idx < end) {
+        val mid = idx + end >>> 1
+        if (tokens(mid).start <= start) idx = mid + 1 else end = mid
+      }
+      idx -= 1
+      // an empty token starts where the next one does
+      while (idx >= 0 && tokens(idx) != token)
+        if (tokens(idx).start == start) idx -= 1 else idx = -1
+      idx
     }
 
-  /** Find a token before the given one. The search stops when the predicate
-    * returns Some value (or the end is reached).
-    * @return
-    *   Some(token) if the predicate returned Some(true), else None.
-    */
-  def findBefore(token: T)(predicate: T => MaybeBool): T =
-    tok2idx.get(token) match {
-      case Some(x) => findAtOrBefore(x - 1)(predicate)
-      case None => null
-    }
+  def nextNonTrivialToken(token: T): T = {
+    val idx = getIndex(token)
+    if (idx < 0) null else tokens.findNotOrNull(TokenOps.isTrivia, idx + 1)
+  }
+
+  def prevNonTrivialToken(token: T): T = tokens
+    .rfindNotOrNull(TokenOps.isTrivia, getIndex(token) - 1)
 
   @tailrec
   final def findAtOrAfter(off: Int)(pred: T => MaybeBool): T =
@@ -106,18 +98,15 @@ class TokenTraverser(tokens: Tokens, input: Input)(implicit
       }
     }
 
-  final def filter(start: T, end: T)(predicate: T => Boolean): Seq[T] =
-    if (start == end || nextToken(start) == start) Nil
-    else {
-      val tail = filter(nextToken(start), end)(predicate)
-      if (predicate(start)) start +: tail else tail
-    }
+  def atNonHSpaceBefore(index: Int): Int = tokens
+    .rskipIf(TokenOps.isHSpace, index - 1)
+  def getNonHSpaceAfter(index: Int): T = tokens
+    .findNotOrNull(TokenOps.isHSpace, index + 1)
 
-}
+  def isLineBoundary(index: Int): Boolean = index >= 0 &&
+    index < tokens.length && tokens(index).is[T.AtEOLorF]
 
-object TokenTraverser {
-
-  private def isTrivialPred(token: T): MaybeBool =
-    if (token.is[T.Trivia]) MaybeBool.Maybe else MaybeBool.True
+  def onlyWhitespaceBefore(index: Int): Boolean =
+    isLineBoundary(atNonHSpaceBefore(index))
 
 }
