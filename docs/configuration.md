@@ -4228,16 +4228,8 @@ rewrite.preferCurlyFors
 This code-patching rule applies to `import` or, in Scala 3, also `export` statements found
 at the top level (source, package or class/object/trait level).
 
-The logic also moves comments attached to each import statement
-or selector, as follows:
-
-- all consecutive standalone comments before (no blank lines and not
-  following some other token)
-- the comment right after (possibly after a comma), on the same line
-  - an importer's trailing comment stays if at least one of its selectors
-    stays (see the terminology below)
-- only single-line (`//`) comments are supported; multiline (`/*`) comments
-  will not be moved and in many cases will likely be removed instead
+The rule also moves the comments that the scalameta parser associates with
+an import or a selector.
 
 > Since v3.0.0.
 

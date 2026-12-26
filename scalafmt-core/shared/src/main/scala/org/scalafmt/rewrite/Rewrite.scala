@@ -149,7 +149,8 @@ object Rewrite {
     val rewrites = style.rewrite.rewriteFactoryRules
     if (rewrites.isEmpty) return null
 
-    style.runner.parse(input) match {
+    style.runner
+      .parse(input, captureComments = rewrites.contains(Imports)) match {
       case Parsed.Success(ast) =>
         val ctx = RewriteCtx(style, input, ast, range)
         val rewriteSessions = {

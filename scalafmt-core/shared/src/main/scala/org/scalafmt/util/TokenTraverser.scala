@@ -6,8 +6,6 @@ import org.scalafmt.config.ScalafmtConfig
 import scala.meta.*
 import scala.meta.tokens.Token as T
 
-import scala.annotation.tailrec
-
 class TokenTraverser(tokens: Tokens, input: Input)(implicit
     style: ScalafmtConfig,
 ) {
@@ -73,30 +71,6 @@ class TokenTraverser(tokens: Tokens, input: Input)(implicit
 
   def prevNonTrivialToken(token: T): T = tokens
     .rfindNotOrNull(TokenOps.isTrivia, getIndex(token) - 1)
-
-  @tailrec
-  final def findAtOrAfter(off: Int)(pred: T => MaybeBool): T =
-    if (off >= tokens.length) null
-    else {
-      val token = tokens(off)
-      pred(token) match {
-        case MaybeBool.True => token
-        case MaybeBool.False => null
-        case _ => findAtOrAfter(off + 1)(pred)
-      }
-    }
-
-  @tailrec
-  final def findAtOrBefore(off: Int)(pred: T => MaybeBool): T =
-    if (off < 0) null
-    else {
-      val token = tokens(off)
-      pred(token) match {
-        case MaybeBool.True => token
-        case MaybeBool.False => null
-        case _ => findAtOrBefore(off - 1)(pred)
-      }
-    }
 
   def atNonHSpaceBefore(index: Int): Int = tokens
     .rskipIf(TokenOps.isHSpace, index - 1)

@@ -729,10 +729,10 @@ import b.*
 // format: on
 import a.Y
 >>>
-// format: on
 import a.{Y, *}
 // format: off
 import b.*
+// format: on
 <<< format: on above an import, removeRedundantSelectors, a region that holds a name
 rewrite.imports.removeRedundantSelectors = true
 rewrite.imports.selectors = fold
@@ -746,6 +746,7 @@ import a.X
 import a.*
 // format: off
 import b.Y
+// format: on
 <<< format: on above an import, fold, the import repeats the one above the region
 rewrite.imports.selectors = fold
 ===
@@ -758,6 +759,7 @@ import a.X
 import a.X
 // @formatter:off
 import b.Y
+// @formatter:on
 <<< format: on above an import, contiguousGroups = only, sort, a region that holds a val
 rewrite.imports.contiguousGroups = only
 rewrite.imports.selectors = fold
@@ -778,8 +780,8 @@ object A {
   // format: off
   val identity = Array(1, 0,
                        0, 1)
-  import a.X
   // format: on
+  import a.X
   // for W
   import c.W
 }
@@ -800,9 +802,9 @@ object A {
   // format: off
   val identity = Array(1, 0,
                        0, 1)
+  // format: on
   import a.X
 
-  // format: on
   import c.W
 }
 <<< format: on above an import, contiguousGroups = only, removeRedundantSelectors, a name then its wildcard
@@ -820,6 +822,7 @@ import a.*
 // format: off
 val identity = Array(1, 0,
                      0, 1)
+// format: on
 import a.*
 <<< format: on above an import, contiguousGroups = only, sort, a comment in the region above the tag
 rewrite.imports.contiguousGroups = only
@@ -843,8 +846,8 @@ object A {
                        0, 1)
   // end of matrix
   // format: on
-  import c.W
   import a.X
+  import c.W
 }
 <<< format: on above an import, sort, a region above the first import, another import after a def
 rewrite.imports.selectors = fold
@@ -865,8 +868,8 @@ object A {
   // format: off
   val identity = Array(1, 0,
                        0, 1)
-  import a.X
   // format: on
+  import a.X
   import c.W
   def f = 1
 }
@@ -883,13 +886,13 @@ val identity = Array(1, 0,
 // for X
 import a.X
 >>>
-// format: on
 // for X
 import a.X
 import c.W
 // format: off
 val identity = Array(1, 0,
                      0, 1)
+// format: on
 <<< format: on above an import, groups, a region that holds a val between imports
 rewrite.imports.groups = [["a\\..*"]]
 ===
@@ -900,13 +903,13 @@ val identity = Array(1, 0,
 // format: on
 import a.X
 >>>
-// format: on
 import a.X
 
 import c.W
 // format: off
 val identity = Array(1, 0,
                      0, 1)
+// format: on
 <<< format: on above an import, sort, a comment in the region above the tag, between imports
 rewrite.imports.selectors = fold
 rewrite.imports.groups = [[".*"]]
@@ -924,13 +927,13 @@ object A {
 }
 >>>
 object A {
+  import a.X
   import c.W
   // format: off
   val identity = Array(1, 0,
                        0, 1)
   // end of matrix
   // format: on
-  import a.X
   def f = 1
 }
 <<< #2720 expand
@@ -1006,12 +1009,14 @@ import bar._
 >>>
 import bar._
 class A:
-  /* foo */
+  /* baz */
   import baz._
+  /* foo */
   import foo._
 class B:
-  /* foo */
+  /* baz */
   import baz._
+  /* foo */
   import foo._
 <<< imports with optional braces and comments
 runner.dialect = scala3
@@ -1230,9 +1235,9 @@ object a:
 >>>
 object a:
   import b.B
+  /* c */
   import c.C
   def f = 1
-  /* c */
   def g = 2
 <<< format: off below an import, sort, a region that holds a val after imports
 rewrite.imports.selectors = fold
@@ -18115,22 +18120,21 @@ rewrite.imports.sort = ascii
 ===
 import a.{c, b /* x */}
 >>>
-import a.{b, c}
+import a.{b /* x */, c}
 <<< a block comment after a statement, then a statement, fold
 rewrite.imports.selectors = fold
 ===
 import a.b /* x */
 import c.d
 >>>
-import a.b
+import a.b /* x */
 import c.d
 <<< a block comment after a statement, fold
 rewrite.imports.selectors = fold
 ===
 import a.{b, c} /* x */
 >>>
-import a.{b, c}
-/* x */
+import a.{b, c} /* x */
 <<< a wildcard, then a name with a trailing comment, fold
 rewrite.imports.selectors = fold
 ===
@@ -19815,6 +19819,7 @@ import b.Y
 /* old */
 import a.X
 >>>
+/* old */
 import a.X
 import b.Y
 <<< a block comment before an import on its line, between imports, fold and sort
@@ -19825,6 +19830,7 @@ rewrite.imports.sort = ascii
 import b.Y
 /* old */ import a.X
 >>>
+/* old */
 import a.X
 import b.Y
 <<< a scaladoc above an import, between imports, fold and sort
@@ -19836,6 +19842,7 @@ import b.Y
 /** old */
 import a.X
 >>>
+/** old */
 import a.X
 import b.Y
 <<< a commented-out import over three lines, between imports, fold and sort
@@ -19849,6 +19856,9 @@ import q.Z
  */
 import a.X
 >>>
+/*
+import q.Z
+ */
 import a.X
 import b.Y
 <<< a block comment above the first import, fold and sort
@@ -19864,8 +19874,8 @@ import a.X
 >>>
 package p
 
-/* for Y */
 import a.X
+/* for Y */
 import b.Y
 <<< a block comment after an open brace, above the first import, fold and sort
 rewrite.imports.selectors = fold
@@ -19877,8 +19887,9 @@ object A { /* c */
   import a.X
 }
 >>>
-object A { /* c */
+object A {
   import a.X
+  /* c */
   import b.Y
 }
 <<< a block comment after each import, fold and sort
@@ -19889,9 +19900,8 @@ rewrite.imports.sort = ascii
 import b.Y /* y */
 import a.X /* x */
 >>>
-import a.X
-import b.Y
-/* x */
+import a.X /* x */
+import b.Y /* y */
 <<< a block comment, then a line comment, both after an import, fold and sort
 rewrite.imports.selectors = fold
 rewrite.imports.groups = [[".*"]]
@@ -19901,7 +19911,7 @@ import b.Y /* y */ // t
 import a.X
 >>>
 import a.X
-import b.Y
+import b.Y /* y */ // t
 <<< two importers of one reference, one with a block comment, one with a line comment, fold and sort
 rewrite.imports.selectors = fold
 rewrite.imports.sort = ascii
@@ -19910,7 +19920,7 @@ import a.X /* x */
 import a.Y // y
 >>>
 import a.{
-  X,
+  X /* x */,
   Y // y
 }
 <<< two importers of one reference with braces, each with a block comment, fold and sort
@@ -19920,14 +19930,14 @@ rewrite.imports.sort = ascii
 import a.{X, Y} /* 1 */
 import a.{Z, W} /* 2 */
 >>>
-import a.{W, X, Y, Z}
-/* 2 */
+/* 1 */
+import a.{W, X, Y, Z} /* 2 */
 <<< block comments after and before selectors, sort only
 rewrite.imports.sort = ascii
 ===
 import a.{Z /* z */, /* Y, */ X}
 >>>
-import a.{X, Z}
+import a.{/* Y, */ X, Z /* z */}
 <<< a block comment above a selector, sort only
 rewrite.imports.sort = ascii
 ===
@@ -19937,7 +19947,11 @@ import a.{
   X
 }
 >>>
-import a.{X, Z}
+import a.{
+  /* one */
+  X,
+  Z
+}
 <<< a block comment, then a line comment, both after the comma of a selector, sort only
 rewrite.imports.sort = ascii
 ===
@@ -19947,7 +19961,11 @@ import a.{
   X
 }
 >>>
-import a.{X, Y, Z}
+import a.{
+  X,
+  Y /* y */, // t
+  Z
+}
 <<< a block comment, then a line comment, both above a selector, sort only
 rewrite.imports.sort = ascii
 ===
@@ -19957,14 +19975,19 @@ import a.{
   X
 }
 >>>
-import a.{X, Z}
+import a.{
+  /* x */
+// t
+  X,
+  Z
+}
 <<< block comments before and after a rename, sort only, scala213
 runner.dialect = scala213
 rewrite.imports.sort = ascii
 ===
 import a.{/* w */ X => Y /* x */}
 >>>
-import a.{X => Y}
+import a.{/* w */ X => Y /* x */}
 <<< a block comment above a rename, then a line comment after it, sort only, scala213
 runner.dialect = scala213
 rewrite.imports.sort = ascii
@@ -19975,6 +19998,7 @@ import a.{
 }
 >>>
 import a.{
+  /* w */
   X => Y // x
 }
 <<< two line comments above a rename, sort only, scala213
@@ -19987,15 +20011,12 @@ import a.{
   X => Y
 }
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,6 +1,4 @@
- import a.{
--  // v
--
-   // w
-   X => Y
- }
+import a.{
+  // v
+
+  // w
+  X => Y
+}
 <<< two block comments above a rename, sort only, scala213
 runner.dialect = scala213
 rewrite.imports.sort = ascii
@@ -20006,7 +20027,12 @@ import a.{
   X => Y
 }
 >>>
-import a.{X => Y}
+import a.{
+  /* v */
+
+  /* w */
+  X => Y
+}
 <<< block comments above an import, after its first selector and after its braces, unfold
 rewrite.imports.selectors = unfold
 ===
@@ -20018,17 +20044,16 @@ import a.{X /* x */, Y} /* t */
 package p
 
 /* c */
-import a.X
-import a.Y
-/* t */
+import a.X /* x */
+import a.Y /* t */
 <<< block comments after the last selector and after the braces, unfold
 rewrite.imports.selectors = unfold
 ===
 import a.{X, Y /* y */} /* t */
 >>>
 import a.X
-import a.Y
 /* t */
+import a.Y /* y */
 <<< an importer with a line comment, then one with a block comment, unfold and sort
 rewrite.imports.selectors = unfold
 rewrite.imports.groups = [[".*"]]
@@ -20037,9 +20062,8 @@ rewrite.imports.sort = ascii
 import b.Y, // y
   a.X /* x */
 >>>
-import a.X
+import a.X /* x */
 import b.Y // y
-/* x */
 <<< a line comment above a statement, a block comment above its second importer, fold and sort
 rewrite.imports.selectors = fold
 rewrite.imports.groups = [[".*"]]
@@ -20054,6 +20078,7 @@ import b.Y,
 >>>
 package p
 
+/* for X */
 import a.X
 // for Y
 import b.Y
@@ -20063,9 +20088,8 @@ rewrite.imports.groups = [[".*"]]
 import a.b /* one */
 import aa.bbbbb /* two */
 >>>
-import a.b
-import aa.bbbbb
-/* two */
+import a.b /* one */
+import aa.bbbbb /* two */
 <<< a block comment above each import, groups and sort
 rewrite.imports.sort = ascii
 rewrite.imports.groups = [["b\\..*"]]
@@ -20079,9 +20103,10 @@ import b.Y
 >>>
 package p
 
-/* for X */
+/* for Y */
 import b.Y
 
+/* for X */
 import a.X
 <<< an import repeated, the second with a block comment, fold and sort
 rewrite.imports.selectors = fold
@@ -20091,7 +20116,6 @@ import a.X
 import a.X /* c */
 >>>
 import a.X
-/* c */
 <<< a line comment above a blank line, between two importers of one reference, fold and sort
 rewrite.imports.selectors = fold
 rewrite.imports.sort = ascii
@@ -20101,6 +20125,7 @@ import a.X
 
 import a.Y
 >>>
+// c
 import a.{X, Y}
 <<< a line comment above a blank line, between imports, fold and sort
 rewrite.imports.selectors = fold
@@ -20113,6 +20138,7 @@ import b.Y
 
 import akka.X
 >>>
+// Akka
 import akka.X
 import b.Y
 import c.Z
@@ -20125,6 +20151,7 @@ import a.X
 
 import a.Y
 >>>
+/* c */
 import a.{X, Y}
 <<< a line comment between blank lines, between imports, fold and sort
 rewrite.imports.selectors = fold
@@ -20137,6 +20164,7 @@ import b.Y
 
 import a.X
 >>>
+// for X
 import a.X
 import b.Y
 <<< a block comment between blank lines, between imports, fold and sort
@@ -20150,6 +20178,7 @@ import b.Y
 
 import a.X
 >>>
+/* for X */
 import a.X
 import b.Y
 <<< two line comments between blank lines, between imports, fold and sort
@@ -20165,6 +20194,8 @@ import b.Y
 
 import a.X
 >>>
+// for X
+// also for X
 import a.X
 import b.Y
 <<< a line comment above a brace, after the last selector, fold and sort
@@ -20186,6 +20217,7 @@ rewrite.imports.sort = ascii
 import c.Z; // z
 import b.Y
 >>>
+// z
 import b.Y
 import c.Z
 <<< format: on above an import, a block comment in the region above the tag, sort
@@ -20208,8 +20240,8 @@ object A {
   val identity = Array(1, 0,
                        0, 1)
   /* end of matrix */
-  import a.X
   // format: on
+  import a.X
   import c.W
 }
 <<< format: on above an import, sort, a region that holds only a comment
@@ -20228,8 +20260,8 @@ package p
 // format: off
 //  a    b
 // format: on
-import b.Y
 import a.X
+import b.Y
 <<< a line comment on the first line, above an import, fold and sort
 rewrite.imports.selectors = fold
 rewrite.imports.groups = [[".*"]]
@@ -20253,8 +20285,8 @@ import b.Y
 import a.X
 >>>
 //> using scala 3
-import a.X
 //> using dep x::y:1
+import a.X
 import b.Y
 <<< a block comment on the first line, above an import, fold and sort
 rewrite.imports.selectors = fold
@@ -20295,8 +20327,8 @@ import b.Y
 import a.X
 >>>
 /* License */
-import a.X
 // for Y
+import a.X
 import b.Y
 <<< a line comment below a shebang line, above an import, fold and sort
 rewrite.imports.selectors = fold
@@ -20309,8 +20341,8 @@ import b.Y
 import a.X
 >>>
 #!/usr/bin/env -S scala-cli shebang
-import a.X
 //> using scala 3
+import a.X
 import b.Y
 <<< a line comment below a package clause, above an import, fold and sort
 rewrite.imports.selectors = fold
@@ -20423,7 +20455,7 @@ import b.X
 >>>
 object A:
   import a.A
-  import b.X
+import b.X
 // c
 import c.Z
 <<< a line comment at the end of a body, above sorted imports outside, fold and sort
@@ -20470,8 +20502,8 @@ object A:
   import a.X
 >>>
 object A:
-  /* import q.Z */
   import a.X
+  /* import q.Z */
   import b.Y
 <<< a column-0 line comment above the first import of a body, below a val, fold and sort
 rewrite.imports.selectors = fold
@@ -20486,9 +20518,9 @@ object A:
 >>>
 object A:
   val x = 1
-import a.X
+  import a.X
 // import q.Z
-import b.Y
+  import b.Y
 <<< a line comment indented deeper than the first import of a body, fold and sort
 rewrite.imports.selectors = fold
 rewrite.imports.groups = [[".*"]]
@@ -20501,8 +20533,8 @@ object A:
 >>>
 object A:
   import a.X
-// for Y
-import b.Y
+  // for Y
+  import b.Y
 <<< a column-0 line comment above the second import of a body, a line comment above the first, fold and sort
 rewrite.imports.selectors = fold
 rewrite.imports.groups = [[".*"]]
@@ -20556,7 +20588,8 @@ import b.Y
 import a.{/* w */ X /* x */}
 >>>
 import b.Y
-import a.X
+/* w */
+import a.X /* x */
 <<< block comments around a lone selector in its braces, fold and sort
 rewrite.imports.selectors = fold
 rewrite.imports.groups = [[".*"]]
@@ -20565,7 +20598,8 @@ rewrite.imports.sort = ascii
 import b.Y
 import a.{/* w */ X /* x */}
 >>>
-import a.X
+/* w */
+import a.X /* x */
 import b.Y
 <<< block comments around a lone selector in its braces, groups and sort
 rewrite.imports.sort = ascii
@@ -20574,7 +20608,8 @@ rewrite.imports.groups = [["a\\..*"]]
 import b.Y
 import a.{/* w */ X /* x */}
 >>>
-import a.X
+/* w */
+import a.X /* x */
 
 import b.Y
 <<< a block comment after a lone selector in its braces, then another importer, sort only
@@ -20582,6 +20617,7 @@ rewrite.imports.sort = ascii
 ===
 import a.{X /* x */}, b.Y
 >>>
+/* x */
 import a.X, b.Y
 <<< a block comment, then a line comment, both after a lone selector in its braces, sort only
 rewrite.imports.sort = ascii
@@ -20590,7 +20626,7 @@ import a.{
   X /* x */ // t
 }
 >>>
-import a.X
+import a.X /* x */ // t
 <<< a line comment above a lone selector in its braces, in an indented body, below a val, sort only
 rewrite.imports.sort = ascii
 ===
@@ -20605,8 +20641,8 @@ object A:
 object A:
   val x = 1
   // c
-import a.X
-val y = 2
+  import a.X
+  val y = 2
 <<< a block comment above a lone selector in its braces, in an indented body, below a val, sort only
 rewrite.imports.sort = ascii
 ===
@@ -20620,6 +20656,7 @@ object A:
 >>>
 object A:
   val x = 1
+  /* c */
   import a.X
   val y = 2
 <<< a comment above a blank line and one after a semicolon, above imports, unfold
@@ -20659,12 +20696,12 @@ object A {
 >>>
 object A {
   import a.X
+  /* for X */
   import b.Y
   import c.Z
   def f = 1
   /* for f */
 
-  /* for X */
 }
 <<< a block comment between two modifiers, sort, SortModifiers
 rewrite.rules = [Imports, SortModifiers]
