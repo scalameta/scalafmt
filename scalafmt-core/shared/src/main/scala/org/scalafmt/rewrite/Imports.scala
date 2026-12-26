@@ -1156,7 +1156,7 @@ object Imports extends RewriteFactory {
           .foreach(patchBuilder += TokenPatch.Remove(_))
         ctx.removeLFToAvoidEmptyLine(begIdx, endIdx)
       }
-      ctx.addPatchSet(patchBuilder.result()*)
+      ctx.addPatchSet(patchBuilder.result())
     }
 
   }
@@ -1431,18 +1431,29 @@ object Imports extends RewriteFactory {
   private class ExpandNone(implicit ctx: RewriteCtx) extends Base {
     override protected def processImports(
         stats: Seq[Seq[ImportExportStat]],
-    ): Unit = stats.flatten.foreach { t =>
-      val patchBuilder = Seq.newBuilder[TokenPatch]
-      t.importers.foreach { importer =>
-        val replacement = getRef(importer) +
-          getSelectors(filterImportees(importer), needRaw = false).pretty
-        val tokens: Iterator[T] = importer.tokens.iterator
-        // replace the first token
-        patchBuilder += TokenPatch.Replace(tokens.next(), replacement)
-        // remove all tokens except first
-        tokens.foreach(patchBuilder += TokenPatch.Remove(_))
+    ): Unit = {
+      val sb = new StringBuilder()
+      val patchBuilder = new mutable.ArrayBuffer[TokenPatch]
+
+      stats.flatten.foreach { t =>
+        patchBuilder.clear()
+        t.importers.foreach { importer =>
+          val selectors =
+            getSelectors(filterImportees(importer), needRaw = false)
+          sb.clear()
+          sb.append(getRef(importer)).append(selectors.pretty)
+          val tokens = importer.tokens
+          // replace the first token
+          patchBuilder += TokenPatch.Replace(tokens(0), sb.result())
+          // remove all tokens except first
+          var idx = 1
+          while (idx < tokens.length) {
+            patchBuilder += TokenPatch.Remove(tokens(idx))
+            idx += 1
+          }
+        }
+        ctx.addPatchSet(patchBuilder)
       }
-      ctx.addPatchSet(patchBuilder.result()*)
     }
   }
 

@@ -46,11 +46,13 @@ case class RewriteCtx(style: ScalafmtConfig, input: Input, tree: Tree) {
     sb.toString
   }
 
-  def addPatchSet(ps: TokenPatch*): Unit =
+  def addPatchSet(ps: Iterable[TokenPatch]): Unit =
     if (!ps.exists(p => tokenTraverser.isExcluded(p.tok))) ps.foreach(p =>
       patchBuilder
         .updateWith(lookupKey(p.tok))(v => Some(v.fold(p)(TokenPatch.merge(_, p)))),
     )
+
+  def addPatchSet(ps: TokenPatch*): Unit = addPatchSet(ps)
 
   def onlyWhitespaceBefore(index: Int): Boolean = tokenTraverser
     .findAtOrBefore(index - 1) {
