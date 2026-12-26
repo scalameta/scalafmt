@@ -796,7 +796,6 @@ class A:
   /* foo */
   import baz._
   import foo._
-
 class B:
   /* foo */
   import baz._
@@ -840,7 +839,6 @@ object a { import b.B
 >>>
 object a {
   import b.B
-
   def f = 1
 }
 <<< import after a block comment on its line, then a blank line
@@ -883,7 +881,7 @@ object c
 object a:
   import b.B
 
-  object c
+object c
 <<< import, then blank lines with and without spaces, then an outdent
 rewrite.imports.expand = true
 rewrite.imports.sort = ascii
@@ -898,7 +896,7 @@ object c
 object a:
   import b.B
 
-  object c
+object c
 <<< import, then a blank line, then an outdent
 rewrite.imports.expand = true
 rewrite.imports.sort = ascii
@@ -941,7 +939,7 @@ object a:
   import b.B
   def f =
     1
-    def g = 2
+  def g = 2
 <<< import repeated, then an outdent
 rewrite.imports.expand = true
 rewrite.imports.groups = [[".*"]]
@@ -956,7 +954,7 @@ object c
 object a:
   import b.B
   def f = 1
-  object c
+object c
 <<< import repeated, then a line of spaces, then an outdent
 rewrite.imports.expand = true
 rewrite.imports.groups = [[".*"]]
@@ -973,7 +971,7 @@ object a:
   import b.B
   def f = 1
 
-  object c
+object c
 <<< import after an open brace, then code on its line
 rewrite.imports.expand = true
 rewrite.imports.sort = ascii
@@ -992,7 +990,6 @@ object a { // c
 >>>
 object a { // c
   import b.B
-
   def f = 1
 }
 <<< two imports on one line, separated by a semicolon
@@ -1005,7 +1002,6 @@ object a {
 >>>
 object a {
   import b.B; import c.C
-
   def f = 1
 }
 <<< import after a block comment on its line, below a def, then a statement
@@ -1044,7 +1040,7 @@ object A {
   import a.X
   import c.W
   def f = 1
-    // format: off
+  // format: off
   val identity = Array(1, 0,
                        0, 1)
   // format: on
