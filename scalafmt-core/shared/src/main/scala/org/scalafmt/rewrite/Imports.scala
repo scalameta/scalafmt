@@ -355,29 +355,22 @@ object Imports extends RewriteFactory {
 
   }
 
-  private final def isUnimport(importee: Importee): Boolean = importee
-    .is[Importee.Unimport]
+  private final val isUnimport = (x: Importee) => x.is[Importee.Unimport]
 
-  private final def isWildcard(importee: Importee): Boolean = importee
-    .is[Importee.Wildcard]
+  private final val isWildcard = (x: Importee) => x.is[Importee.Wildcard]
 
-  private final def isGivenAll(importee: Importee): Boolean = importee
-    .is[Importee.GivenAll]
+  private final val isGivenAll = (x: Importee) => x.is[Importee.GivenAll]
 
-  private final def isGiven(importee: Importee): Boolean = importee
-    .is[Importee.Given]
+  private final val isGiven = (x: Importee) => x.is[Importee.Given]
 
-  private final def isARename(importee: Importee): Boolean =
-    isUnimport(importee) || importee.is[Importee.Rename]
+  private final val isARename =
+    (x: Importee) => isUnimport(x) || x.is[Importee.Rename]
 
-  private final def isAWildcard(importee: Importee): Boolean =
-    isWildcard(importee) || isGivenAll(importee)
+  private final val isAWildcard = (x: Importee) => isWildcard(x) || isGivenAll(x)
 
-  private final def isAGiven(importee: Importee): Boolean = isGiven(importee) ||
-    isGivenAll(importee)
+  private final val isAGiven = (x: Importee) => isGiven(x) || isGivenAll(x)
 
-  private final def inGivenUnit(importee: Importee): Boolean =
-    isAGiven(importee) || isUnimport(importee)
+  private final val inGivenUnit = (x: Importee) => isAGiven(x) || isUnimport(x)
 
   private final def isNamed(importee: Importee): Boolean = importee
     .isAny[Importee.Name, Importee.Rename, Importee.Unimport]
@@ -450,6 +443,14 @@ object Imports extends RewriteFactory {
       .sortBy(_._1).map(_._2)
   }
 
+  private val clauseHasGiven = (x: Clause) => x.hasGiven
+  private val clauseHasGivenAll = (x: Clause) => x.hasGivenAll
+  private val clauseHasRename = (x: Clause) => x.hasRename
+  private val clauseHasUnimport = (x: Clause) => x.hasUnimport
+  private val clauseHasWildcard = (x: Clause) => x.hasWildcard
+  private val clauseHasUnimportAndWildcard =
+    (x: Clause) => x.hasUnimport && x.hasWildcard
+
   private implicit class ImplicitImportees(private val obj: Clause)
       extends AnyVal {
 
@@ -458,7 +459,6 @@ object Imports extends RewriteFactory {
     def hasGiven: Boolean = obj.exists(isAGiven)
     def hasGivenAll: Boolean = obj.exists(isGivenAll)
     def hasRename: Boolean = obj.exists(isARename)
-    def hasPlainWildcard: Boolean = hasWildcard && !hasRename
 
     /** Whether the importer is a wildcard unit: it has a wildcard and renames
       * or unimports that limit the wildcard.
@@ -492,11 +492,14 @@ object Imports extends RewriteFactory {
 
   }
 
+  private final val hasPlainWildcard =
+    (x: Clause) => x.hasWildcard && !x.hasRename
+
   private implicit class ImplicitClauses(private val obj: Clauses)
       extends AnyVal {
-    def hasUnimport: Boolean = obj.exists(_.hasUnimport)
-    def hasGivenAll: Boolean = obj.exists(_.hasGivenAll)
-    def hasRename: Boolean = obj.exists(_.hasRename)
+    def hasUnimport: Boolean = obj.exists(clauseHasUnimport)
+    def hasGivenAll: Boolean = obj.exists(clauseHasGivenAll)
+    def hasRename: Boolean = obj.exists(clauseHasRename)
   }
 
   private final def filterWithImporteesToKeep(
@@ -883,18 +886,24 @@ object Imports extends RewriteFactory {
       * else the earliest.
       */
     private def removeRepeatedGivens(clauses: Clauses): Clauses = {
-      val first = clauses.indexWhere(_.hasGiven)
-      if (first < 0 || clauses.indexWhere(_.hasGiven, first + 1) < 0) clauses
+      val first = clauses.indexWhere(clauseHasGiven)
+      if (first < 0 || clauses.indexWhere(clauseHasGiven, first + 1) < 0)
+        clauses
       else {
         val givens = mutable.HashMap
           .empty[String, mutable.ArrayBuffer[(Int, Importee)]]
-        (first until clauses.length).foreach(i =>
-          clauses(i).foreach(t =>
+        var idx = first
+        while (idx < clauses.length) {
+          var clause = clauses(idx)
+          while (clause.nonEmpty) {
+            val t = clause.head
+            clause = clause.tail
             if (isAGiven(t)) givens
               .getOrElseUpdate(getDuplicateKey(t), new mutable.ArrayBuffer) +=
-              i -> t,
-          ),
-        )
+              idx -> t
+          }
+          idx += 1
+        }
         val unimports = new Array[Set[String]](clauses.length)
         def unimportsOf(i: Int): Set[String] = {
           if (unimports(i) eq null) unimports(i) = clauses(i)
@@ -902,18 +911,20 @@ object Imports extends RewriteFactory {
           unimports(i)
         }
         val dropped = mutable.HashSet.empty[Importee]
-        givens.valuesIterator.foreach(seq =>
-          if (seq.lengthCompare(1) > 0) {
+        givens.values.foreach(seq =>
+          if (seq.length > 1) {
             val keepsLast = writesEachImporter && isGiven(seq.head._2)
-            seq.foreach { case (i, t) =>
-              val u = unimportsOf(i)
-              if (
-                seq.exists { case (j, _) =>
-                  val uj = unimportsOf(j)
-                  j != i && uj.subsetOf(u) &&
-                  (uj.size < u.size || (if (keepsLast) j > i else j < i))
-                }
-              ) dropped += t
+            /* An importer cannot cover one with fewer unimports, so compare
+             * each only with those before it; if equal, the first stays. */
+            val sorted = (if (keepsLast) seq.reverse else seq)
+              .sortBy(x => unimportsOf(x._1).size)
+            val kept = new mutable.ArrayBuffer[Set[String]]
+            var idx = 0
+            while (idx < sorted.length) {
+              val x = sorted(idx)
+              val u = unimportsOf(x._1)
+              if (kept.exists(_.subsetOf(u))) dropped += x._2 else kept += u
+              idx += 1
             }
           },
         )
@@ -968,33 +979,42 @@ object Imports extends RewriteFactory {
       * `keepsWildcard` keeps its wildcard. Unless `removing`, A's importer must
       * not hide a member.
       */
-    private def getCoveredWildcards(clauses: Clauses): BitSet = {
-      val wildcards = clauses.indices.filter(clauses(_).hasWildcard)
+    private def getCoveredWildcards(clauses: Clauses): BitSet =
       if (
-        wildcards.lengthCompare(2) < 0 ||
-        !removing && wildcards.forall(clauses(_).hasRename)
+        clauses.count(clauseHasWildcard) < 2 ||
+        !removing && !clauses.exists(hasPlainWildcard)
       ) BitSet.empty
       else {
+        val wildcards = new mutable.ArrayBuffer[Int]
+        var idx = 0
+        while (idx < clauses.length) {
+          if (clauses(idx).hasWildcard) wildcards += idx
+          idx += 1
+        }
         val hidden = wildcards.map { i =>
           val set = Set.newBuilder[String]
           clauses(i).foreach(getRenamedMember(_).nnFor(set += _))
           set.result()
         }
+        val keeps = wildcards.map(i => keepsWildcard(clauses(i)))
         val res = BitSet.newBuilder
-        wildcards.indices.foreach { a =>
-          val i = wildcards(a)
+        def covers(b: Int, a: Int): Boolean = b != a && {
           val h = hidden(a)
-          if (
-            !keepsWildcard(clauses(i)) && wildcards.indices.exists { b =>
-              val hb = hidden(b)
-              b != a && (removing || hb.isEmpty) && hb.subsetOf(h) &&
-              (hb.size < h.size || keepsWildcard(clauses(wildcards(b))) || b < a)
-            }
-          ) res += i
+          val hb = hidden(b)
+          (removing || hb.isEmpty) && hb.subsetOf(h) &&
+          (hb.size < h.size || keeps(b) || b < a)
+        }
+        var a = 0
+        while (a < wildcards.length) {
+          if (!keeps(a)) {
+            var b = 0
+            while (b < wildcards.length && !covers(b, a)) b += 1
+            if (b < wildcards.length) res += wildcards(a)
+          }
+          a += 1
         }
         res.result()
       }
-    }
 
     /** Returns the importees without duplicates, keeping the earliest. */
     private def removeDuplicates(importees: Clause): Clause =
@@ -1014,8 +1034,8 @@ object Imports extends RewriteFactory {
     protected final def getKeptWildcard(clauses: Clauses): Int = {
       val pair =
         if (!ctx.dialect.allowGivenImports) -1
-        else clauses.indexWhere(x => x.hasGivenAll && x.hasPlainWildcard)
-      if (pair >= 0) pair else clauses.indexWhere(_.hasPlainWildcard)
+        else clauses.indexWhere(x => x.hasGivenAll && hasPlainWildcard(x))
+      if (pair >= 0) pair else clauses.indexWhere(hasPlainWildcard)
     }
 
     /** Returns the importers, keeping an unimport only if they would import
@@ -1051,7 +1071,7 @@ object Imports extends RewriteFactory {
       * in its own importer.
       */
     private def replaceUnimports(clauses: Clauses): Clauses =
-      if (!clauses.exists(x => x.hasUnimport && x.hasWildcard)) clauses
+      if (!clauses.exists(clauseHasUnimportAndWildcard)) clauses
       else {
         val unimported = mutable.HashSet.empty[String]
         clauses.foreach(x =>
@@ -1090,30 +1110,27 @@ object Imports extends RewriteFactory {
     private def removeRepeatedRenames(clauses: Clauses): Clauses =
       if (!clauses.hasRename) clauses
       else {
-        val unitRenames = clauses.map(_.unitRenames)
         val keys = mutable.HashSet.empty[String]
-        unitRenames.foreach(_.foreach(keys += getDuplicateKey(_)))
+        clauses.foreach(_.unitRenames.foreach(keys += getDuplicateKey(_)))
         if (keys.isEmpty && !removing) clauses
         else {
           val outside = mutable.HashSet.empty[String]
-          // after `replaceUnimports`, two units can have the same rename
-          def repeats(t: Importee, i: Int): Boolean = isARename(t) &&
-            !unitRenames(i).contains(t) && {
-              val key = getDuplicateKey(t)
-              keys.contains(key) || removing && !outside.add(key)
-            }
-          if (!clauses.indices.exists(i => clauses(i).exists(repeats(_, i))))
-            clauses
-          else {
-            outside.clear()
-            clauses.indices.map(i => clauses(i).filterNot(repeats(_, i)))
+          clauses.map { x =>
+            // after `replaceUnimports`, two units can have the same rename
+            val inUnit = x.unitRenames
+            x.filter(t =>
+              !isARename(t) || inUnit.contains(t) || {
+                val key = getDuplicateKey(t)
+                !keys.contains(key) && (!removing || outside.add(key))
+              },
+            )
           }
         }
       }
 
     /** Returns the importers without the names that a wildcard imports. */
     private def removeNamesUnderWildcard(clauses: Clauses): Clauses = {
-      val wildcards = clauses.filter(_.hasWildcard)
+      val wildcards = clauses.filter(clauseHasWildcard)
       if (wildcards.isEmpty) clauses
       else clauses.map(_.filter {
         case t: Importee.Name => wildcards.forall(_.hides(t.name.value))
@@ -1327,7 +1344,7 @@ object Imports extends RewriteFactory {
       if (kept < 0) clauses
       else clauses.indices.map { i =>
         val x = clauses(i)
-        if (i == kept || !x.hasPlainWildcard) x else x.filterNot(isRemoved)
+        if (i == kept || !hasPlainWildcard(x)) x else x.filterNot(isRemoved)
       }
     }
 
@@ -1402,7 +1419,7 @@ object Imports extends RewriteFactory {
       })
       clauses.indices.map { i =>
         val x = clauses(i)
-        val dropsWildcard = i != kept && x.hasPlainWildcard
+        val dropsWildcard = i != kept && hasPlainWildcard(x)
         x.filter {
           case _: Importee.Wildcard => !dropsWildcard
           case t: Importee.Name => last.getOrElse(t.name.value, null) eq t
@@ -1483,13 +1500,15 @@ object Imports extends RewriteFactory {
         clause: Clause,
         dst: mutable.ArrayBuffer[Clause],
     ): Unit = {
-      val repeats = clause.lengthCompare(1) > 0 && !clause.hasWildcard && {
-        val members = mutable.HashSet.empty[String]
-        clause.exists { x =>
-          val member = getMember(x)
-          (member ne null) && !members.add(member)
+      // without duplicates, only a rename or an unimport can repeat a member
+      val repeats = clause.lengthCompare(1) > 0 && clause.hasRename &&
+        !clause.hasWildcard && {
+          val members = mutable.HashSet.empty[String]
+          clause.exists { x =>
+            val member = getMember(x)
+            (member ne null) && !members.add(member)
+          }
         }
-      }
       if (!repeats) dst += clause
       else {
         val parts = new mutable.ArrayBuffer[mutable.ListBuffer[Importee]]
@@ -1523,6 +1542,8 @@ object Imports extends RewriteFactory {
         splitByMember(clauses(idx), items)
         idx += 1
       }
+      if (items.length == 1) return getSelectors(items.head) :: Nil
+
       val packed = new mutable.ArrayBuffer[mutable.ArrayBuffer[Importee]]
       // selectors of an output importer made of one item, else null
       val selectorsOf = new mutable.ArrayBuffer[SelectorsText]
