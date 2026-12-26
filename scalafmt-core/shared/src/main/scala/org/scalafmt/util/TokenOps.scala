@@ -25,6 +25,30 @@ object TokenOps {
   val isComment = (t: T) => t.is[T.Comment]
   val isWhitespace = (t: T) => t.is[T.Whitespace]
 
+  /** Returns the texts of the tokens, except those to `skip`, with `sep`
+    * between them.
+    * @param buffer
+    *   to build the text in; the method clears it first
+    */
+  def textWithout(
+      tokens: Tokens,
+      skip: T => Boolean,
+      sep: String,
+      buffer: StringBuilder,
+  ): String = {
+    buffer.clear()
+    var idx = 0
+    while (idx < tokens.length) {
+      val token = tokens(idx)
+      if (!skip(token)) {
+        if (buffer.nonEmpty) buffer.append(sep)
+        buffer.append(token.text)
+      }
+      idx += 1
+    }
+    buffer.result()
+  }
+
   /** Custom hash code for token.
     *
     * The default hashCode is slow because it prevents conflicts between tokens

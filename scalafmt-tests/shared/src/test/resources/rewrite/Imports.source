@@ -21950,11 +21950,7 @@ rewrite.imports.sort = ascii
 ===
 import a.{b=>c, b2}
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,1 +1,1 @@
--import a.{b2, b => c}
-+import a.{b => c, b2}
+import a.{b => c, b2}
 <<< sort ascii only, a rename beside a longer name, scala213
 runner.dialect = scala213
 rewrite.imports.sort = ascii
@@ -21968,11 +21964,7 @@ rewrite.imports.sort = ascii
 ===
 import a.{b=>_, b2, _}
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,1 +1,1 @@
--import a.{b2, b => _, _}
-+import a.{b => _, b2, _}
+import a.{b => _, b2, _}
 <<< sort ascii only, a rename over two lines beside a longer name, scala213
 runner.dialect = scala213
 rewrite.imports.sort = ascii
@@ -22008,11 +22000,7 @@ rewrite.imports {
 import a.{b=>c}
 import a.b2
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,1 +1,1 @@
--import a.{b2, b => c}
-+import a.{b => c, b2}
+import a.{b => c, b2}
 <<< unfold, sort ascii, a rename without spaces beside a longer name, scala213
 runner.dialect = scala213
 rewrite.imports {
@@ -22035,13 +22023,9 @@ import a.{b=>c}
 import a.{b2}
 import a.{b1, b=>c}
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,3 +1,3 @@
- import a.b2
--import a.{b1, b => c}
-+import a.{b => c, b1}
- import a.{b => c}
+import a.b2
+import a.{b => c, b1}
+import a.{b => c}
 <<< groups, sort ascii, one rename with and without spaces, scala213
 runner.dialect = scala213
 rewrite.imports {
@@ -22052,11 +22036,7 @@ rewrite.imports {
 import a.{b=>c}
 import a.{b => c}
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,2 +1,1 @@
- import a.{b => c}
--import a.{b => c}
+import a.{b => c}
 <<< a block comment above an import, between imports, fold and sort
 rewrite.imports.selectors = fold
 rewrite.imports.groups = [[".*"]]
