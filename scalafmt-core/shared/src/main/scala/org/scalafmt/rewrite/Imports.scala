@@ -479,6 +479,12 @@ object Imports extends RewriteFactory {
       .map(new ImporteeKey(_)).toSet
   }
 
+  private final def getMemberKey(importee: Importee): String = importee match {
+    // keep the backquotes; the parser can also read a plain `given` as a name
+    case t: Importee.Name if t.name.value == "given" => t.name.text
+    case _ => getMember(importee)
+  }
+
   /** Whether two importees of different importers must not share an importer,
     * because in one importer they would mean something else.
     */
@@ -592,6 +598,8 @@ object Imports extends RewriteFactory {
     protected val settings = ctx.style.rewrite.imports
     protected val removing = settings.removeRedundantSelectors ne
       RemoveRedundantSelectors.none
+    protected val mayKeepNamesImportedByWildcard =
+      settings.removeRedundantSelectors eq RemoveRedundantSelectors.some
     // we need `SelectorsText.raw` only to sort importers
     private val needRaw = settings.sort.isInstanceOf[Sort.SortBase]
 
@@ -1025,6 +1033,8 @@ object Imports extends RewriteFactory {
         removeRedundantNames(clauses)
       }
       val covered = getCoveredWildcards(clauses)
+      if (mayKeepNamesImportedByWildcard && !writesEachImporter)
+        moveNamesFromCoveredToKeptWildcards(clauses, covered)
       // drop the wildcard of a unit that another wildcard covers
       var idx = 0
       while (idx < clauses.length) {
@@ -1076,7 +1086,7 @@ object Imports extends RewriteFactory {
         }
         var a = 0
         while (a < wildcards.length) {
-          if (keepsWildcard(clauses(wildcards(a)._1))) keeps += a
+          if (keepsWildcard(clauses(wildcards(a)._1), clauses)) keeps += a
           a += 1
         }
         a = 0
@@ -1099,16 +1109,26 @@ object Imports extends RewriteFactory {
         importees.filter(x => keys.add(new ImporteeKey(x)))
       }
 
-    /** Whether the importer keeps its wildcard beside any other wildcard. */
-    private def keepsWildcard(clause: Clause): Boolean =
-      ctx.dialect.allowGivenImports && clause.hasGivenAll
+    /** Whether the importer keeps its wildcard beside any other wildcard.
+      * @param clauses
+      *   the importers that share the reference, `clause` included
+      */
+    private def keepsWildcard(clause: Clause, clauses: Clauses): Boolean =
+      ctx.dialect.allowGivenImports && clause.hasGivenAll ||
+        mayKeepNamesImportedByWildcard && writesEachImporter && clause.exists {
+          case t: Importee.Name =>
+            val check = (x: Clause) => x.wildcardImports(t.name)
+            check(clause) || clauses.exists(check)
+          case _ => false
+        }
 
     /** Removes from `clauses` the plain wildcards that another wildcard makes
       * redundant.
       */
     protected final def removeRepeatedWildcards(clauses: Clauses): Unit =
       if (clauses.count(hasPlainWildcard) > 1) {
-        val mustStay = (x: Clause) => hasPlainWildcard(x) && keepsWildcard(x)
+        val mustStay =
+          (x: Clause) => hasPlainWildcard(x) && keepsWildcard(x, clauses)
         val first =
           if (clauses.exists(mustStay)) null
           else clauses.findOrNull(hasPlainWildcard)
@@ -1206,18 +1226,51 @@ object Imports extends RewriteFactory {
       val wildcards = clauses.filter(clauseHasWildcard)
       if (wildcards.nonEmpty || clauses.count(_.nonEmpty) > 1) {
         val kept = mutable.HashSet.empty[String]
+        // drop a plain `given` that the parser read as a name
+        if (clauses.hasGivenAll) kept += "given"
         // with `groups`, keeping the first duplicate could change the output
         val step = if (writesEachImporter) -1 else 1
         var idx = if (writesEachImporter) clauses.length - 1 else 0
         while (idx >= 0 && idx < clauses.length) {
           val clause = clauses(idx)
+          val keeps = keepsNamesImportedByWildcard(clause)
           clauses(idx) = clause.filter {
             case t: Importee.Name =>
-              val name = t.name.value
-              wildcards.forall(_.hides(t.name)) && kept.add(name)
+              (keeps || wildcards.forall(_.hides(t.name))) &&
+              kept.add(getMemberKey(t))
             case _ => true
           }
           idx += step
+        }
+      }
+    }
+
+    protected def keepsNamesImportedByWildcard(clause: Clause): Boolean =
+      mayKeepNamesImportedByWildcard && clause.hasWildcard
+
+    private def moveNamesFromCoveredToKeptWildcards(
+        clauses: Clauses,
+        covered: BitSet,
+    ): Unit = {
+      val iter = covered.iterator
+      while (iter.hasNext) {
+        val from = iter.next()
+        var clause = clauses(from)
+        while (clause.nonEmpty) {
+          clause.head match {
+            case t: Importee.Name =>
+              var to = 0
+              while (
+                to < clauses.length &&
+                (covered(to) || !clauses(to).wildcardImports(t.name))
+              ) to += 1
+              if (to < clauses.length) {
+                clauses(from) = clauses(from).filterNot(_ eq t)
+                clauses(to) = clauses(to) :+ t
+              }
+            case _ =>
+          }
+          clause = clause.tail
         }
       }
     }
@@ -1464,6 +1517,12 @@ object Imports extends RewriteFactory {
     * }}}
     */
   private class ExpandFull(implicit ctx: RewriteCtx) extends Fold {
+    override protected def keepsNamesImportedByWildcard(
+        clause: Clause,
+    ): Boolean =
+      // `unfold` separates names from the wildcard, so keep only separate ones
+      mayKeepNamesImportedByWildcard && !clause.hasWildcard
+
     override protected final def getSelectorsToWrite(
         clauses: Clauses,
         group: Grouping,
@@ -1707,7 +1766,8 @@ object Imports extends RewriteFactory {
           case t: Importee.GivenAll => t eq givenAll
           case t: Importee.Name =>
             val name = t.name.value
-            ((wildcard eq null) || importees.hides(t.name)) && seen.add(name)
+            (mayKeepNamesImportedByWildcard || (wildcard eq null) ||
+              importees.hides(t.name)) && seen.add(name)
           case t: Importee.Given => (givenAll eq null) &&
             seen.add(s"\n${t.text}")
           case _ => true
