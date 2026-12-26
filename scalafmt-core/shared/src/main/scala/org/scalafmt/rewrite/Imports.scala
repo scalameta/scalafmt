@@ -780,7 +780,7 @@ object Imports extends RewriteFactory {
       }
 
     /** One per session; two threads must not share it. Between its `clear` and
-      * `result`, do not call another method that uses it.
+      * `result`, do not call another method that uses it, such as `getText`.
       */
     private val textBuffer = new StringBuilder
 
@@ -790,6 +790,11 @@ object Imports extends RewriteFactory {
       case t: Importee.Rename if writesAs =>
         s"${t.name.text} as ${t.rename.text}"
       case t: Importee.Unimport if writesAs => s"${t.name.text} as _"
+      case _: Importee.Rename | _: Importee.Unimport =>
+        val tokens = importee.tokens
+        // a line comment needs its line end
+        if (tokens.exists(TokenOps.isComment)) importee.text
+        else TokenOps.textWithout(tokens, TokenOps.isWhitespace, " ", textBuffer)
       case _ => importee.text
     }
 
