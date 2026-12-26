@@ -486,6 +486,7 @@ object Imports extends RewriteFactory {
     }
     def hides(member: String): Boolean = obj
       .exists(getRenamedMember(_) == member)
+    def wildcardImports(member: String): Boolean = hasWildcard && !hides(member)
 
     /** The renames and unimports that belong to a wildcard or given unit. */
     def unitRenames: Clause =
@@ -858,13 +859,6 @@ object Imports extends RewriteFactory {
     private val tailComments = mutable.ListBuffer.empty[List[T]]
     private val partialComments = mutable.ListBuffer.empty[List[T]]
 
-    protected def addSelectorsToGroup(
-        group: Grouping,
-        kw: String,
-        ref: String,
-        importees: Clause,
-    ): Unit = if (importees.nonEmpty) group.add(kw, ref, getSelectors(importees))
-
     /** Returns the importees of each importer, without duplicates and without
       * those that other importers make redundant. An importer that keeps none
       * is empty.
@@ -957,6 +951,7 @@ object Imports extends RewriteFactory {
         // a plain `given` covers every `given T`
         if (clauses.hasGivenAll) clauses.mapInPlace(_.filterNot(isGiven))
         removeUnimports(clauses)
+        removeRedundantNames(clauses)
       }
       val covered = getCoveredWildcards(clauses)
       // drop the wildcard of a unit that another wildcard covers
@@ -972,10 +967,7 @@ object Imports extends RewriteFactory {
         }
         idx += 1
       }
-      if (removing) {
-        replaceUnimports(clauses)
-        removeNamesUnderWildcard(clauses)
-      }
+      if (removing) replaceUnimports(clauses)
       removeRepeatedRenames(clauses)
     }
 
@@ -1035,15 +1027,20 @@ object Imports extends RewriteFactory {
     private def keepsWildcard(clause: Clause): Boolean =
       ctx.dialect.allowGivenImports && clause.hasGivenAll
 
-    /** Returns the index of the importer whose plain wildcard stays, or -1 if
-      * none has one.
+    /** Removes from `clauses` the plain wildcards that another wildcard makes
+      * redundant.
       */
-    protected final def getKeptWildcard(clauses: Clauses): Int = {
-      val pair =
-        if (!ctx.dialect.allowGivenImports) -1
-        else clauses.indexWhere(x => x.hasGivenAll && hasPlainWildcard(x))
-      if (pair >= 0) pair else clauses.indexWhere(hasPlainWildcard)
-    }
+    protected final def removeRepeatedWildcards(clauses: Clauses): Unit =
+      if (clauses.count(hasPlainWildcard) > 1) {
+        val mustStay = (x: Clause) => hasPlainWildcard(x) && keepsWildcard(x)
+        val first =
+          if (clauses.exists(mustStay)) null
+          else clauses.findOrNull(hasPlainWildcard)
+        clauses.mapInPlace(x =>
+          if (!hasPlainWildcard(x) || (x eq first) || mustStay(x)) x
+          else x.filterNot(isWildcard),
+        )
+      }
 
     /** Removes the unimports from `clauses`, except those without which the
       * importers would import more.
@@ -1064,7 +1061,7 @@ object Imports extends RewriteFactory {
                 val member = x.name.value
                 !clause.importsName(member) && !clause.renames(member) &&
                 (hasOwnWildcard && !existsOther(y =>
-                  y.importsName(member) || y.hasWildcard && !y.hides(member),
+                  y.importsName(member) || y.wildcardImports(member),
                 ) || hasOwnGiven && !existsOther(y =>
                   y.importsName(member) || y.renames(member) ||
                     y.hasGivenAll && !y.unimports(member),
@@ -1132,13 +1129,24 @@ object Imports extends RewriteFactory {
         }
       }
 
-    /** Removes from `clauses` the names that a wildcard imports. */
-    private def removeNamesUnderWildcard(clauses: Clauses): Unit = {
+    private def removeRedundantNames(clauses: Clauses): Unit = {
       val wildcards = clauses.filter(clauseHasWildcard)
-      if (wildcards.nonEmpty) clauses.mapInPlace(_.filter {
-        case t: Importee.Name => wildcards.forall(_.hides(t.name.value))
-        case _ => true
-      })
+      if (wildcards.nonEmpty || clauses.count(_.nonEmpty) > 1) {
+        val kept = mutable.HashSet.empty[String]
+        // if each importer stays on its own, keep the last of a repeated name
+        val step = if (writesEachImporter) -1 else 1
+        var idx = if (writesEachImporter) clauses.length - 1 else 0
+        while (idx >= 0 && idx < clauses.length) {
+          val clause = clauses(idx)
+          clauses(idx) = clause.filter {
+            case t: Importee.Name =>
+              val name = t.name.value
+              wildcards.forall(_.hides(name)) && kept.add(name)
+            case _ => true
+          }
+          idx += step
+        }
+      }
     }
 
     private def processImports(stats: ImportStats): String = {
@@ -1336,20 +1344,6 @@ object Imports extends RewriteFactory {
       buf.result()
     }
 
-    /** Removes from `clauses` the plain wildcards, except that of
-      * `getKeptWildcard`. If the dialect has `allowGivenImports`, it also
-      * removes the plain `given` beside each removed wildcard.
-      */
-    private def removeRepeatedWildcards(clauses: Clauses): Unit = {
-      val isRemoved: Importee => Boolean =
-        if (ctx.dialect.allowGivenImports) isAWildcard else isWildcard
-      val kept = getKeptWildcard(clauses)
-      if (kept >= 0) clauses.indices.foreach { i =>
-        val x = clauses(i)
-        if (i != kept && hasPlainWildcard(x)) clauses(i) = x.filterNot(isRemoved)
-      }
-    }
-
     /** Appends to `dst` each importee as an importer of its own, except those
       * that must stay together.
       */
@@ -1400,35 +1394,14 @@ object Imports extends RewriteFactory {
         ref: String,
         importers: List[Importer],
     ): Unit = {
-      val add = (clause: Clause) => addSelectorsToGroup(group, kw, ref, clause)
+      val add = (clause: Clause) =>
+        if (clause.nonEmpty) group.add(kw, ref, getSelectors(clause))
       if (!removing) importers.foreach(x => add(x.importees))
       else {
         val kept = removeRedundant(importers)
-        removeRepeats(kept)
+        removeRepeatedWildcards(kept)
         removeRepeatedImporters(kept)
         kept.foreach(add)
-      }
-    }
-
-    /** Removes from `clauses` the importees that repeat those of another
-      * importer. One plain wildcard stays, that of `getKeptWildcard`. Of each
-      * name, the last stays.
-      */
-    private def removeRepeats(clauses: Clauses): Unit = {
-      val kept = getKeptWildcard(clauses)
-      val last = mutable.HashMap.empty[String, Importee.Name]
-      clauses.foreach(_.foreach {
-        case t: Importee.Name => last.update(t.name.value, t)
-        case _ =>
-      })
-      clauses.indices.foreach { i =>
-        val x = clauses(i)
-        val dropsWildcard = i != kept && hasPlainWildcard(x)
-        clauses(i) = x.filter {
-          case _: Importee.Wildcard => !dropsWildcard
-          case t: Importee.Name => last.getOrElse(t.name.value, null) eq t
-          case _ => true
-        }
       }
     }
   }
@@ -1455,22 +1428,9 @@ object Imports extends RewriteFactory {
         importers: List[Importer],
     ): Unit = {
       val clauses = removeRedundant(importers)
-      removeRepeatedNames(clauses)
       sortImporters(getSelectorsToWrite(clauses, group))(_.importees)
         .foreach(group.add(kw, ref, _))
     }
-
-    /** Under `rewrite.imports.removeRedundantSelectors`, removes from `clauses`
-      * the names that an earlier importer imports.
-      */
-    private def removeRepeatedNames(clauses: Clauses): Unit =
-      if (removing && clauses.length > 1) {
-        val names = mutable.HashSet.empty[String]
-        clauses.mapInPlace(_.filter {
-          case t: Importee.Name => names.add(t.name.value)
-          case _ => true
-        })
-      }
 
     /** Returns the selectors to write for the importees left after removal. It
       * may change `clauses`.
