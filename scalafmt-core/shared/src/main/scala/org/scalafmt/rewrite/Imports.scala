@@ -508,6 +508,7 @@ object Imports extends RewriteFactory {
   private abstract class Base(implicit ctx: RewriteCtx) extends RewriteSession {
 
     protected val settings = ctx.style.rewrite.imports
+    protected val removing = settings.removeRedundantSelectors
     // we need `SelectorsText.raw` only to sort importers
     private val needRaw = settings.sort.isInstanceOf[Sort.SortBase]
 
@@ -837,7 +838,15 @@ object Imports extends RewriteFactory {
         importers: List[Importer],
     ): Unit
 
+    /** Whether scalafmt writes each importer on its own, as under
+      * `rewrite.imports.groups`.
+      */
+    protected def writesEachImporter: Boolean
+
     protected val groups = Array.fill(settings.numGroups + 1)(new Grouping)
+
+    private val folding = removing ||
+      (ctx.style.importSelectorsRewrite eq Newlines.fold)
 
     /** Each element has the comments after one importer. */
     private val tailComments = mutable.ListBuffer.empty[List[T]]
@@ -852,15 +861,8 @@ object Imports extends RewriteFactory {
 
     /** Returns the importees of each importer that keeps any, without
       * duplicates and without those that other importers make redundant.
-      * @param writesEachImporter
-      *   whether scalafmt writes each importer on its own, as under
-      *   `rewrite.imports.groups`
       */
-    protected final def removeRedundant(
-        importers: List[Importer],
-        writesEachImporter: Boolean,
-    ): Clauses = {
-      val removing = settings.removeRedundantSelectors
+    protected final def removeRedundant(importers: List[Importer]): Clauses = {
       val clauses = importers.iterator.map(x => removeDuplicates(x.importees))
         .toIndexedSeq
       val kept = removeRedundantImportees(
@@ -869,22 +871,18 @@ object Imports extends RewriteFactory {
       )
       if (!removing) kept
       else {
-        val deduped = removeRepeatedGivens(kept, writesEachImporter)
+        val deduped = removeRepeatedGivens(kept)
         // an importer that lost a given may now hold redundant importees
         if (deduped eq kept) kept else removeRedundantImportees(deduped)
       }
     }
 
     /** Returns the importers without the given importees that another importer
-      * makes redundant, or the importers themselves if there are none.
-      * @param keepsLastGivenT
-      *   whether the last of a `given T` and its duplicates stays, else the
-      *   earliest.
+      * makes redundant, or the importers themselves if there are none. Of a
+      * `given T` and its duplicates, the last stays if `writesEachImporter`,
+      * else the earliest.
       */
-    private def removeRepeatedGivens(
-        clauses: Clauses,
-        keepsLastGivenT: Boolean,
-    ): Clauses = {
+    private def removeRepeatedGivens(clauses: Clauses): Clauses = {
       val first = clauses.indexWhere(_.hasGiven)
       if (first < 0 || clauses.indexWhere(_.hasGiven, first + 1) < 0) clauses
       else {
@@ -906,7 +904,7 @@ object Imports extends RewriteFactory {
         val dropped = mutable.HashSet.empty[Importee]
         givens.valuesIterator.foreach(seq =>
           if (seq.lengthCompare(1) > 0) {
-            val keepsLast = keepsLastGivenT && isGiven(seq.head._2)
+            val keepsLast = writesEachImporter && isGiven(seq.head._2)
             seq.foreach { case (i, t) =>
               val u = unimportsOf(i)
               if (
@@ -941,7 +939,6 @@ object Imports extends RewriteFactory {
       * repeat an importee of its own.
       */
     private def removeRedundantImportees(clauses: Clauses): Clauses = {
-      val removing = settings.removeRedundantSelectors
       var res = clauses
       if (removing) {
         // a plain `given` covers every `given T`
@@ -950,7 +947,7 @@ object Imports extends RewriteFactory {
       }
       // drop the wildcard of a unit that another wildcard covers
       val withWildcards = res
-      val covered = getCoveredWildcards(withWildcards, removing)
+      val covered = getCoveredWildcards(withWildcards)
       if (covered.nonEmpty) res = withWildcards.indices.map { i =>
         val x = withWildcards(i)
         if (!covered(i) || !x.hasRename) x // keep a plain wildcard
@@ -960,7 +957,7 @@ object Imports extends RewriteFactory {
         else x.filterNot(isWildcard)
       }
       if (removing) res = removeNamesUnderWildcard(replaceUnimports(res))
-      res = removeRepeatedRenames(res, removing)
+      res = removeRepeatedRenames(res)
       res.filter(_.nonEmpty)
     }
 
@@ -968,14 +965,10 @@ object Imports extends RewriteFactory {
       * covers. Wildcard A covers wildcard B if A's importer hides only members
       * that B's importer hides too. Of two wildcards whose importers hide the
       * same members, at most one covers the other. An importer that
-      * `keepsWildcard` keeps its wildcard.
-      * @param removing
-      *   unless set, A's importer must not hide a member
+      * `keepsWildcard` keeps its wildcard. Unless `removing`, A's importer must
+      * not hide a member.
       */
-    private def getCoveredWildcards(
-        clauses: Clauses,
-        removing: Boolean,
-    ): BitSet = {
+    private def getCoveredWildcards(clauses: Clauses): BitSet = {
       val wildcards = clauses.indices.filter(clauses(_).hasWildcard)
       if (
         wildcards.lengthCompare(2) < 0 ||
@@ -1091,15 +1084,10 @@ object Imports extends RewriteFactory {
       }
 
     /** Returns the importers without each rename or unimport outside units that
-      * repeats one inside a unit.
-      * @param removing
-      *   whether the importers also lose each rename or unimport outside units
-      *   that repeats an earlier one outside units
+      * repeats one inside a unit or, if `removing`, an earlier one outside
+      * units.
       */
-    private def removeRepeatedRenames(
-        clauses: Clauses,
-        removing: Boolean,
-    ): Clauses =
+    private def removeRepeatedRenames(clauses: Clauses): Clauses =
       if (!clauses.hasRename) clauses
       else {
         val unitRenames = clauses.map(_.unitRenames)
@@ -1135,8 +1123,6 @@ object Imports extends RewriteFactory {
 
     private def processImports(stats: ImportStats): String = {
       val indent = getIndent(TreeOps.headTokenOrNull(stats.head))
-      val folding = settings.removeRedundantSelectors ||
-        (ctx.style.importSelectorsRewrite eq Newlines.fold)
       val foldMap = mutable.LinkedHashMap
         .empty[(String, String), mutable.ListBuffer[Importer]]
       def addToGroup(kw: String, ref: String, importers: List[Importer]): Unit =
@@ -1387,6 +1373,8 @@ object Imports extends RewriteFactory {
     * }}}
     */
   private class ExpandPart(implicit ctx: RewriteCtx) extends ExpandBase {
+    override protected def writesEachImporter: Boolean = true
+
     override protected final def addClausesToGroup(
         group: Grouping,
         kw: String,
@@ -1394,10 +1382,9 @@ object Imports extends RewriteFactory {
         importers: List[Importer],
     ): Unit = {
       val add = (clause: Clause) => addSelectorsToGroup(group, kw, ref, clause)
-      if (!settings.removeRedundantSelectors) importers
-        .foreach(x => add(x.importees))
+      if (!removing) importers.foreach(x => add(x.importees))
       else {
-        val kept = removeRedundant(importers, writesEachImporter = true)
+        val kept = removeRedundant(importers)
         removeRepeatedImporters(removeRepeats(kept)).foreach(add)
       }
     }
@@ -1438,15 +1425,15 @@ object Imports extends RewriteFactory {
     */
   private class Fold(implicit ctx: RewriteCtx) extends ExpandBase {
 
+    override protected def writesEachImporter: Boolean = false
+
     override protected final def addClausesToGroup(
         group: Grouping,
         kw: String,
         ref: String,
         importers: List[Importer],
     ): Unit = {
-      val clauses = removeRepeatedNames(
-        removeRedundant(importers, writesEachImporter = false),
-      )
+      val clauses = removeRepeatedNames(removeRedundant(importers))
       sortImporters(getSelectorsToWrite(clauses, group))(_.importees)
         .foreach(group.add(kw, ref, _))
     }
@@ -1456,8 +1443,7 @@ object Imports extends RewriteFactory {
       * left empty.
       */
     private def removeRepeatedNames(clauses: Clauses): Clauses =
-      if (!settings.removeRedundantSelectors || clauses.lengthCompare(1) <= 0)
-        clauses
+      if (!removing || clauses.lengthCompare(1) <= 0) clauses
       else {
         val names = mutable.HashSet.empty[String]
         val repeats = clauses.exists(_.exists {
