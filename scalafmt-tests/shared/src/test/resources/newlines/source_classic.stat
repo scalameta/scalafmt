@@ -16118,18 +16118,16 @@ object a:
   for (x <- xs) do f(x)
   for (x <- xs)
   do f(x)
-  if c then
-    (
-      ffffffffffffffffffff(
-        xxxxxxxxxxxxxxx
-      )
-    ) else g
-  if c then
-    (
-      ffffffffffffffffffff(
-        xxxxxxxxxxxxxxx
-      )
+  if c then (
+    ffffffffffffffffffff(
+      xxxxxxxxxxxxxxx
     )
+  ) else g
+  if c then (
+    ffffffffffffffffffff(
+      xxxxxxxxxxxxxxx
+    )
+  )
   else g
 <<< keyword after curly, scala2, broken
 object a {
@@ -18989,18 +18987,16 @@ object a:
   for (x <- xs) do f(x)
   for (x <- xs)
   do f(x)
-  if c then
-    (
-      ffffffffffffffffffff(
-        xxxxxxxxxxxxxxx
-      )
-    ) else g
-  if c then
-    (
-      ffffffffffffffffffff(
-        xxxxxxxxxxxxxxx
-      )
+  if c then (
+    ffffffffffffffffffff(
+      xxxxxxxxxxxxxxx
     )
+  ) else g
+  if c then (
+    ffffffffffffffffffff(
+      xxxxxxxxxxxxxxx
+    )
+  )
   else g
 <<< then, do, yield after curly, whole construct, scala2
 object a {

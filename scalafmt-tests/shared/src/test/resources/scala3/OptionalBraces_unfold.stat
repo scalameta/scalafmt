@@ -22655,13 +22655,13 @@ object a:
 object a:
    def f(c: Boolean): Unit =
      try (
-         someFunction(argumentNumberOne, argumentNumberTwo, three33),
-         someFunction(argumentNumberOne, argumentNumberTwo, three33)
-       )
+       someFunction(argumentNumberOne, argumentNumberTwo, three33),
+       someFunction(argumentNumberOne, argumentNumberTwo, three33)
+     )
      finally (
-         someFunction(argumentNumberOne, argumentNumberTwo, three33),
-         someFunction(argumentNumberOne, argumentNumberTwo, three33)
-       )
+       someFunction(argumentNumberOne, argumentNumberTwo, three33),
+       someFunction(argumentNumberOne, argumentNumberTwo, three33)
+     )
 <<< nested if in parentheses, rewrite.rules = [RedundantParens]
 rewrite.rules = [RedundantParens]
 ===

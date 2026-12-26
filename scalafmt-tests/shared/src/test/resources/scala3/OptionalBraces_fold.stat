@@ -19389,12 +19389,8 @@ object a:
 >>>
 object a:
    def f(a: Boolean, b: Boolean): Unit =
-      if a then
-         (if b then c())
-      else d()
-      if (a)
-         (if (b) c())
-      else d()
+      if a then (if b then c()) else d()
+      if (a) (if (b) c()) else d()
 <<< body in parentheses, break after paren
 object a:
   def f(c: Boolean): Unit =
@@ -19784,13 +19780,13 @@ object a:
 object a:
    def f(c: Boolean): Unit =
      try (
-         someFunction(argumentNumberOne, argumentNumberTwo, three33),
-         someFunction(argumentNumberOne, argumentNumberTwo, three33)
-       )
+       someFunction(argumentNumberOne, argumentNumberTwo, three33),
+       someFunction(argumentNumberOne, argumentNumberTwo, three33)
+     )
      finally (
-         someFunction(argumentNumberOne, argumentNumberTwo, three33),
-         someFunction(argumentNumberOne, argumentNumberTwo, three33)
-       )
+       someFunction(argumentNumberOne, argumentNumberTwo, three33),
+       someFunction(argumentNumberOne, argumentNumberTwo, three33)
+     )
 <<< long tuple in parentheses, no break after paren, try and finally, binPack.callSite = always
 binPack.callSite = always
 ===
@@ -19804,13 +19800,13 @@ object a:
 object a:
    def f(c: Boolean): Unit =
      try (
-         someFunction(argumentNumberOne, argumentNumberTwo, three33),
-         someFunction(argumentNumberOne, argumentNumberTwo, three33)
-       )
+       someFunction(argumentNumberOne, argumentNumberTwo, three33),
+       someFunction(argumentNumberOne, argumentNumberTwo, three33)
+     )
      finally (
-         someFunction(argumentNumberOne, argumentNumberTwo, three33),
-         someFunction(argumentNumberOne, argumentNumberTwo, three33)
-       )
+       someFunction(argumentNumberOne, argumentNumberTwo, three33),
+       someFunction(argumentNumberOne, argumentNumberTwo, three33)
+     )
 <<< unit literal split across lines after its keyword
 object a:
   def f(c: Boolean): Unit =
@@ -19890,17 +19886,9 @@ object a:
 >>>
 object a:
    def f(c: Boolean): Unit =
-      if a then
-         (if b then c())
-      else d()
-      if a then
-         (if b then c() else if e then g())
-      else d()
-      if a then
-         if b then
-            (if c then d())
-         else e()
-      else g()
+      if a then (if b then c()) else d()
+      if a then (if b then c() else if e then g()) else d()
+      if a then if b then (if c then d()) else e() else g()
       if a then
          if b then c()
       else d()
@@ -20377,13 +20365,13 @@ object a:
 object a:
    def f(c: Boolean): Unit =
      try /* c */ (
-         someFunction(argumentNumberOne, argumentNumberTwo, three33),
-         someFunction(argumentNumberOne, argumentNumberTwo, three33)
-       )
+       someFunction(argumentNumberOne, argumentNumberTwo, three33),
+       someFunction(argumentNumberOne, argumentNumberTwo, three33)
+     )
      finally /* c */ (
-         someFunction(argumentNumberOne, argumentNumberTwo, three33),
-         someFunction(argumentNumberOne, argumentNumberTwo, three33)
-       )
+       someFunction(argumentNumberOne, argumentNumberTwo, three33),
+       someFunction(argumentNumberOne, argumentNumberTwo, three33)
+     )
 <<< long lambda in parentheses, no break after paren, try and finally
 object a:
   def f(c: Boolean): Unit =
@@ -20393,23 +20381,23 @@ object a:
 object a:
    def f(c: Boolean): Unit =
      try (
-           x =>
-             someFunction(
-               argumentNumberOne,
-               argumentNumberTwo,
-               argumentNumber3,
-               x
-             )
-       )
+         x =>
+           someFunction(
+             argumentNumberOne,
+             argumentNumberTwo,
+             argumentNumber3,
+             x
+           )
+     )
      finally (
-           x =>
-             someFunction(
-               argumentNumberOne,
-               argumentNumberTwo,
-               argumentNumber3,
-               x
-             )
-       )
+         x =>
+           someFunction(
+             argumentNumberOne,
+             argumentNumberTwo,
+             argumentNumber3,
+             x
+           )
+     )
 <<< long tuple in parentheses, no break after paren, if, while and for
 object a:
   def f(c: Boolean): Unit =
@@ -20464,13 +20452,13 @@ object a:
 object a:
    def f(c: Boolean): Unit =
      try (
-         someFunction(argumentNumberOne, argumentNumberTwo, three33),
-         someFunction(argumentNumberOne, argumentNumberTwo, three33)
-       )
+       someFunction(argumentNumberOne, argumentNumberTwo, three33),
+       someFunction(argumentNumberOne, argumentNumberTwo, three33)
+     )
      finally (
-         someFunction(argumentNumberOne, argumentNumberTwo, three33),
-         someFunction(argumentNumberOne, argumentNumberTwo, three33)
-       )
+       someFunction(argumentNumberOne, argumentNumberTwo, three33),
+       someFunction(argumentNumberOne, argumentNumberTwo, three33)
+     )
 <<< nested if in parentheses, rewrite.rules = [RedundantParens]
 rewrite.rules = [RedundantParens]
 ===
@@ -20481,12 +20469,8 @@ object a:
 >>>
 object a:
    def f(c: Boolean): Unit =
-      if a then
-         (if b then c())
-      else d()
-      if (a)
-         (if (b) c())
-      else d()
+      if a then (if b then c()) else d()
+      if (a) (if (b) c()) else d()
 <<< body in parentheses, comments on their own lines
 object a:
   def f(c: Boolean): Unit =
@@ -20537,9 +20521,9 @@ object a:
 object a:
    def f(c: Boolean): Unit =
      try (
-         // c1
-         foo(bar)
-       )
+       // c1
+       foo(bar)
+     )
      finally (baz(qux)
          // c2
        )
@@ -20556,8 +20540,8 @@ object a:
    def f(c: Boolean): Unit =
      try /* c1 */ (foo(bar))
      finally ( // c2
-         baz(qux)
-       )
+       baz(qux)
+     )
 <<< body in parentheses, break after paren, yield
 object a:
   def f1 =
