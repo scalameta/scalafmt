@@ -1861,7 +1861,8 @@ object SplitsAfterLeftParenOrBracket {
 
     val align = !rightIsComment && alignOpenDelim &&
       (!handleImplicit || cfg.newlines.forceAfterImplicitParamListModifier)
-    val alignTuple = align && tupleSite && !onlyConfigStyle
+    val alignTuple = align && tupleSite && !onlyConfigStyle &&
+      !OptionalBraces.isBodyOpenParenWithBreak(ft)
 
     val noSplitForNL = !onlyConfigStyle && right.is[T.LeftBrace]
     val skipNoSplit = rightIsCommentWithBreak ||
@@ -2046,6 +2047,14 @@ object SplitsAfterLeftParen extends Splits {
       fo: FormatOps,
       cfg: ScalafmtConfig,
   ): Seq[Split] = {
+    val keepBreak = OptionalBraces.isBodyOpenParenWithBreak(ft)(cfg, fo.tokens)
+    val splits = getSplits(keepBreak)
+    if (keepBreak) Decision.onlyNewlinesWithFallback(splits, splits) else splits
+  }
+
+  private def getSplits(
+      keepBreak: Boolean,
+  )(implicit ft: FT, fo: FormatOps, cfg: ScalafmtConfig): Seq[Split] = {
     var splits = SplitsAfterLeftParenOrBracket.get1
     if (splits ne null) return splits
     splits = getLambdaAsSingleArg
@@ -2054,7 +2063,7 @@ object SplitsAfterLeftParen extends Splits {
     if (splits ne null) return splits
     splits = SplitsAfterLeftParenOrBracket.get2(isBracket = false)
     if (splits ne null) return splits
-    get2
+    get2(keepBreak)
   }
 
   private def get1(implicit
@@ -2065,7 +2074,8 @@ object SplitsAfterLeftParen extends Splits {
     import fo.*, tokens.*, ft.*
     right match {
       case _: T.RightParen =>
-        val noNL = cfg.newlines.sourceIgnored || noBreak
+        val noNL = cfg.newlines.sourceIgnored || noBreak ||
+          OptionalBraces.isBodyOpenParen(ft)
         Seq(Split(NoSplit.orNL(noNL), 0))
       case _: T.Comment if (leftOwner match {
             case _: Lit.Unit => true
@@ -2076,12 +2086,13 @@ object SplitsAfterLeftParen extends Splits {
     }
   }
 
-  private def get2(implicit ft: FT, fo: FormatOps, cfg: ScalafmtConfig) =
-    getIfForWhile ??
-      (ft.right match {
-        case _: T.LeftBrace => Seq(Split(NoSplit, 0))
-        case _ => getRest
-      })
+  private def get2(
+      keepBreak: Boolean,
+  )(implicit ft: FT, fo: FormatOps, cfg: ScalafmtConfig) = getIfForWhile ??
+    (ft.right match {
+      case _: T.LeftBrace => Seq(Split(NoSplit, 0))
+      case _ => getRest(keepBreak)
+    })
 
   private def getIfForWhile(implicit
       ft: FT,
@@ -2121,7 +2132,9 @@ object SplitsAfterLeftParen extends Splits {
     }
   }
 
-  private def getRest(implicit ft: FT, fo: FormatOps, cfg: ScalafmtConfig) = {
+  private def getRest(
+      keepBreak: Boolean,
+  )(implicit ft: FT, fo: FormatOps, cfg: ScalafmtConfig) = {
     import fo.*, tokens.*, ft.*
     val close = matchingLeft(ft)
     val beforeClose = prev(close)
@@ -2159,7 +2172,7 @@ object SplitsAfterLeftParen extends Splits {
         .withPolicy(decideNewlinesOnlyBeforeClose(close), !shouldDangle)
         .withIndent(cfg.indent.callSite, close, Before)
     }
-    if (isRightCommentThenBreak(ft)) Seq(newlineSplit(0, isConfig))
+    if (keepBreak || isRightCommentThenBreak(ft)) Seq(newlineSplit(0, isConfig))
     else cfg.newlines.source match {
       case Newlines.classic =>
         Seq(if (isConfig) newlineSplit(0, true) else spaceSplit)
@@ -3563,13 +3576,35 @@ object SplitsAfterTryCatchFinally {
     if (inBraces) Seq(Split(Space, 0))
     else {
       val indent = Indent(cfg.indent.main, end, ExpiresOn.After)
+      val unindentPolicy = unindentOnBreak(next(nft), end)
       val splits = CtrlBodySplits.get(body, Seq(indent))(
         Split(Space, 0).withSingleLineNoOptimal(end),
       )(Splits.lowRankNL(ft, _).withIndent(indent))
+        .map(_.andPolicy(unindentPolicy))
       val oneLineSplit =
         if (oneLineTry eq null) null else getOneLineTry(oneLineTry, end)
       if (oneLineSplit eq null) splits else oneLineSplit +: splits
     }
+  }
+
+  // drop the body's indent if a break follows its `(` but does not precede it
+  private def unindentOnBreak(open: FT, end: FT)(implicit
+      fo: FormatOps,
+      cfg: ScalafmtConfig,
+  ): Policy = {
+    import fo.tokens
+    val ok = cfg.newlines.getBeforeBody.in(Newlines.keep, Newlines.fold) &&
+      OptionalBraces.isBodyOpenParen(open) &&
+      !OptionalBraces.isBodyOpenParenWithBreak(open)
+    if (ok) {
+      val indent = Indent(-cfg.indent.main, end, ExpiresOn.After)
+      val breaksAfterComment = tokens.isRightCommentThenBreak(open)
+      val onOpen = Policy.onlyFor(open, "UNIND(")(_.map(s =>
+        if (breaksAfterComment || s.isNL) s.withIndent(indent) else s,
+      ))
+      Policy.RelayOnSplit
+        .by(Policy.End <= open)((s, _) => s.isNL)(onOpen)(Policy.NoPolicy)
+    } else Policy.NoPolicy
   }
 
   // keep the entire try, with catch and finally, on one line
@@ -3704,7 +3739,10 @@ object SplitsAfterYield extends Splits {
           b.isAny[Term.If, Term.ForClause, Term.TryClause] && // unless in parens
           !nextNonComment(ft).right.is[T.LeftParen]
         }
-        if (avoidAfterYield) {
+        if (
+          avoidAfterYield ||
+          OptionalBraces.isBodyOpenParenWithBreak(nextAfterNonCommentSameLine(ft))
+        ) {
           val noIndent = !isRightCommentWithBreak(ft)
           Seq(Split(Space, 0).withIndent(indent, noIndent))
         } else Seq(

@@ -1370,7 +1370,8 @@ class FormatOps(
       def getFolded(isKeep: Boolean, noBreakSplit: Split = null) =
         foldedNonComment(body, nlSplitFunc, isKeep, spaceIndents, noBreakSplit)
       def getFoldedKeepNLOnly = getFolded(true, Split.none)
-      style.newlines.getBeforeBody match {
+      if (OptionalBraces.isBodyOpenParenWithBreak(next(x))) Seq(Split(Space, 0))
+      else style.newlines.getBeforeBody match {
         case Newlines.fold => getFolded(false)
         case bb @ (Newlines.unfold | Newlines.unfoldMultiline) =>
           unfoldedNonComment(

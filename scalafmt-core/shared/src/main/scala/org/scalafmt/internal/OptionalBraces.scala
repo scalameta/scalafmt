@@ -119,6 +119,35 @@ object OptionalBraces {
   )(implicit style: ScalafmtConfig, ftoks: FormatTokens): OptionalBraces =
     ColonEolImpl.create(ft)(style, ft, ftoks, Rewrites.Source)
 
+  /** whether `ft.left` is a `(` that opens the body of a control structure */
+  def isBodyOpenParen(ft: FT)(implicit style: ScalafmtConfig): Boolean =
+    style.dialect.allowSignificantIndentation && ft.left.is[T.LeftParen] && {
+      val body = ft.leftOwner
+      isTokenHeadOrBefore(ft.left, body) &&
+      (body.parentOrNull match {
+        case p: Term.If => (p.thenp eq body) || (p.elsep eq body)
+        case p: Term.While => p.body eq body
+        case p: Term.ForClause => p.body eq body
+        case p: Term.Do => p.body eq body
+        case p: Term.TryClause => (p.expr eq body) || p.finallyp.contains(body)
+        case _ => false
+      })
+    }
+
+  /** whether `ft.left` is a `(` that opens the body of a control structure, and
+    * we keep the break after it; the source has no break before it
+    */
+  def isBodyOpenParenWithBreak(
+      ft: FT,
+  )(implicit style: ScalafmtConfig, ftoks: FormatTokens): Boolean = {
+    import ftoks.*
+    !style.newlines.getBeforeBody.ignoreSourceSplit && isBodyOpenParen(ft) &&
+    prevNonCommentSameLineBefore(ft).noBreak && {
+      val nft = nextNonCommentSameLine(ft)
+      nft.hasBreak && !nextNonComment(nft).right.isAny[T.LeftBrace, T.RightParen]
+    }
+  }
+
   private def getSplits(
       tree: Tree,
       forceNL: Boolean,
@@ -156,6 +185,8 @@ object OptionalBraces {
     val nlMod = nlModOpt ?? Newline2x(ft)
     if (forceNL || nlMod.isDouble || nlOnly)
       Seq(Split(nlMod, 0).withIndent(indent).withPolicy(nlPolicy))
+    else if (isBodyOpenParenWithBreak(nextAfterNonCommentSameLine(ft)))
+      Seq(Split(Space, 0))
     else Seq(
       Split(Space, 0).withSingleLine(slbExpire).withIndent(indent),
       Split(nlMod, 1).withIndent(indent).withPolicy(nlPolicy),
@@ -867,7 +898,7 @@ object OptionalBraces {
   ): Seq[Split] = {
     def nestedIf(x: Term.If) = {
       val forceNL = shouldBreakInOptionalBraces(ft) ||
-        !ifWithoutElse(t) && existsIfWithoutElse(x)
+        !ifWithoutElse(t) && existsOpenIfWithoutElse(x)
       getSplits(t.thenp, forceNL)
     }
     t.thenp match {
@@ -876,6 +907,18 @@ object OptionalBraces {
       case x => getSplitsMaybeBlock(x, false)
     }
   }
+
+  // an `else` after the closing paren can't attach to an `if` within the parens
+  private def existsOpenIfWithoutElse(
+      t: Term.If,
+  )(implicit ftoks: FormatTokens): Boolean = !ftoks.isEnclosedWithinParens(t) &&
+    (t.thenp match {
+      case x: Term.If if existsOpenIfWithoutElse(x) => true
+      case _ => t.elsep match {
+          case x: Term.If => existsOpenIfWithoutElse(x)
+          case _ => ifWithoutElse(t)
+        }
+    })
 
   private def isThenPWithOptionalBraces(
       tree: Term.If,
