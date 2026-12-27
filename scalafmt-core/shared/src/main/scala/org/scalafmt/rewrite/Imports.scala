@@ -1755,6 +1755,13 @@ object Imports extends RewriteFactory {
     * }}}
     */
   private class ExpandNone(implicit ctx: RewriteCtx) extends Base {
+    override protected def processImports(stats: ImportStatsGroups): Unit = {
+      var rest = stats
+      while (rest.nonEmpty) {
+        processConsecutive(rest.head)
+        rest = rest.tail
+      }
+    }
 
     /** If `removing`, drops the importees that others among them make
       * redundant.
@@ -1779,15 +1786,23 @@ object Imports extends RewriteFactory {
         }.reverse
       }
 
-    override protected def processImports(stats: ImportStatsGroups): Unit = {
+    private def processConsecutive(stats: ImportStats): Unit = {
       val sb = new StringBuilder()
-      val patchBuilder = new mutable.ArrayBuffer[TokenPatch]
+      val newTexts = new mutable.ArrayBuffer[String]
       val commentsAbove = new mutable.ArrayBuffer[T]
 
-      stats.flatten.foreach { t =>
-        patchBuilder.clear()
+      var idx = 0
+      while (idx < stats.length) {
+        val t = stats(idx)
+        idx += 1
+        val head = TreeOps.headTokenOrNull(t)
+        newTexts.clear()
         commentsAbove.clear()
-        t.importers.foreach { importer =>
+        var changed = false
+        var importers = t.importers
+        while (importers.nonEmpty) {
+          val importer = importers.head
+          importers = importers.tail
           val selectors = getSelectors(filterImportees(importer.importees))
           import selectors.{commentsAfter, commentsBefore}
           // leave the comments outside the importer in place
@@ -1805,29 +1820,33 @@ object Imports extends RewriteFactory {
             if (endsLine(TreeOps.lastTokenOrNull(importer))) sb
               .appendCommentsAfter(commentsAfter)
             else commentsAbove ++= commentsAfter
-          val tokens = importer.tokens
-          // replace the first token
-          patchBuilder += TokenPatch.Replace(tokens(0), sb.result())
-          // remove all tokens except first
-          var idx = 1
-          while (idx < tokens.length) {
-            patchBuilder += TokenPatch.Remove(tokens(idx))
-            idx += 1
-          }
+          val newText = sb.result()
+          changed ||= newText != importer.text
+          newTexts += newText
         }
-        if (commentsAbove.nonEmpty) {
-          val head = TreeOps.headTokenOrNull(t)
-          val indent = getIndent(head)
-          sb.clear()
-          var idx = 0
-          while (idx < commentsAbove.length) {
-            sb.appendCommentLine(commentsAbove(idx), indent)
-            idx += 1
+        if (changed) {
+          implicit val patchBuilder = Seq.newBuilder[TokenPatch]
+          val iter = newTexts.iterator
+          importers = t.importers
+          while (importers.nonEmpty) {
+            val importer = importers.head
+            importers = importers.tail
+            val tokens = importer.tokens
+            val beg = ctx.getIndex(tokens.head)
+            // replace the first token
+            patchBuilder += TokenPatch.Replace(tokens.head, iter.next())
+            // remove all tokens except first
+            ctx.removeTokens(beg + 1, beg + tokens.length)
           }
-          sb.append(indent)
-          patchBuilder += TokenPatch.AddLeft(head, sb.result(), keepTok = true)
+          if (commentsAbove.nonEmpty) {
+            val indent = getIndent(head)
+            sb.clear()
+            commentsAbove.foreach(sb.appendCommentLine(_, indent))
+            sb.append(indent)
+            patchBuilder += TokenPatch.AddLeft(head, sb.result(), keepTok = true)
+          }
+          ctx.addPatchSet(patchBuilder.result())
         }
-        ctx.addPatchSet(patchBuilder)
       }
     }
   }
