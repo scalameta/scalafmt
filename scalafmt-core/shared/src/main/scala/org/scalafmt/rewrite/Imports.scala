@@ -506,12 +506,6 @@ object Imports extends RewriteFactory {
     def hasRename: Boolean = obj.exists(clauseHasRename)
   }
 
-  private final def filterWithImporteesToKeep(
-      importeesToKeep: Set[Importee],
-  )(someImportees: Clause): Clause =
-    if (importeesToKeep.isEmpty) someImportees
-    else someImportees.filter(importeesToKeep.contains)
-
   private abstract class Base(implicit ctx: RewriteCtx) extends RewriteSession {
 
     protected val settings = ctx.style.rewrite.imports
@@ -674,38 +668,6 @@ object Imports extends RewriteFactory {
           else pretty
         SelectorsText(pretty, raw, selectors)
       }
-
-    protected final def getImporteesToKeep(importer: Importer): Set[Importee] =
-      if (!settings.removeRedundantSelectors) Set.empty
-      else {
-        val importees = importer.importees
-        val res = Set.newBuilder[Importee]
-        val hasOwnWildcard = importees.hasWildcard
-        val hasOwnGivenAll = importees.hasGivenAll
-        var hadWildcard = false
-        var hadGivenAll = false
-        val names = mutable.HashMap.empty[String, Importee.Name]
-        val givens = mutable.HashMap.empty[String, Importee.Given]
-        val iter = importees.iterator
-        while (iter.hasNext) iter.next() match {
-          case x: Importee.Wildcard =>
-            if (!hadWildcard) { res += x; hadWildcard = true }
-          case x: Importee.GivenAll =>
-            if (!hadGivenAll) { res += x; hadGivenAll = true }
-          // a wildcard does not import a name that its importer hides
-          case x: Importee.Name =>
-            val name = x.name.value
-            if (!hasOwnWildcard || importees.hides(name)) names.update(name, x)
-          case x: Importee.Given => if (!hasOwnGivenAll) givens.update(x.text, x)
-          case x => res += x
-        }
-        res ++= names.values
-        res ++= givens.values
-        res.result()
-      }
-
-    protected final def filterImportees(importer: Importer): Clause =
-      filterWithImporteesToKeep(getImporteesToKeep(importer))(importer.importees)
 
     /** One per session; two threads must not share it. Between its `clear` and
       * `result`, do not call another method that uses it.
@@ -1543,6 +1505,29 @@ object Imports extends RewriteFactory {
     * }}}
     */
   private class ExpandNone(implicit ctx: RewriteCtx) extends Base {
+
+    /** If `removing`, drops the importees that others among them make
+      * redundant.
+      */
+    private def filterImportees(importees: Clause): Clause =
+      if (!removing || importees.lengthCompare(1) <= 0) importees
+      else {
+        val wildcard = importees.findOrNull(isWildcard)
+        val givenAll = importees.findOrNull(isGivenAll)
+        val seen = mutable.HashSet.empty[String]
+        // go backwards, to keep the last
+        importees.reverse.filter {
+          case t: Importee.Wildcard => t eq wildcard
+          case t: Importee.GivenAll => t eq givenAll
+          case t: Importee.Name =>
+            val name = t.name.value
+            ((wildcard eq null) || importees.hides(name)) && seen.add(name)
+          case t: Importee.Given => (givenAll eq null) &&
+            seen.add(s"\n${t.text}")
+          case _ => true
+        }.reverse
+      }
+
     override protected def processImports(stats: ImportStatsGroups): Unit = {
       val sb = new StringBuilder()
       val patchBuilder = new mutable.ArrayBuffer[TokenPatch]
@@ -1552,7 +1537,7 @@ object Imports extends RewriteFactory {
         patchBuilder.clear()
         commentsAbove.clear()
         t.importers.foreach { importer =>
-          val selectors = getSelectors(filterImportees(importer))
+          val selectors = getSelectors(filterImportees(importer.importees))
           import selectors.{commentsAfter, commentsBefore}
           commentsAbove ++= commentsBefore
           sb.clear()
