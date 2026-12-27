@@ -720,6 +720,88 @@ object Main {
 
   def getBar: Foo.Bar = ???
 }
+<<< no groups, a class between imports, fold and sort
+rewrite.imports.selectors = fold
+rewrite.imports.sort = ascii
+===
+import c.{Z, A}
+class T
+import a.Y
+import c.B
+>>>
+import a.Y
+import c.{A, B, Z}
+class T
+<<< no groups, a class between imports, unfold and sort
+rewrite.imports.selectors = unfold
+rewrite.imports.sort = ascii
+===
+import c.{Z, A}
+class T
+import a.Y
+import c.B
+>>>
+import a.Y
+import c.A
+import c.B
+import c.Z
+class T
+<<< no groups, a class between imports, unfold
+rewrite.imports.selectors = unfold
+===
+import c.{Z, A}
+class T
+import a.Y
+import c.B
+>>>
+import c.Z
+import c.A
+class T
+import a.Y
+import c.B
+<<< removeRedundantSelectors, no groups, a class between imports, unfold and sort
+rewrite.imports.selectors = unfold
+rewrite.imports.removeRedundantSelectors = true
+rewrite.imports.sort = ascii
+===
+import c.{Z, A}
+class T
+import a.Y
+import c.B
+>>>
+import a.Y
+import c.A
+import c.B
+import c.Z
+class T
+<<< no groups, a blank line, then a class, between imports, unfold and sort
+rewrite.imports.selectors = unfold
+rewrite.imports.sort = ascii
+===
+import b.X
+
+import a.Y
+class T
+import a.B
+>>>
+import a.B
+import a.Y
+import b.X
+class T
+<<< no groups, a class between imports, contiguousGroups = only, fold and sort
+rewrite.imports.contiguousGroups = only
+rewrite.imports.selectors = fold
+rewrite.imports.sort = ascii
+===
+import c.{Z, A}
+class T
+import a.Y
+import c.B
+>>>
+import c.{A, Z}
+class T
+import a.Y
+import c.B
 <<< format: on above an import, fold, a region that holds a wildcard
 rewrite.imports.selectors = fold
 ===
@@ -905,6 +987,44 @@ import a.X
 >>>
 import a.X
 
+import c.W
+// format: off
+val identity = Array(1, 0,
+                     0, 1)
+// format: on
+<<< no groups, a region that holds a val between imports, fold and sort
+rewrite.imports.selectors = fold
+rewrite.imports.sort = ascii
+===
+import c.W
+// format: off
+val identity = Array(1, 0,
+                     0, 1)
+// format: on
+// for X
+import a.X
+>>>
+// for X
+import a.X
+import c.W
+// format: off
+val identity = Array(1, 0,
+                     0, 1)
+// format: on
+<<< no groups, a region that holds a val between imports, unfold and sort
+rewrite.imports.selectors = unfold
+rewrite.imports.sort = ascii
+===
+import c.W
+// format: off
+val identity = Array(1, 0,
+                     0, 1)
+// format: on
+// for X
+import a.X
+>>>
+// for X
+import a.X
 import c.W
 // format: off
 val identity = Array(1, 0,
@@ -2028,6 +2148,704 @@ import b.relative_to.c.X
 import a.relative_to.b.Z
 import a.relative_to.b.Y
 import a.relative_to.b.X
+<<< no groups, a reference between two names of another, fold and sort
+rewrite.imports.selectors = fold
+rewrite.imports.sort = ascii
+===
+import a.b
+import c.d
+import a.c
+>>>
+import a.{b, c}
+import c.d
+<<< no groups, a reference between two names of another, unfold and sort
+rewrite.imports.selectors = unfold
+rewrite.imports.sort = ascii
+===
+import a.b
+import c.d
+import a.c
+>>>
+import a.b
+import a.c
+import c.d
+<<< removeRedundantSelectors, no groups, a reference between two names of another, unfold and sort
+rewrite.imports.selectors = unfold
+rewrite.imports.removeRedundantSelectors = true
+rewrite.imports.sort = ascii
+===
+import a.b
+import c.d
+import a.c
+>>>
+import a.b
+import a.c
+import c.d
+<<< removeRedundantSelectors, no groups, a reference between two names of another, unfold
+rewrite.imports.selectors = unfold
+rewrite.imports.removeRedundantSelectors = true
+===
+import a.b
+import c.d
+import a.c
+>>>
+import a.b
+import a.c
+import c.d
+<<< removeRedundantSelectors, no groups, a reference between two unsorted names of another, unfold and sort
+rewrite.imports.selectors = unfold
+rewrite.imports.removeRedundantSelectors = true
+rewrite.imports.sort = ascii
+===
+import a.c
+import x.Y
+import a.b
+>>>
+import a.b
+import a.c
+import x.Y
+<<< no groups, a relative import below its parent, fold and sort
+rewrite.imports.selectors = fold
+rewrite.imports.sort = ascii
+===
+import parent.child
+import child.{Z, A}
+import other.C
+import child.B
+>>>
+import child.{A, B, Z}
+import other.C
+import parent.child
+<<< no groups, a relative import below its parent, unfold and sort
+rewrite.imports.selectors = unfold
+rewrite.imports.sort = ascii
+===
+import parent.child
+import child.{Z, A}
+import other.C
+import child.B
+>>>
+import child.A
+import child.B
+import child.Z
+import other.C
+import parent.child
+<<< no groups, a relative import below its parent, fold
+rewrite.imports.selectors = fold
+===
+import parent.child
+import child.{Z, A}
+import other.C
+import child.B
+>>>
+import parent.child
+import child.{Z, A, B}
+import other.C
+<<< no groups, a relative import below its parent, unfold
+rewrite.imports.selectors = unfold
+===
+import parent.child
+import child.{Z, A}
+import other.C
+import child.B
+>>>
+import parent.child
+import child.Z
+import child.A
+import other.C
+import child.B
+<<< removeRedundantSelectors, no groups, a relative import below its parent, unfold and sort
+rewrite.imports.selectors = unfold
+rewrite.imports.removeRedundantSelectors = true
+rewrite.imports.sort = ascii
+===
+import parent.child
+import child.{Z, A}
+import other.C
+import child.B
+>>>
+import child.A
+import child.B
+import child.Z
+import other.C
+import parent.child
+<<< removeRedundantSelectors, no groups, a relative import below its parent, unfold
+rewrite.imports.selectors = unfold
+rewrite.imports.removeRedundantSelectors = true
+===
+import parent.child
+import child.{Z, A}
+import other.C
+import child.B
+>>>
+import parent.child
+import child.Z
+import child.A
+import child.B
+import other.C
+<<< no groups, a relative import below its parent, newlines.source = fold and sort
+newlines.source = fold
+rewrite.imports.sort = ascii
+===
+import parent.child
+import child.{Z, A}
+import other.C
+import child.B
+>>>
+import child.{A, B, Z}
+import other.C
+import parent.child
+<<< no groups, a relative import below its parent, newlines.source = unfold and sort
+newlines.source = unfold
+rewrite.imports.sort = ascii
+===
+import parent.child
+import child.{Z, A}
+import other.C
+import child.B
+>>>
+import child.A
+import child.B
+import child.Z
+import other.C
+import parent.child
+<<< no groups, two names of one reference, fold and sort
+rewrite.imports.selectors = fold
+rewrite.imports.sort = ascii
+===
+import a.c
+import a.b
+>>>
+import a.{b, c}
+<<< no groups, two names of one reference, unfold and sort
+rewrite.imports.selectors = unfold
+rewrite.imports.sort = ascii
+===
+import a.c
+import a.b
+>>>
+import a.b
+import a.c
+<<< no groups, selectors of two references, fold, sort ascii
+rewrite.imports.selectors = fold
+rewrite.imports.sort = ascii
+===
+import p.{B, a, _, C, z}
+import c.{B, a, `x`}
+>>>
+import c.{B, `x`, a}
+import p.{B, C, a, z, _}
+<<< no groups, selectors of two references, fold, sort original
+rewrite.imports.selectors = fold
+rewrite.imports.sort = original
+===
+import p.{B, a, _, C, z}
+import c.{B, a, `x`}
+>>>
+import c.{`x`, a, B}
+import p.{a, z, B, C, _}
+<<< no groups, selectors of two references, fold, sort scalastyle
+rewrite.imports.selectors = fold
+rewrite.imports.sort = scalastyle
+===
+import p.{B, a, _, C, z}
+import c.{B, a, `x`}
+>>>
+import c.{`x`, a, B}
+import p.{a, z, B, C, _}
+<<< no groups, selectors of two references, unfold, sort ascii
+rewrite.imports.selectors = unfold
+rewrite.imports.sort = ascii
+===
+import p.{B, a, _, C, z}
+import c.{B, a, `x`}
+>>>
+import c.B
+import c.`x`
+import c.a
+import p.B
+import p.C
+import p._
+import p.a
+import p.z
+<<< no groups, selectors of two references, unfold, sort original
+rewrite.imports.selectors = unfold
+rewrite.imports.sort = original
+===
+import p.{B, a, _, C, z}
+import c.{B, a, `x`}
+>>>
+import c.`x`
+import c.a
+import c.B
+import p._
+import p.a
+import p.z
+import p.B
+import p.C
+<<< no groups, selectors of two references, unfold, sort scalastyle
+rewrite.imports.selectors = unfold
+rewrite.imports.sort = scalastyle
+===
+import p.{B, a, _, C, z}
+import c.{B, a, `x`}
+>>>
+import c.`x`
+import c.B
+import c.a
+import p._
+import p.B
+import p.C
+import p.a
+import p.z
+<<< removeRedundantSelectors, no groups, selectors of two references, unfold, sort ascii
+rewrite.imports.selectors = unfold
+rewrite.imports.removeRedundantSelectors = true
+rewrite.imports.sort = ascii
+===
+import p.{B, a, _, C, z}
+import c.{B, a, `x`}
+>>>
+import c.B
+import c.`x`
+import c.a
+import p._
+<<< no groups, imports and exports of one reference, fold and sort
+rewrite.imports.selectors = fold
+rewrite.imports.sort = ascii
+===
+import c.{Z, A}
+export c.{Y, B}
+import a.X
+export c.C
+import c.D
+>>>
+import a.X
+import c.{A, D, Z}
+export c.{B, C, Y}
+<<< no groups, imports and exports of one reference, unfold and sort
+rewrite.imports.selectors = unfold
+rewrite.imports.sort = ascii
+===
+import c.{Z, A}
+export c.{Y, B}
+import a.X
+export c.C
+import c.D
+>>>
+import a.X
+import c.A
+export c.B
+export c.C
+import c.D
+export c.Y
+import c.Z
+<<< no groups, three importers in one statement, fold and sort
+rewrite.imports.selectors = fold
+rewrite.imports.sort = ascii
+===
+import c.{Z, A}, a.{Y, X}, c.B
+>>>
+import a.{X, Y}
+import c.{A, B, Z}
+<<< no groups, three importers in one statement, unfold and sort
+rewrite.imports.selectors = unfold
+rewrite.imports.sort = ascii
+===
+import c.{Z, A}, a.{Y, X}, c.B
+>>>
+import a.X
+import a.Y
+import c.A
+import c.B
+import c.Z
+<<< removeRedundantSelectors, no groups, three importers in one statement, unfold and sort
+rewrite.imports.selectors = unfold
+rewrite.imports.removeRedundantSelectors = true
+rewrite.imports.sort = ascii
+===
+import c.{Z, A}, a.{Y, X}, c.B
+>>>
+import a.X
+import a.Y
+import c.A
+import c.B
+import c.Z
+<<< no groups, two repeated imports, fold and sort
+rewrite.imports.selectors = fold
+rewrite.imports.sort = ascii
+===
+import c.Z
+import a.X
+import c.Z
+import a.X
+>>>
+import a.X
+import c.Z
+<<< no groups, two repeated imports, unfold and sort
+rewrite.imports.selectors = unfold
+rewrite.imports.sort = ascii
+===
+import c.Z
+import a.X
+import c.Z
+import a.X
+>>>
+import a.X
+import c.Z
+<<< no groups, a repeated import below another reference, fold and sort
+rewrite.imports.selectors = fold
+rewrite.imports.sort = ascii
+===
+import com.acme.Foo
+import util.Try
+import com.acme.Bar
+import com.acme.Foo
+>>>
+import com.acme.{Bar, Foo}
+import util.Try
+<<< no groups, a repeated import below another reference, unfold and sort
+rewrite.imports.selectors = unfold
+rewrite.imports.sort = ascii
+===
+import com.acme.Foo
+import util.Try
+import com.acme.Bar
+import com.acme.Foo
+>>>
+import com.acme.Bar
+import com.acme.Foo
+import util.Try
+<<< removeRedundantSelectors, no groups, a repeated import below another reference, unfold and sort
+rewrite.imports.selectors = unfold
+rewrite.imports.removeRedundantSelectors = true
+rewrite.imports.sort = ascii
+===
+import com.acme.Foo
+import util.Try
+import com.acme.Bar
+import com.acme.Foo
+>>>
+import com.acme.Bar
+import com.acme.Foo
+import util.Try
+<<< removeRedundantSelectors, no groups, a repeated import below another reference, unfold
+rewrite.imports.selectors = unfold
+rewrite.imports.removeRedundantSelectors = true
+===
+import com.acme.Foo
+import util.Try
+import com.acme.Bar
+import com.acme.Foo
+>>>
+import com.acme.Foo
+import com.acme.Bar
+import util.Try
+<<< no groups, a rename, a wildcard and givens of one reference, fold and sort
+rewrite.imports.selectors = fold
+rewrite.imports.sort = ascii
+===
+import c.{B => D, A}
+import a.X
+import c.{B, given, *}
+import c.{C, given T}
+>>>
+import a.X
+import c.{A, B => D, C, given T}
+import c.{B, given, *}
+<<< no groups, a rename, a wildcard and givens of one reference, unfold and sort
+rewrite.imports.selectors = unfold
+rewrite.imports.sort = ascii
+===
+import c.{B => D, A}
+import a.X
+import c.{B, given, *}
+import c.{C, given T}
+>>>
+import a.X
+import c.*
+import c.A
+import c.B
+import c.C
+import c.given
+import c.given T
+import c.{B => D}
+<<< removeRedundantSelectors, no groups, a rename, a wildcard and givens of one reference, unfold and sort
+rewrite.imports.selectors = unfold
+rewrite.imports.removeRedundantSelectors = true
+rewrite.imports.sort = ascii
+===
+import c.{B => D, A}
+import a.X
+import c.{B, given, *}
+import c.{C, given T}
+>>>
+import a.X
+import c.*
+import c.given
+import c.{B => D}
+<<< no groups, a wildcard and a rename around a nested reference, fold and sort
+runner.dialect = scala213
+rewrite.imports.selectors = fold
+rewrite.imports.sort = ascii
+===
+import java.util._
+import java.util.concurrent.Executor
+import java.util.{List => JList}
+>>>
+import java.util._
+import java.util.concurrent.Executor
+import java.util.{List => JList}
+<<< no groups, a wildcard and a rename around a nested reference, unfold and sort
+runner.dialect = scala213
+rewrite.imports.selectors = unfold
+rewrite.imports.sort = ascii
+===
+import java.util._
+import java.util.concurrent.Executor
+import java.util.{List => JList}
+>>>
+import java.util._
+import java.util.concurrent.Executor
+import java.util.{List => JList}
+<<< no groups, a rename and a wildcard around a nested reference, fold and sort
+runner.dialect = scala213
+rewrite.imports.selectors = fold
+rewrite.imports.sort = ascii
+===
+import java.util.{List => JList}
+import java.util.concurrent.Executor
+import java.util._
+>>>
+import java.util._
+import java.util.concurrent.Executor
+import java.util.{List => JList}
+<<< no groups, a rename and a wildcard around a nested reference, fold
+runner.dialect = scala213
+rewrite.imports.selectors = fold
+===
+import java.util.{List => JList}
+import java.util.concurrent.Executor
+import java.util._
+>>>
+import java.util.{List => JList}
+import java.util._
+import java.util.concurrent.Executor
+<<< no groups, a rename and a wildcard around a nested reference, unfold and sort
+runner.dialect = scala213
+rewrite.imports.selectors = unfold
+rewrite.imports.sort = ascii
+===
+import java.util.{List => JList}
+import java.util.concurrent.Executor
+import java.util._
+>>>
+import java.util._
+import java.util.concurrent.Executor
+import java.util.{List => JList}
+<<< no groups, a rename, then a wildcard, fold and sort
+runner.dialect = scala213
+rewrite.imports.selectors = fold
+rewrite.imports.sort = ascii
+===
+import java.util.{List => JList}
+import java.util._
+>>>
+import java.util._
+import java.util.{List => JList}
+<<< no groups, nested packages, unfold and sort
+runner.dialect = scala213
+rewrite.imports.selectors = unfold
+rewrite.imports.sort = ascii
+===
+import cats.effect
+import cats.effect.IO
+import cats.syntax
+>>>
+import cats.effect
+import cats.effect.IO
+import cats.syntax
+<<< removeRedundantSelectors, no groups, nested packages, unfold and sort
+runner.dialect = scala213
+rewrite.imports.selectors = unfold
+rewrite.imports.removeRedundantSelectors = true
+rewrite.imports.sort = ascii
+===
+import cats.effect
+import cats.effect.IO
+import cats.syntax
+>>>
+import cats.effect
+import cats.effect.IO
+import cats.syntax
+<<< removeRedundantSelectors, no groups, a relative import between its parent and a wildcard, fold and sort
+rewrite.imports.selectors = fold
+rewrite.imports.removeRedundantSelectors = true
+rewrite.imports.sort = ascii
+===
+import parent.child
+import child.X
+import parent.*
+>>>
+import child.X
+import parent.*
+<<< removeRedundantSelectors = some, no groups, a relative import between its parent and a wildcard, unfold and sort
+rewrite.imports.selectors = unfold
+rewrite.imports.removeRedundantSelectors = some
+rewrite.imports.sort = ascii
+===
+import parent.child
+import child.X
+import parent.*
+>>>
+import child.X
+import parent.*
+import parent.child
+<<< removeRedundantSelectors = some, no groups, a relative import between its parent and a wildcard, unfold
+rewrite.imports.selectors = unfold
+rewrite.imports.removeRedundantSelectors = some
+===
+import parent.child
+import child.X
+import parent.*
+>>>
+import parent.child
+import parent.*
+import child.X
+<<< removeRedundantSelectors, no groups, a relative import between a wildcard with a rename and a wildcard, fold and sort
+rewrite.imports.selectors = fold
+rewrite.imports.removeRedundantSelectors = true
+rewrite.imports.sort = ascii
+===
+import parent.{a as b, *}
+import child.X
+import parent.*
+>>>
+import child.X
+import parent.*
+import parent.a as b
+<<< removeRedundantSelectors, no groups, a relative import between a wildcard with a rename and a wildcard, unfold and sort
+rewrite.imports.selectors = unfold
+rewrite.imports.removeRedundantSelectors = true
+rewrite.imports.sort = ascii
+===
+import parent.{a as b, *}
+import child.X
+import parent.*
+>>>
+import child.X
+import parent.*
+import parent.a as b
+<<< removeRedundantSelectors, no groups, a relative import between a wildcard with a rename and a wildcard, unfold
+rewrite.imports.selectors = unfold
+rewrite.imports.removeRedundantSelectors = true
+===
+import parent.{a as b, *}
+import child.X
+import parent.*
+>>>
+import parent.a as b
+import parent.*
+import child.X
+<<< no groups, a relative import between a wildcard with a rename and a wildcard, fold and sort
+rewrite.imports.selectors = fold
+rewrite.imports.sort = ascii
+===
+import parent.{a as b, *}
+import child.X
+import parent.*
+>>>
+import child.X
+import parent.*
+import parent.a as b
+<<< removeRedundantSelectors, no groups, a relative import between a wildcard and a given with a wildcard, unfold and sort
+runner.dialect = scala213source3
+rewrite.imports.selectors = unfold
+rewrite.imports.removeRedundantSelectors = true
+rewrite.imports.sort = ascii
+===
+import parent.*
+import child.X
+import parent.{given, *}
+>>>
+import child.X
+import parent.{given, *}
+<<< removeRedundantSelectors, no groups, a relative import between a wildcard and a given with a wildcard, unfold
+runner.dialect = scala213source3
+rewrite.imports.selectors = unfold
+rewrite.imports.removeRedundantSelectors = true
+===
+import parent.*
+import child.X
+import parent.{given, *}
+>>>
+import parent.{given, *}
+import child.X
+<<< removeRedundantSelectors, no groups, a relative import between a given T and a plain given, unfold and sort
+rewrite.imports.selectors = unfold
+rewrite.imports.removeRedundantSelectors = true
+rewrite.imports.sort = ascii
+===
+import parent.given T
+import child.X
+import parent.given
+>>>
+import child.X
+import parent.given
+<<< removeRedundantSelectors, no groups, a relative import between a given T and a plain given, unfold
+rewrite.imports.selectors = unfold
+rewrite.imports.removeRedundantSelectors = true
+===
+import parent.given T
+import child.X
+import parent.given
+>>>
+import parent.given
+import child.X
+<<< removeRedundantSelectors, no groups, a relative import between a rename and the rename with a wildcard, unfold and sort
+rewrite.imports.selectors = unfold
+rewrite.imports.removeRedundantSelectors = true
+rewrite.imports.sort = ascii
+===
+import parent.child as c
+import c.X
+import parent.{child as c, *}
+>>>
+import c.X
+import parent.{child as c, *}
+<<< removeRedundantSelectors, no groups, a relative import between a rename and the rename with a wildcard, unfold
+rewrite.imports.selectors = unfold
+rewrite.imports.removeRedundantSelectors = true
+===
+import parent.child as c
+import c.X
+import parent.{child as c, *}
+>>>
+import parent.{child as c, *}
+import c.X
+<<< removeRedundantSelectors, no groups, a relative import between two wildcards with renames, unfold and sort
+rewrite.imports.selectors = unfold
+rewrite.imports.removeRedundantSelectors = true
+rewrite.imports.sort = ascii
+===
+import parent.{a as b, *}
+import child.X
+import parent.{d as e, *}
+>>>
+import child.X
+import parent.{a as b, *}
+import parent.{d as e, *}
+<<< removeRedundantSelectors, no groups, a relative import between two wildcards with renames, unfold
+rewrite.imports.selectors = unfold
+rewrite.imports.removeRedundantSelectors = true
+===
+import parent.{a as b, *}
+import child.X
+import parent.{d as e, *}
+>>>
+import parent.{a as b, *}
+import parent.{d as e, *}
+import child.X
 <<< removeRedundantSelectors, no others
 runner.dialect = scala3
 rewrite {
@@ -17356,6 +18174,7 @@ import d.e
 <<< removeRedundantSelectors and sort, a wildcard, then a comment and a name beside another qualifier
 rewrite.imports {
   selectors = fold
+  groups = [[".*"]]
   removeRedundantSelectors = true
   sort = ascii
 }
@@ -17368,6 +18187,36 @@ import z.b, d.e
 import d.e
 import z.*
 <<< removeRedundantSelectors and sort, a wildcard, then a comment and a name beside two other qualifiers
+rewrite.imports {
+  selectors = fold
+  groups = [[".*"]]
+  removeRedundantSelectors = true
+  sort = ascii
+}
+===
+import a.*
+// c
+import a.b, z.y, d.e
+>>>
+import a.*
+import d.e
+// c
+import z.y
+<<< removeRedundantSelectors, no groups, a wildcard, then a comment and a name beside another qualifier, fold and sort
+rewrite.imports {
+  selectors = fold
+  removeRedundantSelectors = true
+  sort = ascii
+}
+===
+import z.*
+// c
+import z.b, d.e
+>>>
+// c
+import d.e
+import z.*
+<<< removeRedundantSelectors, no groups, a wildcard, then a comment and a name beside two other qualifiers, fold and sort
 rewrite.imports {
   selectors = fold
   removeRedundantSelectors = true
@@ -22248,6 +23097,112 @@ import b.Y
 // z
 import b.Y
 import c.Z
+<<< no groups, a block comment above an import, fold and sort
+rewrite.imports.selectors = fold
+rewrite.imports.sort = ascii
+===
+import b.Y
+/* old */
+import a.X
+>>>
+/* old */
+import a.X
+import b.Y
+<<< no groups, a comment after each import, and one above an import, fold and sort
+rewrite.imports.selectors = fold
+rewrite.imports.sort = ascii
+===
+package p
+
+import b.Y // y
+import a.X // x
+// for Z
+import b.Z // z
+>>>
+package p
+
+import a.X // x
+// for Z
+import b.{
+  Y, // y
+  Z // z
+}
+<<< removeRedundantSelectors, no groups, a relative import between its parent and a wildcard, with comments, fold and sort
+rewrite.imports.selectors = fold
+rewrite.imports.removeRedundantSelectors = true
+rewrite.imports.sort = ascii
+===
+package p
+
+// one
+import parent.child // c
+import child.X // x
+// all
+import parent.* // p
+>>>
+package p
+
+import child.X // x
+// all
+import parent.* // p
+<<< removeRedundantSelectors = some, no groups, a relative import between its parent and a wildcard, with comments, unfold and sort
+rewrite.imports.selectors = unfold
+rewrite.imports.removeRedundantSelectors = some
+rewrite.imports.sort = ascii
+===
+package p
+
+// one
+import parent.child // c
+import child.X // x
+// all
+import parent.* // p
+>>>
+package p
+
+import child.X // x
+// all
+import parent.* // p
+// one
+import parent.child // c
+<<< no groups, an importer with a line comment, then one with a block comment, unfold and sort
+rewrite.imports.selectors = unfold
+rewrite.imports.sort = ascii
+===
+import b.Y, // y
+  a.X /* x */
+>>>
+import a.X /* x */
+import b.Y // y
+<<< removeRedundantSelectors, no groups, a relative import between a wildcard with a rename and a wildcard, with comments, unfold and sort
+rewrite.imports.selectors = unfold
+rewrite.imports.removeRedundantSelectors = true
+rewrite.imports.sort = ascii
+===
+import parent.{a as b, *} // 1
+import child.X // 2
+// 3
+import parent.* // 4
+>>>
+import child.X // 2
+// 3
+import parent.* // 4
+import parent.a as b // 1
+<<< no groups, a blank line, then a comment, between imports, unfold and sort
+rewrite.imports.selectors = unfold
+rewrite.imports.sort = ascii
+===
+import cats.data.{Z, A}
+
+import com.acme.X
+// for B
+import a.B
+>>>
+// for B
+import a.B
+import cats.data.A
+import cats.data.Z
+import com.acme.X
 <<< format: on above an import, a block comment in the region above the tag, sort
 rewrite.imports.selectors = fold
 rewrite.imports.groups = [[".*"]]
@@ -23838,3 +24793,52 @@ object A {
     1
   }
 }
+<<< sort ascii, removeRedundantSelectors, a name twice in one importer, each with a comment
+rewrite.imports {
+  sort = ascii
+  removeRedundantSelectors = true
+}
+===
+import a.{b /* 1 */, c, b /* 2 */}
+>>>
+import a.{b /* 2 */, c}
+<<< sort ascii, removeRedundantSelectors, a given twice in one importer, each with a comment
+rewrite.imports {
+  sort = ascii
+  removeRedundantSelectors = true
+}
+===
+import a.{given B /* 1 */, c, given B /* 2 */}
+>>>
+import a.{c, given B /* 2 */}
+<<< sort ascii, removeRedundantSelectors, a wildcard twice in one importer, each with a comment
+rewrite.imports {
+  sort = ascii
+  removeRedundantSelectors = true
+}
+===
+import a.{* /* 1 */, given, * /* 2 */}
+>>>
+import a.{given, * /* 1 */}
+<<< sort ascii, two importers in a statement, one of them unsorted
+rewrite.imports.sort = ascii
+===
+import a.{c, b}, d.{e, f}
+import g.{h, i}, j.{l, k}
+>>>
+import a.{b, c}, d.{e, f}
+import g.{h, i}, j.{k, l}
+<<< sort ascii, three importers in a statement, the last in a region with format off
+rewrite.imports.sort = ascii
+===
+import a.{c, b}, d.{e, f},
+  // format: off
+  g.{h, i}
+// format: on
+import j.{l, k}
+>>>
+import a.{c, b}, d.{e, f},
+  // format: off
+  g.{h, i}
+// format: on
+import j.{k, l}
