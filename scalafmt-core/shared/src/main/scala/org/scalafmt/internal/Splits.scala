@@ -593,9 +593,9 @@ object SplitsAfterEquals extends Splits {
         case _ => false
       }
     ) Seq(Split(Space, 0).withIndents(spaceIndents))
-    else if (cfg.newlines.forceBeforeAssign(leftOwner))
+    else if (cfg.newlines.forceBeforeAssign.break(leftOwner, Tree.NoTree))
       Seq(CtrlBodySplits.withIndent(Splits.lowRankNL(ft, 0), body, endFt))
-    else if (cfg.newlines.shouldForceBeforeMultilineAssign(leftOwner))
+    else if (cfg.newlines.beforeMultilineAssign.break(leftOwner, Tree.NoTree))
       CtrlBodySplits.slbOnly(body, spaceIndents)(x =>
         CtrlBodySplits.withIndent(Splits.lowRankNL(ft, x), body, endFt),
       )

@@ -109,7 +109,7 @@ class ScalafmtConfigTest extends SharedFunSuiteBase {
     ConfParsed.fromString {
       """|binPack.unsafeCallSite = false # callSite = never
          |indentOperator.topLevelOnly = true # exemptScope = oldTopLevel
-         |newlines.alwaysBeforeMultilineDef = true # forceBeforeMultilineAssign = def
+         |newlines.alwaysBeforeMultilineDef = true # forceBeforeMultilineAssign = [{ scope = def }]
          |importSelectors = false # binPack.importSelectors = unfold
          |fileOverride {
          |  "pat1": "scala213"
@@ -136,7 +136,11 @@ class ScalafmtConfigTest extends SharedFunSuiteBase {
              |    ]
              |  }
              |]
-             |newlines.forceBeforeMultilineAssign = def""".stripMargin,
+             |newlines.forceBeforeMultilineAssign = [
+             |  {
+             |    scope = def
+             |  }
+             |]""".stripMargin,
         )
       case Configured.NotOk(err) => fail(err.msg)
     }
@@ -270,6 +274,80 @@ class ScalafmtConfigTest extends SharedFunSuiteBase {
     test(s"rewrite.insertBraces with endMarker.insert.$endMarkerInsert")(
       assertEquals(formatWithInsertBraces(endMarkerInsert), expected),
     )
+  }
+
+  {
+    import Newlines.{BeforeAssign, BeforeAssignScope}
+
+    def read(conf: String) = ScalafmtConfig.fromHoconString(conf).get.newlines
+
+    Seq(
+      "forceBeforeMultilineAssign = never" -> "forceBeforeMultilineAssign = []",
+      "forceBeforeMultilineAssign = anyMember" ->
+        "forceBeforeMultilineAssign = [{ scope = anyMember }]",
+      "alwaysBeforeMultilineDef = false" -> "forceBeforeMultilineAssign = []",
+      "forceBeforeAssign = Never" -> "forceBeforeAssign = []",
+    ).foreach { case (conf, converted) =>
+      test(s"newlines.$conf, converted") {
+        def parse(value: String) = ConfParsed.fromString(s"newlines.$value")
+          .conf.get
+        assertEquals(
+          Conf.printHocon(ScalafmtConfig.decoder.convert(parse(conf))),
+          Conf.printHocon(parse(converted)),
+        )
+      }
+    }
+
+    Seq(
+      "" -> Seq(BeforeAssign(BeforeAssignScope.`def`)),
+      "newlines.forceBeforeMultilineAssign = null" ->
+        Seq(BeforeAssign(BeforeAssignScope.`def`)),
+      "newlines.forceBeforeMultilineAssign = []" -> Nil,
+    ).foreach { case (conf, expected) =>
+      test(s"newlines.beforeMultilineDef = unfold, $conf")(assertEquals(
+        read(s"newlines.beforeMultilineDef = unfold\n$conf")
+          .beforeMultilineAssign,
+        expected,
+      ))
+    }
+
+    test("newlines.forceBeforeMultilineAssign: printed, read back") {
+      val newlines = read(
+        """|newlines.forceBeforeMultilineAssign = [
+           |  { scope = def }
+           |  { body = [{ regex = "^Term.If$" }] }
+           |]""".stripMargin,
+      )
+      val ifExpr = TreePatterns(Seq(TreePattern(Some("^Term.If$"))))
+      assertEquals(
+        newlines.beforeMultilineAssign,
+        Seq(
+          BeforeAssign(BeforeAssignScope.`def`),
+          BeforeAssign(BeforeAssignScope.any, ifExpr),
+        ),
+      )
+      val param = "forceBeforeMultilineAssign"
+      val written = Newlines.codec.write(newlines) match {
+        case x: Conf.Obj => x.field(param).get
+        case x => fail(s"expected an object: $x")
+      }
+      val printed = Conf
+        .printHocon(Conf.Obj("newlines" -> Conf.Obj(param -> written)))
+      assertEquals(read(printed), newlines)
+    }
+  }
+
+  Seq(
+    "foo" -> "Invalid 'foo'; expected one of: any, def, anymember, topmember",
+    "[def, { scope = any }]" ->
+      "found    : String (value: \"def\")\n  expected : Object",
+    "[{ scope = def, foo = 1 }]" -> "found option 'foo' which wasn't expected",
+  ).foreach { case (value, error) =>
+    val conf = s"newlines.forceBeforeMultilineAssign = $value"
+    test(conf)(ScalafmtConfig.fromHoconString(conf) match {
+      case Configured.Ok(_) => fail("expected an error")
+      case Configured.NotOk(err) => assert(err.msg.contains(error), err.msg)
+    })
   }
 
   Seq(

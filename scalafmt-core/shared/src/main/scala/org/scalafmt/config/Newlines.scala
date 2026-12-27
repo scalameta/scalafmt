@@ -183,10 +183,8 @@ case class Newlines(
     @ExtraName("usingParamListModifierPrefer")
     implicitParamListModifierPrefer: Option[BeforeAfter] = None,
     private[config] val keywordAfterCurly: Option[IgnoreSourceSplit] = None,
-    forceBeforeAssign: ForceBeforeMultilineAssign =
-      ForceBeforeMultilineAssign.never,
-    private val forceBeforeMultilineAssign: Option[ForceBeforeMultilineAssign] =
-      None,
+    forceBeforeAssign: Seq[BeforeAssign] = Nil,
+    private val forceBeforeMultilineAssign: Option[Seq[BeforeAssign]] = None,
     private[config] val beforeBody: Option[IgnoreSourceSplit] = None,
     @DeprecatedName(
       "beforeMultilineDef",
@@ -275,12 +273,10 @@ case class Newlines(
   def keywordAfterCurlyMultiline: Boolean = getKeywordAfterCurly eq
     Newlines.unfoldMultiline
   def beforeBodyUnfold = beforeBody.contains(Newlines.unfold)
-  lazy val shouldForceBeforeMultilineAssign = forceBeforeMultilineAssign
-    .getOrElse {
-      val useDef = beforeMultilineDef.contains(Newlines.unfold)
-      if (useDef) ForceBeforeMultilineAssign.`def`
-      else ForceBeforeMultilineAssign.never
-    }
+  lazy val beforeMultilineAssign = forceBeforeMultilineAssign.getOrElse {
+    val useDef = beforeMultilineDef.contains(Newlines.unfold)
+    if (useDef) BeforeAssign.`def` else Nil
+  }
 
   lazy val getSelectChains = selectChains.style.getOrElse(source)
 
@@ -370,6 +366,8 @@ object Newlines {
       SectionRename { case Conf.Bool(value) =>
         if (value) Conf.Str("unfold") else Conf.Null()
       }("alwaysBeforeElseAfterCurlyIf", "keywordAfterCurly"),
+      BeforeAssign.convertScope("forceBeforeAssign"),
+      BeforeAssign.convertScope("forceBeforeMultilineAssign"),
     )
 
   sealed abstract class IgnoreSourceSplit {
@@ -587,31 +585,28 @@ object Newlines {
       }
   }
 
-  sealed abstract class ForceBeforeMultilineAssign {
+  sealed abstract class BeforeAssignScope {
     def apply(tree: Tree): Boolean
   }
 
-  object ForceBeforeMultilineAssign {
+  object BeforeAssignScope {
 
-    implicit val codec: ConfCodecEx[ForceBeforeMultilineAssign] = ConfCodecEx
-      .oneOf[ForceBeforeMultilineAssign](never, any, `def`, anyMember, topMember)
+    implicit val codec: ConfCodecEx[BeforeAssignScope] = ConfCodecEx
+      .oneOf[BeforeAssignScope](any, `def`, anyMember, topMember)
 
-    case object never extends ForceBeforeMultilineAssign {
-      def apply(tree: Tree): Boolean = false
-    }
-    case object any extends ForceBeforeMultilineAssign {
+    case object any extends BeforeAssignScope {
       def apply(tree: Tree): Boolean = true
     }
-    case object `def` extends ForceBeforeMultilineAssign {
+    case object `def` extends BeforeAssignScope {
       def apply(tree: Tree): Boolean = tree match {
         case _: Tree.WithParamClauses with Stat.WithMods => true
         case _ => false
       }
     }
-    case object anyMember extends ForceBeforeMultilineAssign {
+    case object anyMember extends BeforeAssignScope {
       def apply(tree: Tree): Boolean = tree.parent.is[Template.Body]
     }
-    case object topMember extends ForceBeforeMultilineAssign {
+    case object topMember extends BeforeAssignScope {
       def apply(tree: Tree): Boolean = {
         // find the first invalid tree
         val nonMemberTree = TreeOps.findTreeWithParentEx(tree) {
@@ -622,6 +617,41 @@ object Newlines {
         nonMemberTree eq null
       }
     }
+
+  }
+
+  /** @param scope
+    *   selects the assignments
+    * @param body
+    *   selects their bodies; if empty, any body
+    */
+  case class BeforeAssign(
+      scope: BeforeAssignScope = BeforeAssignScope.any,
+      body: TreePatterns = TreePatterns.empty,
+  ) {
+    def matches(owner: Tree, stat: => Tree): Boolean = scope(owner) &&
+      (body.isEmpty || body.matches(stat))
+  }
+
+  object BeforeAssign {
+
+    private[config] val `def` = Seq(BeforeAssign(scope = BeforeAssignScope.`def`))
+
+    implicit class ImplicitSeqOps(val self: Seq[BeforeAssign]) extends AnyVal {
+      def break(owner: Tree, stat: => Tree): Boolean = self
+        .exists(_.matches(owner, stat))
+    }
+
+    implicit val surface: generic.Surface[BeforeAssign] = generic.deriveSurface
+    implicit val codec: ConfCodecEx[BeforeAssign] = generic
+      .deriveCodecEx(BeforeAssign()).noTypos
+
+    /** Converts a single scope, the only value before v3.12.0, to a list */
+    private[config] def convertScope(param: String) = SectionRename {
+      case cfg: Conf.Str =>
+        if ("never".equalsIgnoreCase(cfg.value)) Conf.Lst()
+        else Conf.Lst(Conf.Obj("scope" -> cfg))
+    }(param, param)
 
   }
 
