@@ -20472,6 +20472,21 @@ object a {
     else
       b(x)
 }
+<<< contCtrlKeywords: else after a brace block, beforeBody = unfoldMultiline
+maxColumn = 28
+newlines.beforeBody = unfoldMultiline
+indent.contCtrlKeywords.include = [{ regex = "^Term\\.If$" }]
+===
+object a {
+  val v = if (x > 0) a(x)
+  else b(x)
+}
+>>>
+object a {
+  val v =
+    if (x > 0) a(x)
+    else b(x)
+}
 <<< contCtrlKeywords: try with braces
 maxColumn = 80
 indent.contCtrlKeywords.include = [{ regex = "^Term\\.Try$" }]
@@ -22868,4 +22883,238 @@ object a {
   def g() =
     try a()
     finally b()
+}
+<<< contCtrlKeywords: if as a body of def, beforeMultilineDef = fold
+indent.contCtrlKeywords.include = [{ regex = ".*" }]
+newlines.beforeMultilineDef = fold
+===
+object a {
+  def i2(x: Int) = if (x > lower && x < upper && isOk(x)) pos(x) else negative(x, lower)
+}
+>>>
+object a {
+  def i2(x: Int) =
+    if (
+      x > lower && x < upper && isOk(x)
+    )
+      pos(x)
+    else
+      negative(x, lower)
+}
+<<< forceBeforeMultilineAssign: bodies of def, body Match
+newlines.forceBeforeMultilineAssign = [{ scope = def, body = [{ regex = "^Term\\.Match$" }] }]
+===
+object a {
+  def bi(x: Int) =
+    if (x > 0) pos(x) else negative(x, lower, upper)
+  def ma(x: Any) = x match {
+    case i: Int => i
+    case _ => 0
+  }
+  def mp(xs: Seq): Int = items.map { x => log(x); convert(x) }
+  def t1(x: Int) = try load(x) finally close(x)
+  def fe(x: Int) = if (x > 0) store.find(x, lower)(upper, more, max) else neg(x)
+  def ph: Int => Int = _ + lower + upper + negative(x) + more
+}
+>>>
+object a {
+  def bi(x: Int) =
+    if (x > 0)
+      pos(x)
+    else
+      negative(x, lower, upper)
+  def ma(x: Any) =
+    x match {
+      case i: Int =>
+        i
+      case _ =>
+        0
+    }
+  def mp(xs: Seq): Int = items.map {
+    x =>
+      log(x);
+      convert(x)
+  }
+  def t1(x: Int) =
+    try load(x)
+    finally close(x)
+  def fe(x: Int) =
+    if (x > 0)
+      store.find(x, lower)(
+        upper,
+        more,
+        max
+      )
+    else
+      neg(x)
+  def ph: Int => Int =
+    _ + lower + upper + negative(x) +
+      more
+}
+<<< forceBeforeMultilineAssign: bodies of def and val, scope def, body ApplyInfix
+newlines.forceBeforeMultilineAssign = [{ scope = def }, { body = [{ regex = "^Term\\.ApplyInfix$" }] }]
+===
+object a {
+  def ii(x: Int) = if (x > 0) pos(x) else negative(x, lower, upper)
+  val vi = if (x > 0) pos(x) else negative(x, lower, upper)
+  val pl: Int => Int = _ + lower + upper + negative(x) + more
+}
+>>>
+object a {
+  def ii(x: Int) =
+    if (x > 0)
+      pos(x)
+    else
+      negative(x, lower, upper)
+  val vi =
+    if (x > 0)
+      pos(x)
+    else
+      negative(x, lower, upper)
+  val pl: Int => Int =
+    _ + lower + upper + negative(x) +
+      more
+}
+<<< forceBeforeMultilineAssign: bodies of val, scope def
+newlines.forceBeforeMultilineAssign = [{ scope = def }]
+===
+object a {
+  val vi = if (x > 0) pos(x) else negative(x, lower, upper)
+}
+>>>
+object a {
+  val vi =
+    if (x > 0)
+      pos(x)
+    else
+      negative(x, lower, upper)
+}
+<<< forceBeforeMultilineAssign: bodies of def, beforeMultilineDef = unfold, body Match
+newlines.beforeMultilineDef = unfold
+newlines.forceBeforeMultilineAssign = [{ body = [{ regex = "^Term\\.Match$" }] }]
+===
+object a {
+  def i1(x: Int) = if (x > 0) pos(x) else negative(x, lower, upper)
+}
+>>>
+object a {
+  def i1(x: Int) =
+    if (x > 0)
+      pos(x)
+    else
+      negative(x, lower, upper)
+}
+<<< forceBeforeMultilineAssign: forceBeforeAssign, body If
+newlines.forceBeforeAssign = [{ scope = def, body = [{ regex = "^Term\\.If$" }] }]
+===
+object a {
+  def pa = (if (c) 1 else 2)
+  def tc(x: Int) = try load(x) catch { case e: IOException => recover(x, e) }
+}
+>>>
+object a {
+  def pa = (
+    if (c)
+      1
+    else
+      2
+  )
+  def tc(x: Int) =
+    try load(x)
+    catch {
+      case e: IOException =>
+        recover(x, e)
+    }
+}
+<<< forceBeforeMultilineAssign: arguments and enumerators, any scope, body Match
+newlines.forceBeforeMultilineAssign = [{ body = [{ regex = "^Term\\.Match$" }] }]
+===
+object a {
+  foo(yy = if (x > 0) pos(x) else negative(x, lower, upper))
+  foo(yy = store.update(x, lower, negative(x), y))
+  foo(x, yy =
+    for (x <- xs) yield { log(x); neg(x) }, zz)
+  for {
+    x <- if (x > 0) pos(x) else negative(x, lower, upper)
+    y = if (x > 0) pos(x) else negative(x, lower, upper)
+    z <- items.filter(x => isOk(x)).map(f)
+  } yield z
+}
+>>>
+object a {
+  foo(yy =
+    if (x > 0)
+      pos(x)
+    else
+      negative(x, lower, upper)
+  )
+  foo(yy =
+    store.update(
+      x,
+      lower,
+      negative(x),
+      y
+    )
+  )
+  foo(
+    x,
+    yy =
+      for (x <- xs)
+        yield {
+          log(x);
+          neg(x)
+        },
+    zz
+  )
+  for {
+    x <-
+      if (x > 0)
+        pos(x)
+      else
+        negative(x, lower, upper)
+    y =
+      if (x > 0)
+        pos(x)
+      else
+        negative(x, lower, upper)
+    z <- items
+      .filter(x => isOk(x))
+      .map(f)
+  } yield z
+}
+<<< forceBeforeMultilineAssign: branch in braces, beforeBody = unfoldMultiline, danglingParentheses.preset = false, body Match
+danglingParentheses.preset = false
+newlines.beforeBody = unfoldMultiline
+newlines.forceBeforeMultilineAssign = [{ scope = def, body = [{ regex = "^Term\\.Match$" }] }]
+===
+object a {
+  def f1(x: Int) = if (x > 0) {
+    log(x)
+    isEnabled && isMemberOf(administrators) && hasQuota(x)
+  } else false
+}
+>>>
+object a {
+  def f1(x: Int) =
+    if (x > 0) {
+      log(x)
+      isEnabled &&
+      isMemberOf(administrators) &&
+      hasQuota(x)
+    } else false
+}
+<<< forceBeforeMultilineAssign: assignment, binPack.preset = true, body Match
+binPack.preset = true
+newlines.forceBeforeMultilineAssign = [{ body = [{ regex = "^Term\\.Match$" }] }]
+===
+object a {
+  ae = if (x > lower && y > upper && z > w) neg(x) else neg(y)
+}
+>>>
+object a {
+  ae =
+    if (x > lower && y > upper && z > w)
+      neg(x)
+    else
+      neg(y)
 }

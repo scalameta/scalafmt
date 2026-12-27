@@ -22247,3 +22247,35 @@ object a:
        (
        )
      )
+<<< forceBeforeMultilineAssign: bodies without braces, some with a comment line at the end, body Match
+maxColumn = 40
+newlines.forceBeforeMultilineAssign = [{ scope = def, body = [{ regex = "^Term\\.Match$" }] }]
+===
+object a:
+  def cm(x: Int) =
+    items.map(x => convert(x)).filter(isOk)
+    // done
+  def ci(x: Int) =
+    items.first(x) + convert(lower, upper) + x
+    // done
+  def fp(xs: List[Int]) = for x <- xs yield combine(x, lower, upper)
+  def lc(x: Int) = if x > lower && x < upper && isOk(x) then pos(x) else neg(x)
+>>>
+object a:
+   def cm(x: Int) =
+     items.map(x => convert(x)).filter(
+       isOk
+     )
+     // done
+   def ci(x: Int) =
+     items.first(x) +
+       convert(lower, upper) + x
+     // done
+   def fp(xs: List[Int]) =
+     for x <- xs
+     yield combine(x, lower, upper)
+   def lc(x: Int) =
+     if x > lower && x < upper &&
+        isOk(x)
+     then pos(x)
+     else neg(x)
