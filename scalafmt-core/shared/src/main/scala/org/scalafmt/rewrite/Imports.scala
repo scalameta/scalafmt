@@ -499,6 +499,8 @@ object Imports extends RewriteFactory {
   private abstract class Base(implicit ctx: RewriteCtx) extends RewriteSession {
 
     protected val settings = ctx.style.rewrite.imports
+    // we need `SelectorsText.raw` only to sort importers
+    private val needRaw = settings.sort.isInstanceOf[Sort.SortBase]
 
     private val padBraces = ctx.style.spaces.inImportCurlyBraces
     private val openBrace = if (padBraces) "{ " else "{"
@@ -573,10 +575,7 @@ object Imports extends RewriteFactory {
       ctx.addPatchSet(patchBuilder.result())
     }
 
-    protected final def getSelector(
-        selector: Importee,
-        needRaw: Boolean = true,
-    ): SelectorsText = {
+    protected final def getSelector(selector: Importee): SelectorsText = {
       val selectorString = getText(selector)
       val commentsBefore = getCommentsBefore(selector)
       val commentsAfter = getCommentsAfter(selector)
@@ -618,12 +617,8 @@ object Imports extends RewriteFactory {
       )
     }
 
-    protected final def getSelectors(
-        selectors: Clause,
-        needRaw: Boolean = true,
-    ): SelectorsText =
-      if (selectors.lengthCompare(1) == 0)
-        getSelector(selectors.head, needRaw = needRaw)
+    protected final def getSelectors(selectors: Clause): SelectorsText =
+      if (selectors.lengthCompare(1) == 0) getSelector(selectors.head)
       else {
         val tuples = settings.sort.sortSelector(selectors.map(toSelector))
         val sb = new StringBuilder
@@ -1574,8 +1569,7 @@ object Imports extends RewriteFactory {
         patchBuilder.clear()
         commentsAbove.clear()
         t.importers.foreach { importer =>
-          val selectors =
-            getSelectors(filterImportees(importer), needRaw = false)
+          val selectors = getSelectors(filterImportees(importer))
           import selectors.{commentsAfter, commentsBefore}
           commentsAbove ++= commentsBefore
           sb.clear()
