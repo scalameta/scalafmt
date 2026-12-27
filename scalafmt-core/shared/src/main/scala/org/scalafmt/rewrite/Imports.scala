@@ -143,6 +143,8 @@ object Imports extends RewriteFactory {
       padding: String = "",
   )
 
+  private type StatementKeys = mutable.HashSet[String]
+
   /** Consecutive imports or exports. */
   private type ImportStats = IndexedSeq[ImportExportStat]
   private type ImportStatsGroups = List[ImportStats]
@@ -153,20 +155,22 @@ object Imports extends RewriteFactory {
   /** The importees of each of several importers. */
   private type Clauses = mutable.IndexedSeq[Clause]
 
-  private class Grouping(
-      buffer: mutable.ListBuffer[GroupingEntry] = mutable.ListBuffer.empty,
-      stats: mutable.HashSet[String] = mutable.HashSet.empty,
-  ) {
-    def add(kw: String, ref: String, selectors: SelectorsText): Unit = {
-      val stat = s"$kw $ref${selectors.pretty}"
-      if (stats.add(stat)) buffer += GroupingEntry(kw, ref, selectors)
-    }
+  private class Grouping {
+    private val buffer = mutable.ListBuffer.empty[GroupingEntry]
+
+    /** Adds the entry if it is new to `seen`. */
+    def add(
+        kw: String,
+        ref: String,
+        selectors: SelectorsText,
+        seen: StatementKeys,
+    ): Unit = if (seen.add(s"$kw $ref${selectors.pretty}")) buffer +=
+      GroupingEntry(kw, ref, selectors)
+
+    /** Returns the entries, and removes them. */
     def result(): GroupingEntries =
       try buffer.result()
-      finally {
-        stats.clear()
-        buffer.clear()
-      }
+      finally buffer.clear()
   }
 
   private type GroupingEntries = List[GroupingEntry]
@@ -808,6 +812,7 @@ object Imports extends RewriteFactory {
         kw: String,
         ref: String,
         importers: List[Importer],
+        seen: StatementKeys,
     ): Unit
 
     /** Whether scalafmt writes each importer on its own, as under
@@ -1117,12 +1122,18 @@ object Imports extends RewriteFactory {
       }
     }
 
-    private def processImports(stats: ImportStats): String = {
+    /** @param seen
+      *   the statements written so far; the method adds those of `stats`
+      */
+    private def processImports(
+        stats: ImportStats,
+        seen: StatementKeys,
+    ): String = {
       val indent = getIndent(TreeOps.headTokenOrNull(stats.head))
       val foldMap = mutable.LinkedHashMap
         .empty[(String, String), mutable.ListBuffer[Importer]]
       def addToGroup(kw: String, ref: String, importers: List[Importer]): Unit =
-        addClausesToGroup(groups(settings.group(ref)), kw, ref, importers)
+        addClausesToGroup(groups(settings.group(ref)), kw, ref, importers, seen)
       var idx = 0
       while (idx < stats.length) {
         val s = stats(idx)
@@ -1251,7 +1262,8 @@ object Imports extends RewriteFactory {
         while (idx < imports.length) {
           val stat = imports(idx)
           val tokenRange = getTokenRange(stat, stat)
-          val importString = processImports(IndexedSeq(stat))
+          val importString =
+            processImports(IndexedSeq(stat), mutable.HashSet.empty)
           processTokenRanges(importString, tokenRange)
           idx += 1
         }
@@ -1264,7 +1276,7 @@ object Imports extends RewriteFactory {
         val group = rest.head
         rest = rest.tail
         val tokenRange = getTokenRange(group.head, group.last)
-        val importString = processImports(group)
+        val importString = processImports(group, mutable.HashSet.empty)
         processTokenRanges(importString, tokenRange)
       }
     }
@@ -1272,7 +1284,7 @@ object Imports extends RewriteFactory {
     private def processAllGroups(stats: ImportStatsGroups): Unit = {
       val tokenRanges = stats.map(x => getTokenRange(x.head, x.last))
       val allStats = stats.iterator.flatten.toIndexedSeq
-      val importString = processImports(allStats)
+      val importString = processImports(allStats, mutable.HashSet.empty)
       processTokenRanges(importString, tokenRanges*)
     }
 
@@ -1361,9 +1373,10 @@ object Imports extends RewriteFactory {
         kw: String,
         ref: String,
         importers: List[Importer],
+        seen: StatementKeys,
     ): Unit = {
       val add = (clause: Clause) =>
-        if (clause.nonEmpty) group.add(kw, ref, getSelectors(clause))
+        if (clause.nonEmpty) group.add(kw, ref, getSelectors(clause), seen)
       if (!removing) importers.foreach(x => add(x.importees))
       else {
         val kept = removeRedundant(importers)
@@ -1394,10 +1407,11 @@ object Imports extends RewriteFactory {
         kw: String,
         ref: String,
         importers: List[Importer],
+        seen: StatementKeys,
     ): Unit = {
       val clauses = removeRedundant(importers)
       sortImporters(getSelectorsToWrite(clauses, group))(_.importees)
-        .foreach(group.add(kw, ref, _))
+        .foreach(group.add(kw, ref, _, seen))
     }
 
     /** Returns the selectors to write for the importees left after removal. It
