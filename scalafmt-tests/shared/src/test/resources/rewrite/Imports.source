@@ -99,46 +99,47 @@ package a
 
 import a.b
 import a.c
-import a.md.A
+import h.k
+import h.l
+export d.e.f
+export d.e.g
+
+// comment
+import a.md.e.A
+import a.md.e.a
+import a.md.e.f
+import a.md.e.g
 import a.md.E.A
+import a.md.E.a
+import a.md.E.f
+import a.md.E.g
+import a.md.eE
+import a.md.ef
+import a.md.EF
+import a.md.Ee
+import a.md._
+import a.md.A
+import a.md.a
+import a.md.f
+import a.md.g
+import a.md.e.b.A
+import a.md.e.b.a
+import a.md.e.b.f
+import a.md.e.b.g
+import a.md.e.B.A
+import a.md.e.B.a
+import a.md.e.B.f
+import a.md.e.B.g
+import a.md.E.b.A
+import a.md.E.b.a
+import a.md.E.b.f
+import a.md.E.b.g
 import a.md.E.B.A
 import a.md.E.B.a
 import a.md.E.B.f
 import a.md.E.B.g
 import a.md.E._
-import a.md.E.a
-import a.md.E.b.A
-import a.md.E.b.a
-import a.md.E.b.f
-import a.md.E.b.g
-import a.md.E.f
-import a.md.E.g
-import a.md.EF
-import a.md.Ee
-import a.md._
-import a.md.a
-// comment
-import a.md.e.A
-import a.md.e.B.A
-import a.md.e.B.a
-import a.md.e.B.f
-import a.md.e.B.g
 import a.md.e._
-import a.md.e.a
-import a.md.e.b.A
-import a.md.e.b.a
-import a.md.e.b.f
-import a.md.e.b.g
-import a.md.e.f
-import a.md.e.g
-import a.md.eE
-import a.md.ef
-import a.md.f
-import a.md.g
-export d.e.f
-export d.e.g
-import h.k
-import h.l
 
 //package b
 <<< basic sort scalastyle
@@ -176,46 +177,47 @@ package a
 
 import a.b
 import a.c
-import a.md._
-import a.md.A
-import a.md.E._
-import a.md.E.A
-import a.md.E.B.A
-import a.md.E.B.a
-import a.md.E.B.f
-import a.md.E.B.g
-import a.md.E.a
-import a.md.E.b.A
-import a.md.E.b.a
-import a.md.E.b.f
-import a.md.E.b.g
-import a.md.E.f
-import a.md.E.g
-import a.md.Ee
-import a.md.EF
-import a.md.a
-import a.md.e._
+import h.k
+import h.l
+export d.e.f
+export d.e.g
+
 // comment
 import a.md.e.A
-import a.md.e.B.A
-import a.md.e.B.a
-import a.md.e.B.f
-import a.md.e.B.g
 import a.md.e.a
+import a.md.e.f
+import a.md.e.g
+import a.md.E.A
+import a.md.E.a
+import a.md.E.f
+import a.md.E.g
+import a.md.eE
+import a.md.ef
+import a.md.Ee
+import a.md.EF
+import a.md._
+import a.md.A
+import a.md.a
+import a.md.f
+import a.md.g
 import a.md.e.b.A
 import a.md.e.b.a
 import a.md.e.b.f
 import a.md.e.b.g
-import a.md.e.f
-import a.md.e.g
-import a.md.eE
-import a.md.ef
-import a.md.f
-import a.md.g
-export d.e.f
-export d.e.g
-import h.k
-import h.l
+import a.md.e.B.A
+import a.md.e.B.a
+import a.md.e.B.f
+import a.md.e.B.g
+import a.md.E.b.A
+import a.md.E.b.a
+import a.md.E.b.f
+import a.md.E.b.g
+import a.md.E.B.A
+import a.md.E.B.a
+import a.md.E.B.f
+import a.md.E.B.g
+import a.md.E._
+import a.md.e._
 
 //package b
 <<< basic sort original
@@ -253,46 +255,47 @@ package a
 
 import a.b
 import a.c
-import a.md._
-import a.md.a
-import a.md.e._
+import h.k
+import h.l
+export d.e.f
+export d.e.g
+
 // comment
 import a.md.e.a
+import a.md.e.f
+import a.md.e.g
+import a.md.e.A
+import a.md.E.a
+import a.md.E.f
+import a.md.E.g
+import a.md.E.A
+import a.md.eE
+import a.md.ef
+import a.md.EF
+import a.md.Ee
+import a.md._
+import a.md.a
+import a.md.f
+import a.md.g
+import a.md.A
 import a.md.e.b.a
 import a.md.e.b.f
 import a.md.e.b.g
 import a.md.e.b.A
-import a.md.e.f
-import a.md.e.g
-import a.md.e.A
 import a.md.e.B.a
 import a.md.e.B.f
 import a.md.e.B.g
 import a.md.e.B.A
-import a.md.eE
-import a.md.ef
-import a.md.f
-import a.md.g
-import a.md.A
-import a.md.E._
-import a.md.E.a
 import a.md.E.b.a
 import a.md.E.b.f
 import a.md.E.b.g
 import a.md.E.b.A
-import a.md.E.f
-import a.md.E.g
-import a.md.E.A
 import a.md.E.B.a
 import a.md.E.B.f
 import a.md.E.B.g
 import a.md.E.B.A
-import a.md.EF
-import a.md.Ee
-export d.e.f
-export d.e.g
-import h.k
-import h.l
+import a.md.E._
+import a.md.e._
 
 //package b
 <<< grouped sort ascii
@@ -670,6 +673,7 @@ class A {
 class B {
   import foo._
 }
+import bar._
 <<< #2718 contiguousGroups = only
 rewrite.imports.groups = [["""scala\..*"""]]
 rewrite.imports.contiguousGroups = only
@@ -729,8 +733,8 @@ class T
 import a.Y
 import c.B
 >>>
-import a.Y
 import c.{A, B, Z}
+import a.Y
 class T
 <<< no groups, a class between imports, unfold and sort
 rewrite.imports.selectors = unfold
@@ -741,11 +745,11 @@ class T
 import a.Y
 import c.B
 >>>
-import a.Y
 import c.A
-import c.B
 import c.Z
 class T
+import a.Y
+import c.B
 <<< no groups, a class between imports, unfold
 rewrite.imports.selectors = unfold
 ===
@@ -769,10 +773,10 @@ class T
 import a.Y
 import c.B
 >>>
-import a.Y
 import c.A
-import c.B
 import c.Z
+import c.B
+import a.Y
 class T
 <<< no groups, a blank line, then a class, between imports, unfold and sort
 rewrite.imports.selectors = unfold
@@ -784,10 +788,11 @@ import a.Y
 class T
 import a.B
 >>>
-import a.B
-import a.Y
 import b.X
+
+import a.Y
 class T
+import a.B
 <<< no groups, a class between imports, contiguousGroups = only, fold and sort
 rewrite.imports.contiguousGroups = only
 rewrite.imports.selectors = fold
@@ -1004,9 +1009,9 @@ val identity = Array(1, 0,
 // for X
 import a.X
 >>>
+import c.W
 // for X
 import a.X
-import c.W
 // format: off
 val identity = Array(1, 0,
                      0, 1)
@@ -1023,13 +1028,13 @@ val identity = Array(1, 0,
 // for X
 import a.X
 >>>
-// for X
-import a.X
 import c.W
 // format: off
 val identity = Array(1, 0,
                      0, 1)
 // format: on
+// for X
+import a.X
 <<< format: on above an import, sort, a comment in the region above the tag, between imports
 rewrite.imports.selectors = fold
 rewrite.imports.groups = [[".*"]]
@@ -1108,11 +1113,12 @@ import bar._
 >>>
 import bar._
 class A:
-  import baz._
   import foo._
+  import baz._
 class B:
-  import baz._
   import foo._
+  import baz._
+import bar._
 <<< imports with optional braces and comments
 runner.dialect = scala3
 rewrite.imports.expand = true
@@ -1129,15 +1135,16 @@ import bar._
 >>>
 import bar._
 class A:
-  /* baz */
-  import baz._
   /* foo */
   import foo._
+  /* baz */
+  import baz._
 class B:
-  /* baz */
-  import baz._
   /* foo */
   import foo._
+  /* baz */
+  import baz._
+import bar._
 <<< imports with optional braces and comments
 runner.dialect = scala3
 rewrite.imports.expand = true
@@ -1158,15 +1165,16 @@ import bar._
 >>>
 import bar._
 class A:
-  // baz
-  import baz._
   // foo
   import foo._
-class B:
-// baz
+  // baz
   import baz._
+class B:
 // foo
   import foo._
+// baz
+  import baz._
+import bar._
 <<< import after an open brace on its line
 rewrite.imports.expand = true
 rewrite.imports.sort = ascii
@@ -1391,12 +1399,12 @@ import a.{x, y => z, given}
 import a.{*, given}
 import a.{x, given, given Z, _}
 >>>
-import a.*
-import a._
-import a.given
-import a.given Z
 import a.x
 import a.{y => z, given}
+import a.*
+import a.given
+import a._
+import a.given Z
 <<< #3189 ascii !expand
 rewrite.imports.sort = ascii
 rewrite.imports.expand = false
@@ -1416,11 +1424,11 @@ import a.{x, y => z, given}
 import a.{*, given}
 import a.{x, given, given Z}
 >>>
-import a.*
 import a.{y => z, given}
+import a.x
+import a.*
 import a.given
 import a.given Z
-import a.x
 <<< #3189 !original
 rewrite.imports.sort = original
 rewrite.imports.expand = false
@@ -1440,11 +1448,11 @@ import a.{x, y => z, given}
 import a.{*, given}
 import a.{x, given, given Z}
 >>>
-import a.*
 import a.{y => z, given}
+import a.x
+import a.*
 import a.given
 import a.given Z
-import a.x
 <<< #3189 !scalastyle
 rewrite.imports.sort = scalastyle
 rewrite.imports.expand = false
@@ -1687,8 +1695,6 @@ import a.{
   f,
   g
 } // a0
-import d.e.{a, b, d, f => g, g => _, _}
-import d.e.{f, g} // d0
 import h.{
   a,
   b,
@@ -1698,6 +1704,8 @@ import h.{
   k,
   l // h2
 } // h0
+import d.e.{a, b, f, g} // d0
+import d.e.{d, f => g, g => _, _}
 import x.{y, _}
 import z._
 <<< folding, sort ascii, no groups
@@ -1735,9 +1743,9 @@ package a
 
 // comment
 import a.{b, c, f, g}
+import h.{a, b, k, l}
 import d.e.{a, b, d, f => g, g => _, _}
 export d.e.{f, g}
-import h.{a, b, k, l}
 //package b
 export h.{f, g}
 import x.{y, _}
@@ -1909,8 +1917,8 @@ import c.universe.{Symbol => ReflectSymbol}
 import c.universe.{Symbol => ReflectSymbol}
 import c.universe._
 >>>
-import c.universe._
 import c.universe.{Symbol => ReflectSymbol}
+import c.universe._
 <<< dedup consistent names when folding, !removeRedundantSelectors
 rewrite.imports {
   sort = ascii
@@ -1924,8 +1932,8 @@ import c.universe.{Symbol => ReflectSymbol}
 import c.universe.{Symbol => ReflectSymbol}
 import c.universe._
 >>>
-import c.universe.{Position, _}
-import c.universe.{Symbol => ReflectSymbol}
+import c.universe.{Position, Symbol => ReflectSymbol}
+import c.universe._
 <<< fold with matching unimports and renames, removeRedundantSelectors
 rewrite.imports {
   sort = ascii
@@ -2041,8 +2049,8 @@ rewrite.imports {
 import ref.{a => b, _}
 import ref.c
 >>>
-import ref.c
 import ref.{a => b, _}
+import ref.c
 <<< sort relative imports (sortCatchallGroup=full)
 rewrite.imports {
   groups = [ ["z.*"], ["y.*"], ["x.*"] ]
@@ -2167,8 +2175,8 @@ import c.d
 import a.c
 >>>
 import a.b
-import a.c
 import c.d
+import a.c
 <<< removeRedundantSelectors, no groups, a reference between two names of another, unfold and sort
 rewrite.imports.selectors = unfold
 rewrite.imports.removeRedundantSelectors = true
@@ -2201,8 +2209,8 @@ import a.c
 import x.Y
 import a.b
 >>>
-import a.b
 import a.c
+import a.b
 import x.Y
 <<< no groups, a relative import below its parent, fold and sort
 rewrite.imports.selectors = fold
@@ -2213,9 +2221,9 @@ import child.{Z, A}
 import other.C
 import child.B
 >>>
+import parent.child
 import child.{A, B, Z}
 import other.C
-import parent.child
 <<< no groups, a relative import below its parent, unfold and sort
 rewrite.imports.selectors = unfold
 rewrite.imports.sort = ascii
@@ -2225,11 +2233,11 @@ import child.{Z, A}
 import other.C
 import child.B
 >>>
+import parent.child
 import child.A
-import child.B
 import child.Z
 import other.C
-import parent.child
+import child.B
 <<< no groups, a relative import below its parent, fold
 rewrite.imports.selectors = fold
 ===
@@ -2264,11 +2272,11 @@ import child.{Z, A}
 import other.C
 import child.B
 >>>
-import child.A
-import child.B
-import child.Z
-import other.C
 import parent.child
+import child.A
+import child.Z
+import child.B
+import other.C
 <<< removeRedundantSelectors, no groups, a relative import below its parent, unfold
 rewrite.imports.selectors = unfold
 rewrite.imports.removeRedundantSelectors = true
@@ -2292,9 +2300,9 @@ import child.{Z, A}
 import other.C
 import child.B
 >>>
+import parent.child
 import child.{A, B, Z}
 import other.C
-import parent.child
 <<< no groups, a relative import below its parent, newlines.source = unfold and sort
 newlines.source = unfold
 rewrite.imports.sort = ascii
@@ -2304,11 +2312,11 @@ import child.{Z, A}
 import other.C
 import child.B
 >>>
+import parent.child
 import child.A
-import child.B
 import child.Z
 import other.C
-import parent.child
+import child.B
 <<< no groups, two names of one reference, fold and sort
 rewrite.imports.selectors = fold
 rewrite.imports.sort = ascii
@@ -2324,8 +2332,8 @@ rewrite.imports.sort = ascii
 import a.c
 import a.b
 >>>
-import a.b
 import a.c
+import a.b
 <<< no groups, selectors of two references, fold, sort ascii
 rewrite.imports.selectors = fold
 rewrite.imports.sort = ascii
@@ -2333,8 +2341,8 @@ rewrite.imports.sort = ascii
 import p.{B, a, _, C, z}
 import c.{B, a, `x`}
 >>>
-import c.{B, `x`, a}
 import p.{B, C, a, z, _}
+import c.{B, `x`, a}
 <<< no groups, selectors of two references, fold, sort original
 rewrite.imports.selectors = fold
 rewrite.imports.sort = original
@@ -2342,8 +2350,8 @@ rewrite.imports.sort = original
 import p.{B, a, _, C, z}
 import c.{B, a, `x`}
 >>>
-import c.{`x`, a, B}
 import p.{a, z, B, C, _}
+import c.{`x`, a, B}
 <<< no groups, selectors of two references, fold, sort scalastyle
 rewrite.imports.selectors = fold
 rewrite.imports.sort = scalastyle
@@ -2351,8 +2359,8 @@ rewrite.imports.sort = scalastyle
 import p.{B, a, _, C, z}
 import c.{B, a, `x`}
 >>>
-import c.{`x`, a, B}
 import p.{a, z, B, C, _}
+import c.{`x`, a, B}
 <<< no groups, selectors of two references, unfold, sort ascii
 rewrite.imports.selectors = unfold
 rewrite.imports.sort = ascii
@@ -2360,14 +2368,14 @@ rewrite.imports.sort = ascii
 import p.{B, a, _, C, z}
 import c.{B, a, `x`}
 >>>
-import c.B
-import c.`x`
-import c.a
 import p.B
 import p.C
 import p._
 import p.a
 import p.z
+import c.B
+import c.`x`
+import c.a
 <<< no groups, selectors of two references, unfold, sort original
 rewrite.imports.selectors = unfold
 rewrite.imports.sort = original
@@ -2375,14 +2383,14 @@ rewrite.imports.sort = original
 import p.{B, a, _, C, z}
 import c.{B, a, `x`}
 >>>
-import c.`x`
-import c.a
-import c.B
 import p._
 import p.a
 import p.z
 import p.B
 import p.C
+import c.`x`
+import c.a
+import c.B
 <<< no groups, selectors of two references, unfold, sort scalastyle
 rewrite.imports.selectors = unfold
 rewrite.imports.sort = scalastyle
@@ -2390,14 +2398,14 @@ rewrite.imports.sort = scalastyle
 import p.{B, a, _, C, z}
 import c.{B, a, `x`}
 >>>
-import c.`x`
-import c.B
-import c.a
 import p._
 import p.B
 import p.C
 import p.a
 import p.z
+import c.`x`
+import c.B
+import c.a
 <<< removeRedundantSelectors, no groups, selectors of two references, unfold, sort ascii
 rewrite.imports.selectors = unfold
 rewrite.imports.removeRedundantSelectors = true
@@ -2406,10 +2414,10 @@ rewrite.imports.sort = ascii
 import p.{B, a, _, C, z}
 import c.{B, a, `x`}
 >>>
+import p._
 import c.B
 import c.`x`
 import c.a
-import p._
 <<< no groups, imports and exports of one reference, fold and sort
 rewrite.imports.selectors = fold
 rewrite.imports.sort = ascii
@@ -2420,9 +2428,9 @@ import a.X
 export c.C
 import c.D
 >>>
-import a.X
 import c.{A, D, Z}
 export c.{B, C, Y}
+import a.X
 <<< no groups, imports and exports of one reference, unfold and sort
 rewrite.imports.selectors = unfold
 rewrite.imports.sort = ascii
@@ -2433,32 +2441,32 @@ import a.X
 export c.C
 import c.D
 >>>
-import a.X
 import c.A
+import c.Z
 export c.B
+export c.Y
+import a.X
 export c.C
 import c.D
-export c.Y
-import c.Z
 <<< no groups, three importers in one statement, fold and sort
 rewrite.imports.selectors = fold
 rewrite.imports.sort = ascii
 ===
 import c.{Z, A}, a.{Y, X}, c.B
 >>>
-import a.{X, Y}
 import c.{A, B, Z}
+import a.{X, Y}
 <<< no groups, three importers in one statement, unfold and sort
 rewrite.imports.selectors = unfold
 rewrite.imports.sort = ascii
 ===
 import c.{Z, A}, a.{Y, X}, c.B
 >>>
+import c.A
+import c.Z
 import a.X
 import a.Y
-import c.A
 import c.B
-import c.Z
 <<< removeRedundantSelectors, no groups, three importers in one statement, unfold and sort
 rewrite.imports.selectors = unfold
 rewrite.imports.removeRedundantSelectors = true
@@ -2466,11 +2474,11 @@ rewrite.imports.sort = ascii
 ===
 import c.{Z, A}, a.{Y, X}, c.B
 >>>
+import c.A
+import c.Z
+import c.B
 import a.X
 import a.Y
-import c.A
-import c.B
-import c.Z
 <<< no groups, two repeated imports, fold and sort
 rewrite.imports.selectors = fold
 rewrite.imports.sort = ascii
@@ -2480,8 +2488,8 @@ import a.X
 import c.Z
 import a.X
 >>>
-import a.X
 import c.Z
+import a.X
 <<< no groups, two repeated imports, unfold and sort
 rewrite.imports.selectors = unfold
 rewrite.imports.sort = ascii
@@ -2491,8 +2499,8 @@ import a.X
 import c.Z
 import a.X
 >>>
-import a.X
 import c.Z
+import a.X
 <<< no groups, a repeated import below another reference, fold and sort
 rewrite.imports.selectors = fold
 rewrite.imports.sort = ascii
@@ -2513,9 +2521,9 @@ import util.Try
 import com.acme.Bar
 import com.acme.Foo
 >>>
-import com.acme.Bar
 import com.acme.Foo
 import util.Try
+import com.acme.Bar
 <<< removeRedundantSelectors, no groups, a repeated import below another reference, unfold and sort
 rewrite.imports.selectors = unfold
 rewrite.imports.removeRedundantSelectors = true
@@ -2526,8 +2534,8 @@ import util.Try
 import com.acme.Bar
 import com.acme.Foo
 >>>
-import com.acme.Bar
 import com.acme.Foo
+import com.acme.Bar
 import util.Try
 <<< removeRedundantSelectors, no groups, a repeated import below another reference, unfold
 rewrite.imports.selectors = unfold
@@ -2550,9 +2558,9 @@ import a.X
 import c.{B, given, *}
 import c.{C, given T}
 >>>
-import a.X
 import c.{A, B => D, C, given T}
 import c.{B, given, *}
+import a.X
 <<< no groups, a rename, a wildcard and givens of one reference, unfold and sort
 rewrite.imports.selectors = unfold
 rewrite.imports.sort = ascii
@@ -2562,14 +2570,14 @@ import a.X
 import c.{B, given, *}
 import c.{C, given T}
 >>>
+import c.A
+import c.{B => D}
 import a.X
 import c.*
-import c.A
 import c.B
-import c.C
 import c.given
+import c.C
 import c.given T
-import c.{B => D}
 <<< removeRedundantSelectors, no groups, a rename, a wildcard and givens of one reference, unfold and sort
 rewrite.imports.selectors = unfold
 rewrite.imports.removeRedundantSelectors = true
@@ -2580,10 +2588,10 @@ import a.X
 import c.{B, given, *}
 import c.{C, given T}
 >>>
-import a.X
+import c.{B => D}
 import c.*
 import c.given
-import c.{B => D}
+import a.X
 <<< no groups, a wildcard and a rename around a nested reference, fold and sort
 runner.dialect = scala213
 rewrite.imports.selectors = fold
@@ -2594,8 +2602,8 @@ import java.util.concurrent.Executor
 import java.util.{List => JList}
 >>>
 import java.util._
-import java.util.concurrent.Executor
 import java.util.{List => JList}
+import java.util.concurrent.Executor
 <<< no groups, a wildcard and a rename around a nested reference, unfold and sort
 runner.dialect = scala213
 rewrite.imports.selectors = unfold
@@ -2617,9 +2625,9 @@ import java.util.{List => JList}
 import java.util.concurrent.Executor
 import java.util._
 >>>
+import java.util.{List => JList}
 import java.util._
 import java.util.concurrent.Executor
-import java.util.{List => JList}
 <<< no groups, a rename and a wildcard around a nested reference, fold
 runner.dialect = scala213
 rewrite.imports.selectors = fold
@@ -2640,9 +2648,9 @@ import java.util.{List => JList}
 import java.util.concurrent.Executor
 import java.util._
 >>>
-import java.util._
-import java.util.concurrent.Executor
 import java.util.{List => JList}
+import java.util.concurrent.Executor
+import java.util._
 <<< no groups, a rename, then a wildcard, fold and sort
 runner.dialect = scala213
 rewrite.imports.selectors = fold
@@ -2651,8 +2659,8 @@ rewrite.imports.sort = ascii
 import java.util.{List => JList}
 import java.util._
 >>>
-import java.util._
 import java.util.{List => JList}
+import java.util._
 <<< no groups, nested packages, unfold and sort
 runner.dialect = scala213
 rewrite.imports.selectors = unfold
@@ -2676,8 +2684,8 @@ import cats.effect.IO
 import cats.syntax
 >>>
 import cats.effect
-import cats.effect.IO
 import cats.syntax
+import cats.effect.IO
 <<< removeRedundantSelectors, no groups, a relative import between its parent and a wildcard, fold and sort
 rewrite.imports.selectors = fold
 rewrite.imports.removeRedundantSelectors = true
@@ -2687,8 +2695,8 @@ import parent.child
 import child.X
 import parent.*
 >>>
-import child.X
 import parent.*
+import child.X
 <<< removeRedundantSelectors = some, no groups, a relative import between its parent and a wildcard, unfold and sort
 rewrite.imports.selectors = unfold
 rewrite.imports.removeRedundantSelectors = some
@@ -2698,9 +2706,9 @@ import parent.child
 import child.X
 import parent.*
 >>>
-import child.X
-import parent.*
 import parent.child
+import parent.*
+import child.X
 <<< removeRedundantSelectors = some, no groups, a relative import between its parent and a wildcard, unfold
 rewrite.imports.selectors = unfold
 rewrite.imports.removeRedundantSelectors = some
@@ -2721,9 +2729,9 @@ import parent.{a as b, *}
 import child.X
 import parent.*
 >>>
-import child.X
-import parent.*
 import parent.a as b
+import parent.*
+import child.X
 <<< removeRedundantSelectors, no groups, a relative import between a wildcard with a rename and a wildcard, unfold and sort
 rewrite.imports.selectors = unfold
 rewrite.imports.removeRedundantSelectors = true
@@ -2733,9 +2741,9 @@ import parent.{a as b, *}
 import child.X
 import parent.*
 >>>
-import child.X
-import parent.*
 import parent.a as b
+import parent.*
+import child.X
 <<< removeRedundantSelectors, no groups, a relative import between a wildcard with a rename and a wildcard, unfold
 rewrite.imports.selectors = unfold
 rewrite.imports.removeRedundantSelectors = true
@@ -2755,9 +2763,9 @@ import parent.{a as b, *}
 import child.X
 import parent.*
 >>>
-import child.X
-import parent.*
 import parent.a as b
+import parent.*
+import child.X
 <<< removeRedundantSelectors, no groups, a relative import between a wildcard and a given with a wildcard, unfold and sort
 runner.dialect = scala213source3
 rewrite.imports.selectors = unfold
@@ -2768,8 +2776,8 @@ import parent.*
 import child.X
 import parent.{given, *}
 >>>
-import child.X
 import parent.{given, *}
+import child.X
 <<< removeRedundantSelectors, no groups, a relative import between a wildcard and a given with a wildcard, unfold
 runner.dialect = scala213source3
 rewrite.imports.selectors = unfold
@@ -2790,8 +2798,8 @@ import parent.given T
 import child.X
 import parent.given
 >>>
-import child.X
 import parent.given
+import child.X
 <<< removeRedundantSelectors, no groups, a relative import between a given T and a plain given, unfold
 rewrite.imports.selectors = unfold
 rewrite.imports.removeRedundantSelectors = true
@@ -2811,8 +2819,8 @@ import parent.child as c
 import c.X
 import parent.{child as c, *}
 >>>
-import c.X
 import parent.{child as c, *}
+import c.X
 <<< removeRedundantSelectors, no groups, a relative import between a rename and the rename with a wildcard, unfold
 rewrite.imports.selectors = unfold
 rewrite.imports.removeRedundantSelectors = true
@@ -2832,9 +2840,9 @@ import parent.{a as b, *}
 import child.X
 import parent.{d as e, *}
 >>>
-import child.X
 import parent.{a as b, *}
 import parent.{d as e, *}
+import child.X
 <<< removeRedundantSelectors, no groups, a relative import between two wildcards with renames, unfold
 rewrite.imports.selectors = unfold
 rewrite.imports.removeRedundantSelectors = true
@@ -4222,26 +4230,26 @@ import b.{c => d, _}
 import e.{c => d, _}
 import f.{c => d, _}
 import g._
-import h._
 import h.{c => d}
+import h._
 import i._
 import i.{c => d}
-import j._
 import j.{c => d}
+import j._
 import k._
 import m.{given, _}
 import n._
 import n.{c => d, given}
 import p.{c => d, given, _}
-import r._
 import r.{b => _, given}
-import s._
+import r._
 import s.{c => d}
+import s._
 import t.{b => x, _}
 import u.given
 import v.{given, _}
-import w.{c => d}
 import w.{given, _}
+import w.{c => d}
 <<< removeRedundantSelectors, covering wildcards, fold, sort original
 runner.dialect = scala3
 rewrite.imports {
@@ -4293,26 +4301,26 @@ import b.{c => d, _}
 import e.{c => d, _}
 import f.{c => d, _}
 import g._
-import h._
 import h.{c => d}
+import h._
 import i._
 import i.{c => d}
-import j._
 import j.{c => d}
+import j._
 import k._
 import m.{given, _}
 import n._
 import n.{c => d, given}
 import p.{c => d, given, _}
-import r._
 import r.{b => _, given}
-import s._
+import r._
 import s.{c => d}
+import s._
 import t.{b => x, _}
 import u.given
 import v.{given, _}
-import w.{c => d}
 import w.{given, _}
+import w.{c => d}
 <<< removeRedundantSelectors, covering wildcards, fold, sort scalastyle
 runner.dialect = scala3
 rewrite.imports {
@@ -4364,26 +4372,26 @@ import b.{c => d, _}
 import e.{c => d, _}
 import f.{c => d, _}
 import g._
-import h._
 import h.{c => d}
+import h._
 import i._
 import i.{c => d}
-import j._
 import j.{c => d}
+import j._
 import k._
 import m.{given, _}
 import n._
 import n.{c => d, given}
 import p.{c => d, given, _}
-import r._
 import r.{b => _, given}
-import s._
+import r._
 import s.{c => d}
+import s._
 import t.{b => x, _}
 import u.given
 import v.{given, _}
-import w.{c => d}
 import w.{given, _}
+import w.{c => d}
 <<< removeRedundantSelectors, covering wildcards, fold, sort ascii, groups, sortCatchallGroup none
 runner.dialect = scala3
 rewrite.imports {
@@ -4864,23 +4872,23 @@ import b.{c => d, _}
 import e.{c => d, _}
 import f.{c => d, _}
 import g._
-import h._
 import h.{c => d}
+import h._
 import i._
 import i.{c => d}
-import j._
 import j.{c => d}
+import j._
 import k._
 import m._
 import m.given
 import n._
 import n.{c => d, given}
-import p.given
 import p.{c => d, _}
-import r._
+import p.given
 import r.{b => _, given}
-import s._
+import r._
 import s.{c => d}
+import s._
 import t.{b => x, _}
 import u.given
 import v._
@@ -4939,12 +4947,12 @@ import b.{c => d, _}
 import e.{c => d, _}
 import f.{c => d, _}
 import g._
-import h._
 import h.{c => d}
+import h._
 import i._
 import i.{c => d}
-import j._
 import j.{c => d}
+import j._
 import k._
 import m._
 import m.given
@@ -4952,17 +4960,17 @@ import n._
 import n.{c => d, given}
 import p.{c => d, _}
 import p.given
-import r._
 import r.{b => _, given}
-import s._
+import r._
 import s.{c => d}
+import s._
 import t.{b => x, _}
 import u.given
 import v._
 import v.given
 import w._
-import w.{c => d}
 import w.given
+import w.{c => d}
 <<< removeRedundantSelectors, covering wildcards, unfold, sort scalastyle
 runner.dialect = scala3
 rewrite.imports {
@@ -5014,12 +5022,12 @@ import b.{c => d, _}
 import e.{c => d, _}
 import f.{c => d, _}
 import g._
-import h._
 import h.{c => d}
+import h._
 import i._
 import i.{c => d}
-import j._
 import j.{c => d}
+import j._
 import k._
 import m._
 import m.given
@@ -5027,17 +5035,17 @@ import n._
 import n.{c => d, given}
 import p.{c => d, _}
 import p.given
-import r._
 import r.{b => _, given}
-import s._
+import r._
 import s.{c => d}
+import s._
 import t.{b => x, _}
 import u.given
 import v._
 import v.given
 import w._
-import w.{c => d}
 import w.given
+import w.{c => d}
 <<< removeRedundantSelectors, covering wildcards, unfold, sort ascii, groups, sortCatchallGroup none
 runner.dialect = scala3
 rewrite.imports {
@@ -5529,26 +5537,26 @@ import b.{c => d, _}
 import e.{c => d, _}
 import f.{c => d, _}
 import g._
-import h._
 import h.{c => d}
+import h._
 import i._
 import i.{c => d}
-import j._
 import j.{c => d}
+import j._
 import k._
 import m.{given, _}
 import n._
 import n.{c => d, given, _}
 import p.{c => d, given, _}
-import r._
 import r.{b => _, given, _}
-import s._
+import r._
 import s.{c => d}
+import s._
 import t.{b => x, _}
 import u.given
 import v.{given, _}
-import w.{c => d}
 import w.{given, _}
+import w.{c => d}
 <<< removeRedundantSelectors, covering wildcards, fold, sort ascii, scala212source3
 runner.dialect = scala212source3
 rewrite.imports {
@@ -5600,26 +5608,26 @@ import b.{c => d, _}
 import e.{c => d, _}
 import f.{c => d, _}
 import g._
-import h._
 import h.{c => d}
+import h._
 import i._
 import i.{c => d}
-import j._
 import j.{c => d}
+import j._
 import k._
 import m.{given, _}
 import n._
 import n.{c => d, given, _}
 import p.{c => d, given, _}
-import r._
 import r.{b => _, given, _}
-import s._
+import r._
 import s.{c => d}
+import s._
 import t.{b => x, _}
 import u.given
 import v.{given, _}
-import w.{c => d}
 import w.{given, _}
+import w.{c => d}
 <<< removeRedundantSelectors, covering wildcards, unfold, sort ascii, scala213source3
 runner.dialect = scala213source3
 rewrite.imports {
@@ -5671,26 +5679,26 @@ import b.{c => d, _}
 import e.{c => d, _}
 import f.{c => d, _}
 import g._
-import h._
 import h.{c => d}
+import h._
 import i._
 import i.{c => d}
-import j._
 import j.{c => d}
+import j._
 import k._
 import m.{given, _}
 import n._
 import n.{c => d, given, _}
 import p.{c => d, given, _}
-import r._
 import r.{b => _, given, _}
-import s._
+import r._
 import s.{c => d}
+import s._
 import t.{b => x, _}
 import u.given
 import v.{given, _}
-import w.{c => d}
 import w.{given, _}
+import w.{c => d}
 <<< removeRedundantSelectors, covering wildcards, unfold, sort ascii, scala212source3
 runner.dialect = scala212source3
 rewrite.imports {
@@ -5742,26 +5750,26 @@ import b.{c => d, _}
 import e.{c => d, _}
 import f.{c => d, _}
 import g._
-import h._
 import h.{c => d}
+import h._
 import i._
 import i.{c => d}
-import j._
 import j.{c => d}
+import j._
 import k._
 import m.{given, _}
 import n._
 import n.{c => d, given, _}
 import p.{c => d, given, _}
-import r._
 import r.{b => _, given, _}
-import s._
+import r._
 import s.{c => d}
+import s._
 import t.{b => x, _}
 import u.given
 import v.{given, _}
-import w.{c => d}
 import w.{given, _}
+import w.{c => d}
 <<< removeRedundantSelectors, repeated statements, groups, scala3
 runner.dialect = scala3
 rewrite.imports {
@@ -7268,39 +7276,39 @@ import w.{c => d}
 import w._
 import w.{c => d}
 >>>
+import b.{c => d, _}
+import k.{b => _, _}
+import o.{b => _, given}
+import q.{c => d, given, _}
+import y.{b => _, given, _}
+import z.{b => _, given, _}
+import z.{c => d}
+import e.{b, c}
+import f.{b, c, x}
+import h.{b => _, given, _}
 import a._
 import a.{k => l}
-import b.{c => d, _}
 import c.{k => l, given}
 import d.{given, _}
 import d.{k => l}
-import e.{b, c}
-import f.{b, c, x}
 import g.{b, k, given}
-import h.{b => _, given, _}
-import k.{b => _, _}
 import ka.{c => d, k}
 import l.{c => d, _}
 import l.{k => l}
 import m.{b => _, _}
 import m.{k => l}
 import n.{b => _, k, given}
-import o.{b => _, given}
 import p.{c => d, given}
-import q.{c => d, given, _}
 import r.{c => d, e => f}
 import s.{c => d, k, given}
 import t.{c => d, given, _}
 import t.{k => l}
-import u._
 import u.{c => d}
+import u._
 import v._
 import v.{c => d}
-import w._
 import w.{c => d}
-import y.{b => _, given, _}
-import z.{b => _, given, _}
-import z.{c => d}
+import w._
 <<< removeRedundantSelectors, repeated statements, fold, sort original
 runner.dialect = scala3
 rewrite.imports {
@@ -7373,39 +7381,39 @@ import w.{c => d}
 import w._
 import w.{c => d}
 >>>
+import b.{c => d, _}
+import k.{b => _, _}
+import o.{b => _, given}
+import q.{c => d, given, _}
+import y.{b => _, given, _}
+import z.{b => _, given, _}
+import z.{c => d}
+import e.{b, c}
+import f.{b, c, x}
+import h.{b => _, given, _}
 import a._
 import a.{k => l}
-import b.{c => d, _}
 import c.{k => l, given}
 import d.{given, _}
 import d.{k => l}
-import e.{b, c}
-import f.{b, c, x}
 import g.{b, k, given}
-import h.{b => _, given, _}
-import k.{b => _, _}
 import ka.{c => d, k}
 import l.{c => d, _}
 import l.{k => l}
 import m.{b => _, _}
 import m.{k => l}
 import n.{b => _, k, given}
-import o.{b => _, given}
 import p.{c => d, given}
-import q.{c => d, given, _}
 import r.{c => d, e => f}
 import s.{c => d, k, given}
 import t.{c => d, given, _}
 import t.{k => l}
-import u._
 import u.{c => d}
+import u._
 import v._
 import v.{c => d}
-import w._
 import w.{c => d}
-import y.{b => _, given, _}
-import z.{b => _, given, _}
-import z.{c => d}
+import w._
 <<< removeRedundantSelectors, repeated statements, fold, sort scalastyle
 runner.dialect = scala3
 rewrite.imports {
@@ -7478,39 +7486,39 @@ import w.{c => d}
 import w._
 import w.{c => d}
 >>>
+import b.{c => d, _}
+import k.{b => _, _}
+import o.{b => _, given}
+import q.{c => d, given, _}
+import y.{b => _, given, _}
+import z.{b => _, given, _}
+import z.{c => d}
+import e.{b, c}
+import f.{b, c, x}
+import h.{b => _, given, _}
 import a._
 import a.{k => l}
-import b.{c => d, _}
 import c.{k => l, given}
 import d.{given, _}
 import d.{k => l}
-import e.{b, c}
-import f.{b, c, x}
 import g.{b, k, given}
-import h.{b => _, given, _}
-import k.{b => _, _}
 import ka.{c => d, k}
 import l.{c => d, _}
 import l.{k => l}
 import m.{b => _, _}
 import m.{k => l}
 import n.{b => _, k, given}
-import o.{b => _, given}
 import p.{c => d, given}
-import q.{c => d, given, _}
 import r.{c => d, e => f}
 import s.{c => d, k, given}
 import t.{c => d, given, _}
 import t.{k => l}
-import u._
 import u.{c => d}
+import u._
 import v._
 import v.{c => d}
-import w._
 import w.{c => d}
-import y.{b => _, given, _}
-import z.{b => _, given, _}
-import z.{c => d}
+import w._
 <<< removeRedundantSelectors, repeated statements, fold, sort ascii, groups, sortCatchallGroup none
 runner.dialect = scala3
 rewrite.imports {
@@ -8260,50 +8268,50 @@ import w.{c => d}
 import w._
 import w.{c => d}
 >>>
+import b.{c => d, _}
+import k.{b => _, _}
+import o.{b => _, given}
+import q.{c => d, given, _}
+import y.{b => _, given, _}
+import z.{b => _, given, _}
+import z.{c => d}
+import e.b
+import e.c
+import f.b
+import f.x
+import f.c
+import h.{b => _, given, _}
 import a._
 import a.{k => l}
-import b.{c => d, _}
 import c.given
 import c.{k => l}
 import d._
 import d.given
 import d.{k => l}
-import e.b
-import e.c
-import f.b
-import f.c
-import f.x
 import g.b
 import g.given
 import g.k
-import h.{b => _, given, _}
-import k.{b => _, _}
-import ka.k
 import ka.{c => d}
+import ka.k
 import l.{c => d, _}
 import l.{k => l}
 import m.{b => _, _}
 import m.{k => l}
-import n.k
 import n.{b => _, given}
-import o.{b => _, given}
+import n.k
 import p.{c => d, given}
-import q.{c => d, given, _}
 import r.{c => d}
 import r.{e => f}
-import s.k
 import s.{c => d, given}
+import s.k
 import t.{c => d, given, _}
 import t.{k => l}
-import u._
 import u.{c => d}
+import u._
 import v._
 import v.{c => d}
-import w._
 import w.{c => d}
-import y.{b => _, given, _}
-import z.{b => _, given, _}
-import z.{c => d}
+import w._
 <<< removeRedundantSelectors, repeated statements, unfold, sort original
 runner.dialect = scala3
 rewrite.imports {
@@ -8376,24 +8384,29 @@ import w.{c => d}
 import w._
 import w.{c => d}
 >>>
-import a._
-import a.{k => l}
 import b.{c => d, _}
-import c.{k => l}
-import c.given
-import d._
-import d.{k => l}
-import d.given
+import k.{b => _, _}
+import o.{b => _, given}
+import q.{c => d, given, _}
+import y.{b => _, given, _}
+import z.{b => _, given, _}
+import z.{c => d}
 import e.b
 import e.c
 import f.b
-import f.c
 import f.x
+import f.c
+import h.{b => _, given, _}
+import a._
+import a.{k => l}
+import c.given
+import c.{k => l}
+import d._
+import d.given
+import d.{k => l}
 import g.b
 import g.given
 import g.k
-import h.{b => _, given, _}
-import k.{b => _, _}
 import ka.{c => d}
 import ka.k
 import l.{c => d, _}
@@ -8402,24 +8415,19 @@ import m.{b => _, _}
 import m.{k => l}
 import n.{b => _, given}
 import n.k
-import o.{b => _, given}
 import p.{c => d, given}
-import q.{c => d, given, _}
 import r.{c => d}
 import r.{e => f}
 import s.{c => d, given}
 import s.k
 import t.{c => d, given, _}
 import t.{k => l}
-import u._
 import u.{c => d}
+import u._
 import v._
 import v.{c => d}
-import w._
 import w.{c => d}
-import y.{b => _, given, _}
-import z.{b => _, given, _}
-import z.{c => d}
+import w._
 <<< removeRedundantSelectors, repeated statements, unfold, sort scalastyle
 runner.dialect = scala3
 rewrite.imports {
@@ -8492,24 +8500,29 @@ import w.{c => d}
 import w._
 import w.{c => d}
 >>>
-import a._
-import a.{k => l}
 import b.{c => d, _}
-import c.{k => l}
-import c.given
-import d._
-import d.{k => l}
-import d.given
+import k.{b => _, _}
+import o.{b => _, given}
+import q.{c => d, given, _}
+import y.{b => _, given, _}
+import z.{b => _, given, _}
+import z.{c => d}
 import e.b
 import e.c
 import f.b
-import f.c
 import f.x
+import f.c
+import h.{b => _, given, _}
+import a._
+import a.{k => l}
+import c.given
+import c.{k => l}
+import d._
+import d.given
+import d.{k => l}
 import g.b
 import g.given
 import g.k
-import h.{b => _, given, _}
-import k.{b => _, _}
 import ka.{c => d}
 import ka.k
 import l.{c => d, _}
@@ -8518,24 +8531,19 @@ import m.{b => _, _}
 import m.{k => l}
 import n.{b => _, given}
 import n.k
-import o.{b => _, given}
 import p.{c => d, given}
-import q.{c => d, given, _}
 import r.{c => d}
 import r.{e => f}
 import s.{c => d, given}
 import s.k
 import t.{c => d, given, _}
 import t.{k => l}
-import u._
 import u.{c => d}
+import u._
 import v._
 import v.{c => d}
-import w._
 import w.{c => d}
-import y.{b => _, given, _}
-import z.{b => _, given, _}
-import z.{c => d}
+import w._
 <<< removeRedundantSelectors, repeated statements, unfold, sort ascii, groups, sortCatchallGroup none
 runner.dialect = scala3
 rewrite.imports {
@@ -9291,39 +9299,39 @@ import w.{c => d}
 import w._
 import w.{c => d}
 >>>
+import b.{c => d, _}
+import k.{b => _, _}
+import o.given
+import q.{c => d, given, _}
+import y.{b => _, given, _}
+import z.{b => _, given, _}
+import z.{c => d}
+import e.{b, c}
+import f.{b, c, x}
+import h.{b => _, given, _}
 import a._
 import a.{k => l}
-import b.{c => d, _}
 import c.{given, k => l}
 import d.{given, _}
 import d.{k => l}
-import e.{b, c}
-import f.{b, c, x}
 import g.{b, given, k}
-import h.{b => _, given, _}
-import k.{b => _, _}
 import ka.{c => d, k}
 import l.{c => d, _}
 import l.{k => l}
 import m.{b => _, _}
 import m.{k => l}
 import n.{given, k}
-import o.given
 import p.{c => d, given}
-import q.{c => d, given, _}
 import r.{c => d, e => f}
 import s.{c => d, given, k}
 import t.{c => d, given, _}
 import t.{k => l}
-import u._
 import u.{c => d}
+import u._
 import v._
 import v.{c => d}
-import w._
 import w.{c => d}
-import y.{b => _, given, _}
-import z.{b => _, given, _}
-import z.{c => d}
+import w._
 <<< removeRedundantSelectors, repeated statements, fold, sort ascii, scala212source3
 runner.dialect = scala212source3
 rewrite.imports {
@@ -9396,39 +9404,39 @@ import w.{c => d}
 import w._
 import w.{c => d}
 >>>
+import b.{c => d, _}
+import k.{b => _, _}
+import o.given
+import q.{c => d, given, _}
+import y.{b => _, given, _}
+import z.{b => _, given, _}
+import z.{c => d}
+import e.{b, c}
+import f.{b, c, x}
+import h.{b => _, given, _}
 import a._
 import a.{k => l}
-import b.{c => d, _}
 import c.{given, k => l}
 import d.{given, _}
 import d.{k => l}
-import e.{b, c}
-import f.{b, c, x}
 import g.{b, given, k}
-import h.{b => _, given, _}
-import k.{b => _, _}
 import ka.{c => d, k}
 import l.{c => d, _}
 import l.{k => l}
 import m.{b => _, _}
 import m.{k => l}
 import n.{given, k}
-import o.given
 import p.{c => d, given}
-import q.{c => d, given, _}
 import r.{c => d, e => f}
 import s.{c => d, given, k}
 import t.{c => d, given, _}
 import t.{k => l}
-import u._
 import u.{c => d}
+import u._
 import v._
 import v.{c => d}
-import w._
 import w.{c => d}
-import y.{b => _, given, _}
-import z.{b => _, given, _}
-import z.{c => d}
+import w._
 <<< removeRedundantSelectors, repeated statements, unfold, sort ascii, scala213source3
 runner.dialect = scala213source3
 rewrite.imports {
@@ -9501,51 +9509,51 @@ import w.{c => d}
 import w._
 import w.{c => d}
 >>>
+import b.{c => d, _}
+import k.{b => _, _}
+import o.given
+import q.{c => d, given, _}
+import y.{b => _, given, _}
+import z.{b => _, given, _}
+import z.{c => d}
+import e.b
+import e.c
+import f.b
+import f.x
+import f.c
+import h.{b => _, given, _}
 import a._
 import a.{k => l}
-import b.{c => d, _}
 import c.given
 import c.{k => l}
 import d.{given, _}
 import d.{k => l}
-import e.b
-import e.c
-import f.b
-import f.c
-import f.x
 import g.b
 import g.given
 import g.k
-import h.{b => _, given, _}
-import k.{b => _, _}
-import ka.k
 import ka.{c => d}
+import ka.k
 import l.{c => d, _}
 import l.{k => l}
 import m.{b => _, _}
 import m.{k => l}
 import n.given
 import n.k
-import o.given
 import p.given
 import p.{c => d}
-import q.{c => d, given, _}
 import r.{c => d}
 import r.{e => f}
 import s.given
-import s.k
 import s.{c => d}
+import s.k
 import t.{c => d, given, _}
 import t.{k => l}
-import u._
 import u.{c => d}
+import u._
 import v._
 import v.{c => d}
-import w._
 import w.{c => d}
-import y.{b => _, given, _}
-import z.{b => _, given, _}
-import z.{c => d}
+import w._
 <<< removeRedundantSelectors, repeated statements, unfold, sort ascii, scala212source3
 runner.dialect = scala212source3
 rewrite.imports {
@@ -9618,51 +9626,51 @@ import w.{c => d}
 import w._
 import w.{c => d}
 >>>
+import b.{c => d, _}
+import k.{b => _, _}
+import o.given
+import q.{c => d, given, _}
+import y.{b => _, given, _}
+import z.{b => _, given, _}
+import z.{c => d}
+import e.b
+import e.c
+import f.b
+import f.x
+import f.c
+import h.{b => _, given, _}
 import a._
 import a.{k => l}
-import b.{c => d, _}
 import c.given
 import c.{k => l}
 import d.{given, _}
 import d.{k => l}
-import e.b
-import e.c
-import f.b
-import f.c
-import f.x
 import g.b
 import g.given
 import g.k
-import h.{b => _, given, _}
-import k.{b => _, _}
-import ka.k
 import ka.{c => d}
+import ka.k
 import l.{c => d, _}
 import l.{k => l}
 import m.{b => _, _}
 import m.{k => l}
 import n.given
 import n.k
-import o.given
 import p.given
 import p.{c => d}
-import q.{c => d, given, _}
 import r.{c => d}
 import r.{e => f}
 import s.given
-import s.k
 import s.{c => d}
+import s.k
 import t.{c => d, given, _}
 import t.{k => l}
-import u._
 import u.{c => d}
+import u._
 import v._
 import v.{c => d}
-import w._
 import w.{c => d}
-import y.{b => _, given, _}
-import z.{b => _, given, _}
-import z.{c => d}
+import w._
 <<< removeRedundantSelectors, repeated given T, groups, scala3
 runner.dialect = scala3
 rewrite.imports {
@@ -10087,8 +10095,8 @@ import m.given T
 import p.{c => d}
 import p.given T
 import s._
-import s.{k => l}
 import s.given T
+import s.{k => l}
 <<< removeRedundantSelectors, repeated given T, unfold, sort scalastyle
 runner.dialect = scala3
 rewrite.imports {
@@ -10116,8 +10124,8 @@ import m.given T
 import p.{c => d}
 import p.given T
 import s._
-import s.{k => l}
 import s.given T
+import s.{k => l}
 <<< removeRedundantSelectors, repeated given T, unfold, sort ascii, groups, sortCatchallGroup none
 runner.dialect = scala3
 rewrite.imports {
@@ -11069,28 +11077,28 @@ import na.{x, c => y}
 import nb.{x, b => _, given}
 import nb.{x, c => _, given}
 >>>
-import ga.given
+import z.{b => _, given, _}
+import z.{c => d}
 import ga.{b => _, _}
+import ga.given
 import gb.given
 import gb.{b => _, _}
-import gc._
 import gc.{y => z, given}
+import gc._
 import gd.{c => d, x, given}
-import ge.{b => _, _}
 import ge.{b => _, given}
+import ge.{b => _, _}
 import gf.given
 import gg.{b => _, given}
-import na.{c => y}
-import na.{c, x}
-import nb.{x, given}
 import ra.{c => d, x, given}
 import rb.{c => d, x}
 import rc.{c => d, x}
 import rd.{b => _, c => d, given}
-import re.given
 import re.{c => d, x => _, _}
-import z.{b => _, given, _}
-import z.{c => d}
+import re.given
+import na.{c, x}
+import na.{c => y}
+import nb.{x, given}
 <<< removeRedundantSelectors, repeated importees, fold, sort original
 runner.dialect = scala3
 rewrite.imports {
@@ -11130,28 +11138,28 @@ import na.{x, c => y}
 import nb.{x, b => _, given}
 import nb.{x, c => _, given}
 >>>
+import z.{b => _, given, _}
+import z.{c => d}
 import ga.{b => _, _}
 import ga.given
-import gb.{b => _, _}
 import gb.given
-import gc._
+import gb.{b => _, _}
 import gc.{y => z, given}
+import gc._
 import gd.{c => d, x, given}
-import ge.{b => _, _}
 import ge.{b => _, given}
+import ge.{b => _, _}
 import gf.given
 import gg.{b => _, given}
-import na.{c => y}
-import na.{c, x}
-import nb.{x, given}
 import ra.{c => d, x, given}
 import rb.{c => d, x}
 import rc.{c => d, x}
 import rd.{b => _, c => d, given}
 import re.{c => d, x => _, _}
 import re.given
-import z.{b => _, given, _}
-import z.{c => d}
+import na.{c, x}
+import na.{c => y}
+import nb.{x, given}
 <<< removeRedundantSelectors, repeated importees, fold, sort scalastyle
 runner.dialect = scala3
 rewrite.imports {
@@ -11191,28 +11199,28 @@ import na.{x, c => y}
 import nb.{x, b => _, given}
 import nb.{x, c => _, given}
 >>>
+import z.{b => _, given, _}
+import z.{c => d}
 import ga.{b => _, _}
 import ga.given
-import gb.{b => _, _}
 import gb.given
-import gc._
+import gb.{b => _, _}
 import gc.{y => z, given}
+import gc._
 import gd.{c => d, x, given}
-import ge.{b => _, _}
 import ge.{b => _, given}
+import ge.{b => _, _}
 import gf.given
 import gg.{b => _, given}
-import na.{c => y}
-import na.{c, x}
-import nb.{x, given}
 import ra.{c => d, x, given}
 import rb.{c => d, x}
 import rc.{c => d, x}
 import rd.{b => _, c => d, given}
 import re.{c => d, x => _, _}
 import re.given
-import z.{b => _, given, _}
-import z.{c => d}
+import na.{c, x}
+import na.{c => y}
+import nb.{x, given}
 <<< removeRedundantSelectors, repeated importees, fold, sort ascii, groups, sortCatchallGroup none
 runner.dialect = scala3
 rewrite.imports {
@@ -11639,34 +11647,34 @@ import na.{x, c => y}
 import nb.{x, b => _, given}
 import nb.{x, c => _, given}
 >>>
-import ga.given
+import z.{b => _, given, _}
+import z.{c => d}
 import ga.{b => _, _}
+import ga.given
 import gb.given
 import gb.{b => _, _}
-import gc._
 import gc.{y => z, given}
-import gd.x
+import gc._
 import gd.{c => d, given}
-import ge.{b => _, _}
+import gd.x
 import ge.{b => _, given}
+import ge.{b => _, _}
 import gf.given
 import gg.{b => _, given}
+import ra.{c => d, given}
+import ra.x
+import rb.x
+import rb.{c => d}
+import rc.{c => d}
+import rc.x
+import rd.{b => _, c => d, given}
+import re.{c => d, x => _, _}
+import re.given
 import na.c
 import na.x
 import na.{c => y}
 import nb.given
 import nb.x
-import ra.x
-import ra.{c => d, given}
-import rb.x
-import rb.{c => d}
-import rc.x
-import rc.{c => d}
-import rd.{b => _, c => d, given}
-import re.given
-import re.{c => d, x => _, _}
-import z.{b => _, given, _}
-import z.{c => d}
 <<< removeRedundantSelectors, repeated importees, unfold, sort original
 runner.dialect = scala3
 rewrite.imports {
@@ -11706,23 +11714,20 @@ import na.{x, c => y}
 import nb.{x, b => _, given}
 import nb.{x, c => _, given}
 >>>
+import z.{b => _, given, _}
+import z.{c => d}
 import ga.{b => _, _}
 import ga.given
-import gb.{b => _, _}
 import gb.given
-import gc._
+import gb.{b => _, _}
 import gc.{y => z, given}
+import gc._
 import gd.{c => d, given}
 import gd.x
-import ge.{b => _, _}
 import ge.{b => _, given}
+import ge.{b => _, _}
 import gf.given
 import gg.{b => _, given}
-import na.{c => y}
-import na.c
-import na.x
-import nb.given
-import nb.x
 import ra.{c => d, given}
 import ra.x
 import rb.{c => d}
@@ -11732,8 +11737,11 @@ import rc.x
 import rd.{b => _, c => d, given}
 import re.{c => d, x => _, _}
 import re.given
-import z.{b => _, given, _}
-import z.{c => d}
+import na.c
+import na.x
+import na.{c => y}
+import nb.given
+import nb.x
 <<< removeRedundantSelectors, repeated importees, unfold, sort scalastyle
 runner.dialect = scala3
 rewrite.imports {
@@ -11773,23 +11781,20 @@ import na.{x, c => y}
 import nb.{x, b => _, given}
 import nb.{x, c => _, given}
 >>>
+import z.{b => _, given, _}
+import z.{c => d}
 import ga.{b => _, _}
 import ga.given
-import gb.{b => _, _}
 import gb.given
-import gc._
+import gb.{b => _, _}
 import gc.{y => z, given}
+import gc._
 import gd.{c => d, given}
 import gd.x
-import ge.{b => _, _}
 import ge.{b => _, given}
+import ge.{b => _, _}
 import gf.given
 import gg.{b => _, given}
-import na.{c => y}
-import na.c
-import na.x
-import nb.given
-import nb.x
 import ra.{c => d, given}
 import ra.x
 import rb.{c => d}
@@ -11799,8 +11804,11 @@ import rc.x
 import rd.{b => _, c => d, given}
 import re.{c => d, x => _, _}
 import re.given
-import z.{b => _, given, _}
-import z.{c => d}
+import na.c
+import na.x
+import na.{c => y}
+import nb.given
+import nb.x
 <<< removeRedundantSelectors, repeated importees, unfold, sort ascii, groups, sortCatchallGroup none
 runner.dialect = scala3
 rewrite.imports {
@@ -12224,24 +12232,24 @@ import na.{x, c => y}
 import nb.{x, b => _, given}
 import nb.{x, c => _, given}
 >>>
+import z.{b => _, given, _}
+import z.{c => d}
 import ga.{b => _, given, _}
 import gb.{b => _, given, _}
-import gc.{given, _}
 import gc.{y => z}
+import gc.{given, _}
 import gd.{c => d, given, x}
 import ge.{b => _, given, _}
 import gf.given
 import gg.given
-import na.{c => y}
-import na.{c, x}
-import nb.{given, x}
 import ra.{c => d, given, x}
 import rb.{c => d, x}
 import rc.{c => d, x}
 import rd.{c => d, given}
 import re.{c => d, x => _, _}
-import z.{b => _, given, _}
-import z.{c => d}
+import na.{c, x}
+import na.{c => y}
+import nb.{given, x}
 <<< removeRedundantSelectors, repeated importees, fold, sort ascii, scala212source3
 runner.dialect = scala212source3
 rewrite.imports {
@@ -12281,24 +12289,24 @@ import na.{x, c => y}
 import nb.{x, b => _, given}
 import nb.{x, c => _, given}
 >>>
+import z.{b => _, given, _}
+import z.{c => d}
 import ga.{b => _, given, _}
 import gb.{b => _, given, _}
-import gc.{given, _}
 import gc.{y => z}
+import gc.{given, _}
 import gd.{c => d, given, x}
 import ge.{b => _, given, _}
 import gf.given
 import gg.given
-import na.{c => y}
-import na.{c, x}
-import nb.{given, x}
 import ra.{c => d, given, x}
 import rb.{c => d, x}
 import rc.{c => d, x}
 import rd.{c => d, given}
 import re.{c => d, x => _, _}
-import z.{b => _, given, _}
-import z.{c => d}
+import na.{c, x}
+import na.{c => y}
+import nb.{given, x}
 <<< removeRedundantSelectors, repeated importees, unfold, sort ascii, scala213source3
 runner.dialect = scala213source3
 rewrite.imports {
@@ -12338,33 +12346,33 @@ import na.{x, c => y}
 import nb.{x, b => _, given}
 import nb.{x, c => _, given}
 >>>
+import z.{b => _, given, _}
+import z.{c => d}
 import ga.{b => _, given, _}
 import gb.{b => _, given, _}
-import gc.{given, _}
 import gc.{y => z}
+import gc.{given, _}
 import gd.given
-import gd.x
 import gd.{c => d}
+import gd.x
 import ge.{b => _, given, _}
 import gf.given
 import gg.given
+import ra.given
+import ra.{c => d}
+import ra.x
+import rb.x
+import rb.{c => d}
+import rc.{c => d}
+import rc.x
+import rd.given
+import rd.{c => d}
+import re.{c => d, x => _, _}
 import na.c
 import na.x
 import na.{c => y}
 import nb.given
 import nb.x
-import ra.given
-import ra.x
-import ra.{c => d}
-import rb.x
-import rb.{c => d}
-import rc.x
-import rc.{c => d}
-import rd.given
-import rd.{c => d}
-import re.{c => d, x => _, _}
-import z.{b => _, given, _}
-import z.{c => d}
 <<< removeRedundantSelectors, repeated importees, unfold, sort ascii, scala212source3
 runner.dialect = scala212source3
 rewrite.imports {
@@ -12404,33 +12412,33 @@ import na.{x, c => y}
 import nb.{x, b => _, given}
 import nb.{x, c => _, given}
 >>>
+import z.{b => _, given, _}
+import z.{c => d}
 import ga.{b => _, given, _}
 import gb.{b => _, given, _}
-import gc.{given, _}
 import gc.{y => z}
+import gc.{given, _}
 import gd.given
-import gd.x
 import gd.{c => d}
+import gd.x
 import ge.{b => _, given, _}
 import gf.given
 import gg.given
+import ra.given
+import ra.{c => d}
+import ra.x
+import rb.x
+import rb.{c => d}
+import rc.{c => d}
+import rc.x
+import rd.given
+import rd.{c => d}
+import re.{c => d, x => _, _}
 import na.c
 import na.x
 import na.{c => y}
 import nb.given
 import nb.x
-import ra.given
-import ra.x
-import ra.{c => d}
-import rb.x
-import rb.{c => d}
-import rc.x
-import rc.{c => d}
-import rd.given
-import rd.{c => d}
-import re.{c => d, x => _, _}
-import z.{b => _, given, _}
-import z.{c => d}
 <<< removeRedundantSelectors, repeated importees, given T, groups, scala3
 runner.dialect = scala3
 rewrite.imports {
@@ -12586,8 +12594,8 @@ import tc.{b => _, given T, x}
 import tc.{b => _, given T}
 >>>
 import ta.{b => _, given T}
-import tb.given T
 import tb.{b => _, _}
+import tb.given T
 import tc.{b => _, x, given T}
 <<< removeRedundantSelectors, repeated importees, given T, fold, sort original
 runner.dialect = scala3
@@ -12704,8 +12712,8 @@ import tc.{b => _, given T, x}
 import tc.{b => _, given T}
 >>>
 import ta.{b => _, given T}
-import tb.given T
 import tb.{b => _, _}
+import tb.given T
 import tc.x
 import tc.{b => _, given T}
 <<< removeRedundantSelectors, repeated importees, given T, unfold, sort original
@@ -14176,31 +14184,31 @@ import na.{x, c => y}
 import nb.{x, b => _, given}
 import nb.{x, c => _, given}
 >>>
-import ga.given
+import z.{b => _, given, _}
+import z.{b => _, c => d, given, _}
 import ga.{b => _, given, _}
+import ga.given
 import gb.given
 import gb.{b => _, given, _}
-import gc.{given, _}
 import gc.{y => z, given}
+import gc.{given, _}
 import gd.{c => d, x, given}
-import ge.{b => _, given, _}
 import ge.{b => _, given}
+import ge.{b => _, given, _}
 import gf.{b => _, given}
 import gf.{c => _, given}
-import gg.{b => _, c => _, given}
 import gg.{b => _, given}
-import na.{c => y, x}
-import na.{c, x}
-import nb.{b => _, x, given}
-import nb.{c => _, x, given}
+import gg.{b => _, c => _, given}
 import ra.{c => d, x, given}
 import rb.{c => d, x}
 import rc.{c => d, x}
 import rd.{b => _, c => d, given}
-import re.given
 import re.{c => d, x => _, _}
-import z.{b => _, c => d, given, _}
-import z.{b => _, given, _}
+import re.given
+import na.{c, x}
+import na.{c => y, x}
+import nb.{b => _, x, given}
+import nb.{c => _, x, given}
 <<< repeated importees without removeRedundantSelectors, fold, given T
 runner.dialect = scala3
 rewrite.imports.selectors = fold
@@ -14557,41 +14565,41 @@ import na.{x, c => y}
 import nb.{x, b => _, given}
 import nb.{x, c => _, given}
 >>>
-import ga.given
+import z.{b => _, given, _}
+import z.{b => _, c => d, given, _}
 import ga.{b => _, given, _}
+import ga.given
 import gb.given
 import gb.{b => _, given, _}
+import gc.{y => z, given}
 import gc._
 import gc.given
-import gc.{y => z, given}
+import gd.{c => d, given}
 import gd.given
 import gd.x
-import gd.{c => d, given}
-import ge.{b => _, given, _}
 import ge.{b => _, given}
+import ge.{b => _, given, _}
 import gf.{b => _, given}
 import gf.{c => _, given}
-import gg.{b => _, c => _, given}
 import gg.{b => _, given}
+import gg.{b => _, c => _, given}
+import ra.{c => d, given}
+import ra.x
+import ra.{c => d}
+import rb.x
+import rb.{c => d}
+import rc.{c => d}
+import rc.x
+import rd.{b => _, c => d, given}
+import rd.{c => d}
+import re.{c => d, x => _, _}
+import re.{c => d, given}
 import na.c
 import na.x
 import na.{c => y}
 import nb.x
 import nb.{b => _, given}
 import nb.{c => _, given}
-import ra.x
-import ra.{c => d, given}
-import ra.{c => d}
-import rb.x
-import rb.{c => d}
-import rc.x
-import rc.{c => d}
-import rd.{b => _, c => d, given}
-import rd.{c => d}
-import re.{c => d, given}
-import re.{c => d, x => _, _}
-import z.{b => _, c => d, given, _}
-import z.{b => _, given, _}
 <<< repeated importees without removeRedundantSelectors, unfold, given T
 runner.dialect = scala3
 rewrite.imports.selectors = unfold
@@ -14872,31 +14880,31 @@ import na.{x, c => y}
 import nb.{x, b => _, given}
 import nb.{x, c => _, given}
 >>>
-import ga.given
+import z.{b => _, given, _}
+import z.{b => _, c => d, given, _}
 import ga.{b => _, given, _}
+import ga.given
 import gb.given
 import gb.{b => _, given, _}
-import gc.{given, _}
 import gc.{y => z, given}
+import gc.{given, _}
 import gd.{c => d, x, given}
-import ge.{b => _, given, _}
 import ge.{b => _, given}
+import ge.{b => _, given, _}
 import gf.{b => _, given}
 import gf.{c => _, given}
-import gg.{b => _, c => _, given}
 import gg.{b => _, given}
-import na.{c => y, x}
-import na.{c, x}
-import nb.{b => _, x, given}
-import nb.{c => _, x, given}
+import gg.{b => _, c => _, given}
 import ra.{c => d, x, given}
 import rb.{c => d, x}
 import rc.{c => d, x}
 import rd.{b => _, c => d, given}
-import re.given
 import re.{c => d, x => _, _}
-import z.{b => _, c => d, given, _}
-import z.{b => _, given, _}
+import re.given
+import na.{c, x}
+import na.{c => y, x}
+import nb.{b => _, x, given}
+import nb.{c => _, x, given}
 <<< repeated importees without removeRedundantSelectors, newlines.source = fold, given T
 runner.dialect = scala3
 newlines.source = fold
@@ -15249,41 +15257,41 @@ import na.{x, c => y}
 import nb.{x, b => _, given}
 import nb.{x, c => _, given}
 >>>
-import ga.given
+import z.{b => _, given, _}
+import z.{b => _, c => d, given, _}
 import ga.{b => _, given, _}
+import ga.given
 import gb.given
 import gb.{b => _, given, _}
+import gc.{y => z, given}
 import gc._
 import gc.given
-import gc.{y => z, given}
+import gd.{c => d, given}
 import gd.given
 import gd.x
-import gd.{c => d, given}
-import ge.{b => _, given, _}
 import ge.{b => _, given}
+import ge.{b => _, given, _}
 import gf.{b => _, given}
 import gf.{c => _, given}
-import gg.{b => _, c => _, given}
 import gg.{b => _, given}
+import gg.{b => _, c => _, given}
+import ra.{c => d, given}
+import ra.x
+import ra.{c => d}
+import rb.x
+import rb.{c => d}
+import rc.{c => d}
+import rc.x
+import rd.{b => _, c => d, given}
+import rd.{c => d}
+import re.{c => d, x => _, _}
+import re.{c => d, given}
 import na.c
 import na.x
 import na.{c => y}
 import nb.x
 import nb.{b => _, given}
 import nb.{c => _, given}
-import ra.x
-import ra.{c => d, given}
-import ra.{c => d}
-import rb.x
-import rb.{c => d}
-import rc.x
-import rc.{c => d}
-import rd.{b => _, c => d, given}
-import rd.{c => d}
-import re.{c => d, given}
-import re.{c => d, x => _, _}
-import z.{b => _, c => d, given, _}
-import z.{b => _, given, _}
 <<< repeated importees without removeRedundantSelectors, newlines.source = unfold, given T
 runner.dialect = scala3
 newlines.source = unfold
@@ -15885,12 +15893,12 @@ import e.{c => d, _}
 import h.{c => d, _}
 import h._
 >>>
-import a.{c => _, _}
 import a.{c => d, _}
-import e.{c => d, _}
+import a.{c => _, _}
 import e.{c => d, x => _, _}
-import h._
+import e.{c => d, _}
 import h.{c => d}
+import h._
 <<< covering wildcards without removeRedundantSelectors, unfold, scala213source3
 runner.dialect = scala213source3
 rewrite.imports {
@@ -15962,12 +15970,12 @@ import e.{c => d, _}
 import h.{c => d, _}
 import h._
 >>>
-import a.{c => _, _}
 import a.{c => d, _}
-import e.{c => d, _}
+import a.{c => _, _}
 import e.{c => d, x => _, _}
-import h._
+import e.{c => d, _}
 import h.{c => d, _}
+import h._
 <<< covering wildcards without removeRedundantSelectors, newlines.source = fold, scala213source3
 runner.dialect = scala213source3
 newlines.source = fold
@@ -16033,12 +16041,12 @@ import e.{c => d, _}
 import h.{c => d, _}
 import h._
 >>>
-import a.{c => _, _}
 import a.{c => d, _}
-import e.{c => d, _}
+import a.{c => _, _}
 import e.{c => d, x => _, _}
-import h._
+import e.{c => d, _}
 import h.{c => d}
+import h._
 <<< covering wildcards without removeRedundantSelectors, newlines.source = unfold, scala213source3
 runner.dialect = scala213source3
 newlines.source = unfold
@@ -16104,12 +16112,12 @@ import e.{c => d, _}
 import h.{c => d, _}
 import h._
 >>>
-import a.{c => _, _}
 import a.{c => d, _}
-import e.{c => d, _}
+import a.{c => _, _}
 import e.{c => d, x => _, _}
-import h._
+import e.{c => d, _}
 import h.{c => d, _}
+import h._
 <<< removeRedundantSelectors and groups, an unimport with a given, then a given
 runner.dialect = scala3
 rewrite.imports {
@@ -17183,8 +17191,8 @@ rewrite.imports {
 import a.{*, given}
 import a.{d => z}
 >>>
-import a.{d => z}
 import a.{given, *}
+import a.{d => z}
 <<< sort ascii, a wildcard before a given, then a rename, unfold
 runner.dialect = scala3
 rewrite.imports {
@@ -18213,9 +18221,9 @@ import z.*
 // c
 import z.b, d.e
 >>>
+import z.*
 // c
 import d.e
-import z.*
 <<< removeRedundantSelectors, no groups, a wildcard, then a comment and a name beside two other qualifiers, fold and sort
 rewrite.imports {
   selectors = fold
@@ -18228,9 +18236,9 @@ import a.*
 import a.b, z.y, d.e
 >>>
 import a.*
-import d.e
 // c
 import z.y
+import d.e
 <<< removeRedundantSelectors, a wildcard, then a comment and two names beside another qualifier, fold
 rewrite.imports {
   selectors = fold
@@ -19170,8 +19178,8 @@ import d._
 import d.given
 import e._
 import e.given
-import f._
 import f.{c => d, given, _}
+import f._
 import g._
 import g.{c => d, given, _}
 import h.{b => _, given, _}
@@ -19248,8 +19256,8 @@ import d._
 import d.given
 import e._
 import e.given
-import f._
 import f.{c => d, given}
+import f._
 import g._
 import g.{c => d, given}
 import h.{b => _, given, _}
@@ -19411,10 +19419,10 @@ import b.{given, _}
 import c.{given, *}
 import d._
 import d.{given, _}
-import e._
 import e.{given, _}
-import f._
+import e._
 import f.{c => d, given, _}
+import f._
 import g._
 import g.{c => d, given, _}
 import h.{b => _, given, _}
@@ -19479,8 +19487,8 @@ import b.{given, _}
 import c.{given, *}
 import d.{given, _}
 import e.{given, _}
-import f._
 import f.{c => d, given, _}
+import f._
 import g._
 import g.{c => d, given, _}
 import h.{b => _, given, _}
@@ -19642,10 +19650,10 @@ import b.{given, _}
 import c.{given, *}
 import d._
 import d.{given, _}
-import e._
 import e.{given, _}
-import f._
+import e._
 import f.{c => d, given, _}
+import f._
 import g._
 import g.{c => d, given, _}
 import h.{b => _, given, _}
@@ -19712,8 +19720,8 @@ import b.{given, _}
 import c.{given, *}
 import d.{given, _}
 import e.{given, _}
-import f._
 import f.{c => d, given, _}
+import f._
 import g._
 import g.{c => d, given, _}
 import h.{b => _, given, _}
@@ -22373,8 +22381,8 @@ rewrite.imports {
 import a.b.Role._
 import a.b._
 >>>
-import a.b.*
 import a.b.Role.*
+import a.b.*
 <<< convertToNewSyntax, sort ascii only, a wildcard and a nested qualifier's wildcard, scala212source3
 runner.dialect = scala212source3
 rewrite.scala3.convertToNewSyntax = true
@@ -22807,8 +22815,8 @@ rewrite.imports.sort = ascii
 import a.{X, Y} /* 1 */
 import a.{Z, W} /* 2 */
 >>>
-/* 1 */
-import a.{W, X, Y, Z} /* 2 */
+/* 2 */
+import a.{W, X, Y, Z} /* 1 */
 <<< block comments after and before selectors, sort only
 rewrite.imports.sort = ascii
 ===
@@ -23105,9 +23113,9 @@ import b.Y
 /* old */
 import a.X
 >>>
+import b.Y
 /* old */
 import a.X
-import b.Y
 <<< no groups, a comment after each import, and one above an import, fold and sort
 rewrite.imports.selectors = fold
 rewrite.imports.sort = ascii
@@ -23121,12 +23129,12 @@ import b.Z // z
 >>>
 package p
 
-import a.X // x
 // for Z
 import b.{
   Y, // y
   Z // z
 }
+import a.X // x
 <<< removeRedundantSelectors, no groups, a relative import between its parent and a wildcard, with comments, fold and sort
 rewrite.imports.selectors = fold
 rewrite.imports.removeRedundantSelectors = true
@@ -23142,9 +23150,9 @@ import parent.* // p
 >>>
 package p
 
-import child.X // x
 // all
 import parent.* // p
+import child.X // x
 <<< removeRedundantSelectors = some, no groups, a relative import between its parent and a wildcard, with comments, unfold and sort
 rewrite.imports.selectors = unfold
 rewrite.imports.removeRedundantSelectors = some
@@ -23160,11 +23168,11 @@ import parent.* // p
 >>>
 package p
 
-import child.X // x
-// all
-import parent.* // p
 // one
 import parent.child // c
+// all
+import parent.* // p
+import child.X // x
 <<< no groups, an importer with a line comment, then one with a block comment, unfold and sort
 rewrite.imports.selectors = unfold
 rewrite.imports.sort = ascii
@@ -23172,8 +23180,8 @@ rewrite.imports.sort = ascii
 import b.Y, // y
   a.X /* x */
 >>>
-import a.X /* x */
 import b.Y // y
+import a.X /* x */
 <<< removeRedundantSelectors, no groups, a relative import between a wildcard with a rename and a wildcard, with comments, unfold and sort
 rewrite.imports.selectors = unfold
 rewrite.imports.removeRedundantSelectors = true
@@ -23184,10 +23192,10 @@ import child.X // 2
 // 3
 import parent.* // 4
 >>>
-import child.X // 2
+import parent.a as b // 1
 // 3
 import parent.* // 4
-import parent.a as b // 1
+import child.X // 2
 <<< no groups, a blank line, then a comment, between imports, unfold and sort
 rewrite.imports.selectors = unfold
 rewrite.imports.sort = ascii
@@ -23198,11 +23206,12 @@ import com.acme.X
 // for B
 import a.B
 >>>
-// for B
-import a.B
 import cats.data.A
 import cats.data.Z
+
 import com.acme.X
+// for B
+import a.B
 <<< format: on above an import, a block comment in the region above the tag, sort
 rewrite.imports.selectors = fold
 rewrite.imports.groups = [[".*"]]
