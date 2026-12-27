@@ -638,6 +638,7 @@ object Newlines {
     private[config] val `def` = Seq(BeforeAssign(scope = BeforeAssignScope.`def`))
 
     implicit class ImplicitSeqOps(val self: Seq[BeforeAssign]) extends AnyVal {
+      def hasBody: Boolean = self.exists(!_.body.isEmpty)
       def break(owner: Tree, stat: => Tree): Boolean = self
         .exists(_.matches(owner, stat))
     }

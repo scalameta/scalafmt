@@ -23030,17 +23030,17 @@ object a:
   def lc(x: Int) = if x > lower && x < upper && isOk(x) then pos(x) else neg(x)
 >>>
 object a:
-   def cm(x: Int) = items
-     .map(x => convert(x))
-     .filter(isOk)
-   // done
+   def cm(x: Int) =
+     items
+       .map(x => convert(x))
+       .filter(isOk)
+     // done
    def ci(x: Int) =
      items.first(x) +
        convert(lower, upper) + x
      // done
-   def fp(xs: List[Int]) =
-     for x <- xs
-     yield combine(x, lower, upper)
+   def fp(xs: List[Int]) = for x <- xs
+   yield combine(x, lower, upper)
    def lc(x: Int) =
      if x > lower && x < upper &&
         isOk(x)
@@ -23048,14 +23048,3 @@ object a:
         pos(x)
      else
         neg(x)
-===
-None,
--          Term.Block(List(
--            Term.Apply(
--              Term.Select(
--                Term.Apply(
--                  Term.Select(
--                    Term.Name("items"),
--                    Term.Name("map")
--                  ),
--                  Term.ArgClause(List(

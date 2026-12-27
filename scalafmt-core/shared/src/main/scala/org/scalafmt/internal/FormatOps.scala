@@ -1023,21 +1023,31 @@ class FormatOps(
 
     }
 
+    private val penalizeFreeNL: Policy.Pf = { case d =>
+      d.splits.penalizeIf(1)(s => s.isNL && s.noCost)
+    }
+
     /** @param noBreakSplit
       *   if not null, the split to use instead of the one that keeps the body
       *   on the line of the site; `Split.none` keeps only the newline split
+      * @param spaceOK
+      *   whether a body that doesn't fit on one line may still start after a
+      *   space
       */
     def foldedNonEmptyNonComment(
         body: Tree,
         nlSplitFunc: Int => Split,
         isKeep: Boolean,
         spaceIndents: Seq[Indent] = Seq.empty,
+        spaceOK: Boolean = false,
         noBreakSplit: Split = null,
     )(implicit style: ScalafmtConfig, ft: FT): Seq[Split] = {
       val blast = getLastNonTrivial(body)
       val expire = nextNonCommentSameLine(blast)
+      val preferWholeBody = spaceOK && !isKeep
       def penalize(penalty: Int) = Policy ? (penalty > 0) &&
-        new PolicyOps.PenalizeAllNewlines(penalty) <= blast
+        (Policy ? preferWholeBody && Policy("PFREENL")(penalizeFreeNL) &
+          new PolicyOps.PenalizeAllNewlines(penalty)) <= blast
       def getNlSplit(penalty: Int, nlCost: Int = 1)(implicit
           fileLine: FileLine,
       ): Split = nlSplitFunc(nlCost).andPolicy(penalize(penalty))
@@ -1085,14 +1095,21 @@ class FormatOps(
         val exprHasLB = exprBeg.left.is[T.LeftBrace]
         if (exprHasLB) exprBeg else prevNonCommentBefore(exprBeg)
       }
+      /* It is hard to see where a broken branch ends, unless delimiters enclose
+       * it; but with `isKeep`, its breaks are the user's choice. */
+      def keepFirstBranchWhole(t: Term.If) = Policy ?
+        (isKeep || isEnclosedInMatching(t.thenp)) || getSlbUnlessAfterNL(t.thenp)
       val (spaceSplit, nlSplit) = adjustedBody match {
         case t: Term.If =>
-          if (isKeep || ifWithoutElse(t) || hasStateColumn)
+          if (spaceOK)
+            getSplits(Split(Space, 0, keepFirstBranchWhole(t) & penalize(1)))
+          else if (isKeep || ifWithoutElse(t) || hasStateColumn)
             getSplits(getSlbSplit(getExprBeg(t.thenp)))
           else getSlbSplits()
         case t: Term.TryClause =>
           if (hasStateColumn) getSplits(getSpaceSplit(1))
           else if (isKeep) getSplits(getSlbSplit(getExprBeg(t.expr)))
+          else if (spaceOK) getSplits(getSpaceSplit(1))
           else getSlbSplits()
         case _: Term.Block | _: Term.MatchLike | _: Type.Match |
             _: Term.NewAnonymous => getSplits(getSpaceSplit(1))
@@ -1111,7 +1128,8 @@ class FormatOps(
             val spaceSplit = Split(Space, 0, penalize(1))
               .withOptimalToken(end, killOnFail = false, ignore = ignoreOT)
             (spaceSplit, getNlSplit(1))
-          } else getSlbSplits()
+          } else if (spaceOK) getSplits(getSpaceSplit(1))
+          else getSlbSplits()
         case ia: Member.Infix =>
           val lia = InfixSplits.findLeftInfix(ia)
           val callPolicy = CallSite.getFoldedPolicy(lia.lhs)
@@ -1122,7 +1140,8 @@ class FormatOps(
             else getSplits(getSlbSplit(getLast(lia.lhs)))
           else getSplits(getSlbSplit(getLast(lia.op)))
         case b =>
-          val callPolicy = CallSite.getFoldedPolicy(b)
+          val callPolicy =
+            if (preferWholeBody) Policy.NoPolicy else CallSite.getFoldedPolicy(b)
           val nlCost = b match {
             case Member.Apply(_, ac)
                 if styleMap.at(getHead(ac)).binPack.callSiteFor(ac).isOneline =>
@@ -1136,7 +1155,7 @@ class FormatOps(
       else {
         val split =
           if (null eq noBreakSplit) spaceSplit else noBreakSplit.forThisLine
-        withCtrlKeywords(adjustedBody, isKeep)(split, nlSplit)
+        withCtrlKeywords(adjustedBody, isKeep || spaceOK)(split, nlSplit)
       }
     }
 
@@ -1262,6 +1281,7 @@ class FormatOps(
         nlSplitFunc: Int => Split,
         isKeep: Boolean,
         spaceIndents: Seq[Indent],
+        spaceOK: Boolean,
         noBreakSplit: Split = null,
     )(implicit style: ScalafmtConfig, ft: FT): Seq[Split] =
       if (!tokens.isEmpty(body)) foldedNonEmptyNonComment(
@@ -1269,6 +1289,7 @@ class FormatOps(
         nlSplitFunc,
         isKeep,
         spaceIndents,
+        spaceOK,
         noBreakSplit,
       )
       else if (noBreakSplit eq Split.none) Nil
@@ -1295,6 +1316,19 @@ class FormatOps(
         case t: Term.Apply if t.fun.is[Term.Apply] => slbSplit(expire)
         case t => slbSplit(getEndOfFirstCall(t) ?? expire)
       }
+    }
+
+    /** Requires `tree` to be on one line, unless the formatter puts a break
+      * before it
+      */
+    private def getSlbUnlessAfterNL(
+        tree: Tree,
+    )(implicit style: ScalafmtConfig): Policy = {
+      val beforeTree = Policy.End >= tokenJustBefore(tree)
+      val slb = beforeTree ==> SingleLineBlock(getLastNonTrivial(tree))
+      Policy.End >= tokenBefore(tree) ==>
+        Policy.RelayOnSplit
+          .by(beforeTree)((s, _) => s.isNL)(slb)(Policy.NoPolicy)
     }
 
     private def unfoldedNonComment(
@@ -1346,12 +1380,13 @@ class FormatOps(
     def folded(
         body: Tree,
         isKeep: Boolean,
+        spaceOK: Boolean = false,
         spaceIndents: Seq[Indent] = Seq.empty,
     )(
         nlSplitFunc: Int => Split,
     )(implicit style: ScalafmtConfig, ft: FT): Seq[Split] = checkComment(
       nlSplitFunc,
-    )(_ => foldedNonComment(body, nlSplitFunc, isKeep, spaceIndents))
+    )(_ => foldedNonComment(body, nlSplitFunc, isKeep, spaceIndents, spaceOK))
 
     def slbOnly(body: Tree, spaceIndents: Seq[Indent] = Seq.empty)(
         nlSplitFunc: Int => Split,
@@ -1362,17 +1397,32 @@ class FormatOps(
     def get(
         body: Tree,
         spaceIndents: Seq[Indent] = Seq.empty,
+        spaceOK: Boolean = false,
         beforeBody: Boolean = true,
     )(classicNoBreakFunc: => Split)(nlSplitFunc: Int => Split)(implicit
         style: ScalafmtConfig,
         ft: FT,
     ): Seq[Split] = checkComment(nlSplitFunc) { x =>
       def getFolded(isKeep: Boolean, noBreakSplit: Split = null) =
-        foldedNonComment(body, nlSplitFunc, isKeep, spaceIndents, noBreakSplit)
+        foldedNonComment(
+          body,
+          nlSplitFunc,
+          isKeep,
+          spaceIndents,
+          spaceOK,
+          noBreakSplit,
+        )
       def getFoldedKeepNLOnly = getFolded(true, Split.none)
       if (OptionalBraces.isBodyOpenParenWithBreak(next(x))) Seq(Split(Space, 0))
       else style.newlines.getBeforeBody match {
         case Newlines.fold => getFolded(false)
+        case Newlines.unfold | Newlines.unfoldMultiline if spaceOK =>
+          // it is hard to see where a condition ends if it breaks after `if (`
+          val condPolicy = getBlockStat(body) match {
+            case t: Tree.WithCond => getSlbUnlessAfterNL(t.cond)
+            case _ => Policy.NoPolicy
+          }
+          getFolded(false).map(s => if (s.isNL) s else s.andPolicy(condPolicy))
         case bb @ (Newlines.unfold | Newlines.unfoldMultiline) =>
           unfoldedNonComment(
             body,
@@ -1394,10 +1444,11 @@ class FormatOps(
         body: Tree,
         endFt: => FT,
         spaceIndents: Seq[Indent] = Seq.empty,
+        spaceOK: Boolean = false,
     )(classicNoBreakFunc: => Split)(nlSplitFunc: Int => Split)(implicit
         style: ScalafmtConfig,
         ft: FT,
-    ): Seq[Split] = get(body, spaceIndents)(classicNoBreakFunc)(x =>
+    ): Seq[Split] = get(body, spaceIndents, spaceOK)(classicNoBreakFunc)(x =>
       withIndent(nlSplitFunc(x), body, endFt),
     )
 

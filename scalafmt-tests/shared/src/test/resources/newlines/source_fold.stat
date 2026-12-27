@@ -18900,15 +18900,17 @@ object a {
 }
 >>>
 object a {
-  def bi(x: Int) =
-    if (x > 0) pos(x)
-    else negative(x, lower, upper)
-  def ma(x: Any) = x match {
-    case i: Int => i
-    case _ => 0
-  }
-  def mp(xs: Seq): Int = items
-    .map { x => log(x); convert(x) }
+  def bi(x: Int) = if (x > 0) pos(x)
+  else negative(x, lower, upper)
+  def ma(x: Any) =
+    x match {
+      case i: Int => i
+      case _ => 0
+    }
+  def mp(xs: Seq): Int =
+    items.map { x =>
+      log(x); convert(x)
+    }
   def t1(x: Int) =
     try load(x) finally close(x)
   def fe(x: Int) =
@@ -18931,11 +18933,11 @@ object a {
   def ii(x: Int) =
     if (x > 0) pos(x)
     else negative(x, lower, upper)
-  val vi =
-    if (x > 0) pos(x)
-    else negative(x, lower, upper)
-  val pl: Int => Int = _ + lower +
-    upper + negative(x) + more
+  val vi = if (x > 0) pos(x)
+  else negative(x, lower, upper)
+  val pl: Int => Int =
+    _ + lower + upper + negative(x) +
+      more
 }
 <<< forceBeforeMultilineAssign: bodies of val, scope def
 newlines.forceBeforeMultilineAssign = [{ scope = def }]
@@ -18971,7 +18973,8 @@ object a {
 }
 >>>
 object a {
-  def pa = (if (c) 1 else 2)
+  def pa =
+    (if (c) 1 else 2)
   def tc(x: Int) =
     try load(x)
     catch {
@@ -19010,14 +19013,12 @@ object a {
     zz
   )
   for {
-    x <-
-      if (x > 0) pos(x)
-      else negative(x, lower, upper)
-    y =
-      if (x > 0) pos(x)
-      else negative(x, lower, upper)
-    z <- items.filter(x => isOk(x))
-      .map(f)
+    x <- if (x > 0) pos(x)
+    else negative(x, lower, upper)
+    y = if (x > 0) pos(x)
+    else negative(x, lower, upper)
+    z <-
+      items.filter(x => isOk(x)).map(f)
   } yield z
 }
 <<< forceBeforeMultilineAssign: branch in braces, beforeBody = unfoldMultiline, danglingParentheses.preset = false, body Match
@@ -19033,13 +19034,12 @@ object a {
 }
 >>>
 object a {
-  def f1(x: Int) =
-    if (x > 0) {
-      log(x)
-      isEnabled &&
-      isMemberOf(administrators) &&
-      hasQuota(x)
-    } else false
+  def f1(x: Int) = if (x > 0) {
+    log(x)
+    isEnabled &&
+    isMemberOf(administrators) &&
+    hasQuota(x)
+  } else false
 }
 <<< forceBeforeMultilineAssign: assignment, binPack.preset = true, body Match
 binPack.preset = true

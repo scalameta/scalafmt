@@ -22271,11 +22271,9 @@ object a:
      items.first(x) +
        convert(lower, upper) + x
      // done
-   def fp(xs: List[Int]) =
-     for x <- xs
-     yield combine(x, lower, upper)
-   def lc(x: Int) =
-     if x > lower && x < upper &&
-        isOk(x)
-     then pos(x)
-     else neg(x)
+   def fp(xs: List[Int]) = for x <- xs
+   yield combine(x, lower, upper)
+   def lc(x: Int) = if x > lower &&
+      x < upper && isOk(x)
+   then pos(x)
+   else neg(x)
