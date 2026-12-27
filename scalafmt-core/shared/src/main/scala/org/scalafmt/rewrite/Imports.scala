@@ -825,9 +825,22 @@ object Imports extends RewriteFactory {
     private val folding = removing ||
       (ctx.style.importSelectorsRewrite eq Newlines.fold)
 
+    // create the collections once; `processImports` can run for each statement
+    private val foldMap = mutable.LinkedHashMap
+      .empty[(String, String), mutable.ListBuffer[Importer]]
+
     /** Each element has the comments after one importer. */
     private val tailComments = mutable.ListBuffer.empty[List[T]]
     private val partialComments = mutable.ListBuffer.empty[List[T]]
+
+    // no need to clear the counts; an importer is in only one call
+    private lazy val countsToWrite = mutable.HashMap.empty[Importer, Int]
+    private lazy val seenImports = mutable.HashMap.empty[Importer, Int]
+    private val countImportee: Importee => Unit = _.parent match {
+      case Some(p: Importer) =>
+        countsToWrite(p) = countsToWrite.getOrElse(p, 0) + 1
+      case _ =>
+    }
 
     protected final def getGroupSort(group: Grouping): SortCatchallGroup =
       if (group ne groups.last) SortCatchallGroup.full
@@ -1135,8 +1148,6 @@ object Imports extends RewriteFactory {
         seen: StatementKeys,
     ): String = {
       val indent = getIndent(TreeOps.headTokenOrNull(stats.head))
-      val foldMap = mutable.LinkedHashMap
-        .empty[(String, String), mutable.ListBuffer[Importer]]
       def addToGroup(kw: String, ref: String, importers: List[Importer]): Unit =
         addClausesToGroup(groups(settings.group(ref)), kw, ref, importers, seen)
       var idx = 0
@@ -1154,17 +1165,13 @@ object Imports extends RewriteFactory {
             .append(i)
         }
       }
-      foldMap.foreach { case ((kw, ref), v) => addToGroup(kw, ref, v.toList) }
+      if (folding) {
+        foldMap.foreach { case ((kw, ref), v) => addToGroup(kw, ref, v.toList) }
+        foldMap.clear()
+      }
 
       val groupEntries = groups.map(_.result())
-      val countsToWrite = mutable.HashMap.empty[Importer, Int]
-      val countImportee: Importee => Unit = _.parent match {
-        case Some(p: Importer) =>
-          countsToWrite(p) = countsToWrite.getOrElse(p, 0) + 1
-        case _ =>
-      }
       groupEntries.foreach(_.foreach(_.selectors.importees.foreach(countImportee)))
-      val seenImports = mutable.HashMap.empty[Importer, Int]
       val sb = new StringBuilder()
       @inline
       def appendIndent(): Unit = if (sb.nonEmpty) sb.append(indent)
