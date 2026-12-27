@@ -513,6 +513,17 @@ object Imports extends RewriteFactory {
       .compare(x.begOffset, y.begOffset)
   }
 
+  /** Source order of the importers, then `textOrdering` within each one. */
+  private class SourceImporterOrdering(textOrdering: Ordering[String])
+      extends Ordering[SelectorsText] {
+    override def compare(x: SelectorsText, y: SelectorsText): Int = {
+      val xsrc = x.importees.earliest.parentOrNoTree
+      val ysrc = y.importees.earliest.parentOrNoTree
+      val cmp = SourceOrdering.compare(xsrc, ysrc)
+      if (cmp != 0) cmp else textOrdering.compare(x.raw, y.raw)
+    }
+  }
+
   private val clauseHasGiven = (x: Clause) => x.hasGiven
   private val clauseHasGivenAll = (x: Clause) => x.hasGivenAll
   private val clauseHasRename = (x: Clause) => x.hasRename
@@ -530,10 +541,19 @@ object Imports extends RewriteFactory {
     def hasGivenAll: Boolean = obj.exists(isGivenAll)
     def hasRename: Boolean = obj.exists(isARename)
 
-    /** The importee that starts first in the source; there must be one. */
-    def earliest: Tree = obj.foldLeft(obj.head)((res, x) =>
-      if (x.begOffset < res.begOffset) x else res,
-    )
+    /** The importee that starts first in the source. */
+    def earliest: Tree =
+      if (obj.isEmpty) Tree.NoTree
+      else {
+        var res = obj.head
+        var clause = obj.tail
+        while (clause.nonEmpty) {
+          val head = clause.head
+          clause = clause.tail
+          if (head.begOffset < res.begOffset) res = head
+        }
+        res
+      }
 
     /** Whether the importer is a wildcard unit: it has a wildcard and renames
       * or unimports that limit the wildcard.
@@ -601,7 +621,9 @@ object Imports extends RewriteFactory {
     protected val mayKeepNamesImportedByWildcard =
       settings.removeRedundantSelectors eq RemoveRedundantSelectors.some
     // we need `SelectorsText.raw` only to sort importers
-    private val needRaw = settings.sort.isInstanceOf[Sort.SortBase]
+    private val needRaw = settings.sort.isInstanceOf[Sort.SortBase] &&
+      (settings.numGroups != 0 ||
+        (ctx.style.importSelectorsRewrite eq Newlines.unfold))
 
     private val padBraces = ctx.style.spaces.inImportCurlyBraces
     private val openBrace = if (padBraces) "{ " else "{"
@@ -945,7 +967,7 @@ object Imports extends RewriteFactory {
 
     protected final def getGroupSort(group: Grouping): SortCatchallGroup =
       if (group ne groups.last) SortCatchallGroup.full
-      else if (settings.numGroups == 0) SortCatchallGroup.full
+      else if (settings.numGroups == 0) SortCatchallGroup.none
       else settings.sortCatchallGroup
 
     /** Returns the importees of each importer, without duplicates and without
@@ -1424,7 +1446,7 @@ object Imports extends RewriteFactory {
     }
 
     override protected def processImports(stats: ImportStatsGroups): Unit =
-      if (!folding && settings.noGroups) processEachLine(stats)
+      if (!folding && settings.numGroups == 0) processEachLine(stats)
       else if (settings.contiguousGroups eq ContiguousGroups.only)
         processEachGroup(stats)
       else processAllGroups(stats)
@@ -1553,7 +1575,12 @@ object Imports extends RewriteFactory {
       }
       val res = buf.result()
       if (res.lengthCompare(1) <= 0) res
-      else res.sortBy(_.importees.earliest)(SourceOrdering)
+      else settings.sort match {
+        case x: Sort.SortBase if settings.numGroups == 0 =>
+          // only `groups` may reorder importers
+          res.sorted(new SourceImporterOrdering(x.groupingOrdering))
+        case _ => res.sortBy(_.importees.earliest)(SourceOrdering)
+      }
     }
 
     /** Appends to `dst` each importee as an importer of its own, except those

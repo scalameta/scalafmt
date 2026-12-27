@@ -4263,6 +4263,9 @@ It takes the following values:
   - [`binPack.importSelectors`](#binpackimportselectors) may not be `singleLine`
     as it might result in a very long line
 - `unfold`: will attempt to create a separate line for each selector (was: `expand = true`)
+  - if [`rewrite.imports.removeRedundantSelectors`](#imports-removeredundantselectors)
+    is enabled, the rule also moves statements with the same keyword and
+    reference together, to the place of the first one
 
 By default, the parameter is set to:
 
