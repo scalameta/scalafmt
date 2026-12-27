@@ -2415,24 +2415,44 @@ assignment expression unless it can be formatted on a single line (or is enclose
 in braces). By default, the rule is disabled. It takes precedence
 over `newlines.beforeBody` settings.
 
-It can take the following values:
+It takes a list, and the rule applies to an assignment if any element of the list
+matches it. An element has the following fields:
 
-- `never`: the rule is disabled
-- `any`: applies to any assignment expression (`def`, assignment to
-  a `var`, default value of a method parameter, etc.)
-- `def`: applies only to definitions which can potentially be parameterized
-  (`def`, `macro`, `given` alias, etc.)
-- `anyMember`: applies to members of a `class/trait/object`
-- `topMember`: applies to members of a `class/trait/object` which itself
-  can only be nested within a sequence of `class/trait/object` definitions
+- `scope`: which assignments to match
+  - `any` (default): applies to any assignment expression (`def`, assignment to
+    a `var`, default value of a method parameter, etc.)
+  - `def`: applies only to definitions which can potentially be parameterized
+    (`def`, `macro`, `given` alias, etc.)
+  - `anyMember`: applies to members of a `class/trait/object`
+  - `topMember`: applies to members of a `class/trait/object` which itself
+    can only be nested within a sequence of `class/trait/object` definitions
+- `body`: tree patterns (as in [`align.tokens`](#aligntokens)), at least one of
+  which must match the body of the assignment; if empty (default), any body matches
+  - parentheses around the body are ignored
+  - for a body with placeholders, such as `_ + 1`, match the expression itself
+
+(Prior to v3.12.0, it was a single `scope` value, or `never` to disable the rule.)
+
+An element with a `body` also affects the bodies which the list doesn't match. If
+such a body doesn't fit on a single line, `newlines.beforeBody` doesn't force a break
+before it. Instead, scalafmt chooses the layout with the lower cost, so the body can
+also move to the next line. Exceptions:
+
+- if neither `newlines.source` nor `newlines.beforeBody` is set, or with `keep`,
+  a break in the source can still be preserved
+- an infix expression is formatted as if this parameter were not set
+- a break can still precede the value of the only argument of a call, as in
+  `foo(x = if ...)`
+- the deprecated `beforeMultilineDef = unfold` still forces a break before a
+  multi-line body of a `def`
 
 It replaces deprecated `newlines` parameters `beforeMultilineDef=unfold` and
 `alwaysBeforeMultilineDef=true` which, if this parameter is not set,
-map to `def`.
+map to `[{ scope = def }]`.
 
 ```scala mdoc:scalafmt
 maxColumn = 17
-newlines.forceBeforeMultilineAssign = def
+newlines.forceBeforeMultilineAssign = [{ scope = def }]
 ---
 class A {
   // break, allows params (even if it doesn't define any)
@@ -2448,7 +2468,7 @@ class A {
 
 ```scala mdoc:scalafmt
 maxColumn = 19
-newlines.forceBeforeMultilineAssign = topMember
+newlines.forceBeforeMultilineAssign = [{ scope = topMember }]
 ---
 class A {
   class B {
@@ -2474,7 +2494,7 @@ class A {
 
 ```scala mdoc:scalafmt
 maxColumn = 17
-newlines.forceBeforeMultilineAssign = never
+newlines.forceBeforeMultilineAssign = []
 ---
 // all disabled, no breaks
 class A {
@@ -2484,6 +2504,21 @@ class A {
     def a = func(foo, bar)
     val a = func(foo, bar)
   }
+}
+```
+
+```scala mdoc:scalafmt
+maxColumn = 30
+newlines.source = fold
+newlines.forceBeforeMultilineAssign = [
+  { scope = def, body = [{ regex = "^Term\\.Try$" }] }
+]
+---
+class A {
+  // break; the body matches
+  def foo = try func(foo, bar) finally close(foo)
+  // no break; the body doesn't match
+  def foo = if (foo) func(foo) else func(foo, bar)
 }
 ```
 
@@ -2499,6 +2534,7 @@ This parameter takes precedence over
 [`newlines.forceBeforeMultilineAssign`](#newlinesforcebeforemultilineassign)
 and uses the same values. The difference is, the rule forces a newline before a
 matching assignment expression whether or not it can be formatted on a single line.
+An element with a `body` doesn't affect other bodies.
 
 ### `newlines.beforeTypeBounds`
 
