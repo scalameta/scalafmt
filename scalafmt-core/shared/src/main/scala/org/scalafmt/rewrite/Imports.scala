@@ -215,9 +215,15 @@ object Imports extends RewriteFactory {
 
   private type Selectors = List[Selector]
 
-  class Selector(val tree: Importee, val text: String) {
+  class Selector(val tree: Importee, val text: String)(implicit dialect: Dialect) {
 
-    def sortText: String = text
+    /** The text to sort by. If the formatter could change it, a second run
+      * could change the order.
+      */
+    lazy val sortText: String = tree match {
+      case t: Importee.Given => t.reprint()
+      case _ => text
+    }
 
   }
 
@@ -613,8 +619,9 @@ object Imports extends RewriteFactory {
       RemoveRedundantSelectors.none
     protected val mayKeepNamesImportedByWildcard =
       settings.removeRedundantSelectors eq RemoveRedundantSelectors.some
+    private val sortsByText = settings.sort.isInstanceOf[Sort.SortBase]
     // we need `SelectorsText.raw` only to sort importers
-    private val needRaw = settings.sort.isInstanceOf[Sort.SortBase] &&
+    private val needRaw = sortsByText &&
       (settings.numGroups != 0 ||
         (ctx.style.importSelectorsRewrite eq Newlines.unfold))
 
@@ -626,6 +633,16 @@ object Imports extends RewriteFactory {
     private val toNewSyntax = ConvertToNewScala3Syntax.enabled(ctx.style)
     private val writesStar = toNewSyntax &&
       ConvertToNewScala3Syntax.convertsImportWildcard(ctx.style)
+    // the formatter will write types in the new syntax, so sort them in it
+    private val sortDialect =
+      if (
+        !sortsByText || !toNewSyntax ||
+        !ctx.style.rewrite.scala3.newSyntax.deprecated
+      ) dialect
+      else dialect.withAllowUnderscoreAsTypePlaceholder(true)
+        .withAllowStarAsTypePlaceholder(
+          !dialect.allowUnderscoreAsTypePlaceholder,
+        )
     private val writesAs = toNewSyntax &&
       ConvertToNewScala3Syntax.convertsImportRename(ctx.style)
     /* Check only that a range exists: the formatter applies it to the lines
@@ -826,8 +843,8 @@ object Imports extends RewriteFactory {
       else getRefAndDotAsInSource(importer)
     }
 
-    private val toSelector =
-      (importee: Importee) => new Selector(importee, getText(importee))
+    private val toSelector = (importee: Importee) =>
+      new Selector(importee, getText(importee))(sortDialect)
 
     private final def mustUseBraces(tree: Importee): Boolean = !writesAs &&
       hasArrow(tree)
