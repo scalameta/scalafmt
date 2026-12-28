@@ -420,6 +420,36 @@ object Imports extends RewriteFactory {
     case _ => null
   }
 
+  /** Equal for importees that are duplicates. */
+  private class ImporteeKey(importee: Importee) {
+    private val text = getDuplicateKey(importee)
+    override def hashCode(): Int = text.##
+    override def equals(obj: Any): Boolean = obj match {
+      case x: ImporteeKey => text == x.text
+      case _ => false
+    }
+  }
+
+  /** Equal for importers with the same selectors, in any order. */
+  private class ClauseKey(private val importees: Clause) {
+    // equal clauses can differ in order and in the number of duplicates
+    override def hashCode(): Int = {
+      var res = Int.MaxValue
+      var rest = importees
+      while (rest.nonEmpty) {
+        res = res.min(getDuplicateKey(rest.head).##)
+        rest = rest.tail
+      }
+      res
+    }
+    override def equals(obj: Any): Boolean = obj match {
+      case x: ClauseKey => keys == x.keys
+      case _ => false
+    }
+    private def keys: Set[ImporteeKey] = importees.iterator
+      .map(new ImporteeKey(_)).toSet
+  }
+
   /** Whether two importees of different importers must not share an importer,
     * because in one importer they would mean something else.
     */
@@ -880,7 +910,7 @@ object Imports extends RewriteFactory {
       if (first < 0 || clauses.indexWhere(clauseHasGiven, first + 1) < 0) false
       else {
         val givens = mutable.HashMap
-          .empty[String, mutable.ArrayBuffer[(Int, Importee)]]
+          .empty[ImporteeKey, mutable.ArrayBuffer[(Int, Importee)]]
         var idx = first
         while (idx < clauses.length) {
           var clause = clauses(idx)
@@ -888,7 +918,7 @@ object Imports extends RewriteFactory {
             val t = clause.head
             clause = clause.tail
             if (isAGiven(t)) givens
-              .getOrElseUpdate(getDuplicateKey(t), new mutable.ArrayBuffer) +=
+              .getOrElseUpdate(new ImporteeKey(t), new mutable.ArrayBuffer) +=
               idx -> t
           }
           idx += 1
@@ -927,10 +957,8 @@ object Imports extends RewriteFactory {
       */
     protected final def removeRepeatedImporters(clauses: Clauses): Unit =
       if (clauses.length > 1) {
-        val seen = mutable.HashSet.empty[Set[String]]
-        clauses.mapInPlace(x =>
-          if (seen.add(x.iterator.map(getDuplicateKey).toSet)) x else Nil,
-        )
+        val seen = mutable.HashSet.empty[ClauseKey]
+        clauses.mapInPlace(x => if (seen.add(new ClauseKey(x))) x else Nil)
       }
 
     /** @param clauses
@@ -1010,8 +1038,8 @@ object Imports extends RewriteFactory {
     private def removeDuplicates(importees: Clause): Clause =
       if (importees.lengthCompare(1) <= 0) importees
       else {
-        val keys = mutable.HashSet.empty[String]
-        importees.filter(x => keys.add(getDuplicateKey(x)))
+        val keys = mutable.HashSet.empty[ImporteeKey]
+        importees.filter(x => keys.add(new ImporteeKey(x)))
       }
 
     /** Whether the importer keeps its wildcard beside any other wildcard. */
@@ -1103,16 +1131,16 @@ object Imports extends RewriteFactory {
       */
     private def removeRepeatedRenames(clauses: Clauses): Unit =
       if (clauses.hasRename) {
-        val keys = mutable.HashSet.empty[String]
-        clauses.foreach(_.unitRenames.foreach(keys += getDuplicateKey(_)))
+        val keys = mutable.HashSet.empty[ImporteeKey]
+        clauses.foreach(_.unitRenames.foreach(keys += new ImporteeKey(_)))
         if (removing || keys.nonEmpty) {
-          val outside = mutable.HashSet.empty[String]
+          val outside = mutable.HashSet.empty[ImporteeKey]
           clauses.mapInPlace { x =>
             // after `replaceUnimports`, two units can have the same rename
             val inUnit = x.unitRenames
             x.filter(t =>
               !isARename(t) || inUnit.contains(t) || {
-                val key = getDuplicateKey(t)
+                val key = new ImporteeKey(t)
                 !keys.contains(key) && (!removing || outside.add(key))
               },
             )
@@ -1514,9 +1542,9 @@ object Imports extends RewriteFactory {
         val selectors = selectorsOf(i)
         if (selectors ne null) selectors
         else {
-          val duplicates = mutable.LinkedHashMap.empty[String, Importee]
+          val duplicates = mutable.LinkedHashMap.empty[ImporteeKey, Importee]
           packed(i).foreach { t =>
-            val key = getDuplicateKey(t)
+            val key = new ImporteeKey(t)
             val y = duplicates.getOrElse(key, null)
             if ((y eq null) || t.begOffset < y.begOffset) duplicates
               .update(key, t)
