@@ -21046,7 +21046,7 @@ rewrite.imports.selectors = fold
 import a.given
 import a.{`given`, X}
 >>>
-import a.{given, X}
+import a.{given, `given`, X}
 <<< a plain given, then a name `given` beside a name, removeRedundantSelectors, fold, scala213source3
 runner.dialect = scala213source3
 rewrite.imports {
@@ -21057,14 +21057,14 @@ rewrite.imports {
 import a.given
 import a.{`given`, X}
 >>>
-import a.{given, X}
+import a.{given, `given`, X}
 <<< a plain given and a name `given` in one importer, removeRedundantSelectors, scala213source3
 runner.dialect = scala213source3
 rewrite.imports.removeRedundantSelectors = true
 ===
 import a.{given, `given`}
 >>>
-import a.`given`
+import a.{given, `given`}
 <<< exports of names beside wildcards, removeRedundantSelectors, fold, scala3
 runner.dialect = scala3
 rewrite.imports {
@@ -22774,21 +22774,13 @@ rewrite.imports {
 import a.{given Conversion[A,B]}
 import a.{given Conversion[A, B]}
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,1 +1,1 @@
--import a.{given Conversion[A, B], given Conversion[A, B]}
-+import a.given Conversion[A, B]
+import a.given Conversion[A, B]
 <<< removeRedundantSelectors, a given of a type with and without spaces in one import
 rewrite.imports.removeRedundantSelectors = true
 ===
 import a.{given Conversion[A,B], given Conversion[A, B]}
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,1 +1,1 @@
--import a.{given Conversion[A, B], given Conversion[A, B]}
-+import a.given Conversion[A, B]
+import a.given Conversion[A, B]
 <<< a given of a type with and without spaces, keep
 import a.{given Conversion[A,B]}
 import a.{given Conversion[A, B]}
@@ -22958,11 +22950,7 @@ rewrite.imports.selectors = fold
 import a.{given Conversion[A,B], x}
 import a.{given Conversion[A, B], y}
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,1 +1,1 @@
--import a.{x, y, given Conversion[A, B], given Conversion[A, B]}
-+import a.{x, y, given Conversion[A, B]}
+import a.{x, y, given Conversion[A, B]}
 <<< two importers of one reference with one given of a type, with and without spaces, removeRedundantSelectors and groups
 rewrite.imports {
   removeRedundantSelectors = true
@@ -22972,12 +22960,8 @@ rewrite.imports {
 import a.{given Conversion[A,B], x}
 import a.{given Conversion[A, B], y}
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,2 +1,2 @@
--import a.{x, given Conversion[A, B]}
-+import a.x
- import a.{y, given Conversion[A, B]}
+import a.x
+import a.{y, given Conversion[A, B]}
 <<< a name and a given of a type with that name, keep
 import a.X
 import a.given X
