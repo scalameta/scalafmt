@@ -5,6 +5,7 @@ import org.scalafmt.config.*
 import org.scalafmt.util.*
 
 import scala.meta.*
+import scala.meta.contrib.equality.Structurally
 import scala.meta.tokens.Token as T
 
 import java.util.regex.Pattern
@@ -436,25 +437,13 @@ object Imports extends RewriteFactory {
     case _ => null
   }
 
-  /** The key that duplicates share: `*` and `_` are duplicates, as are `b => x`
-    * and `b as x`.
-    */
-  private final def getDuplicateKey(importee: Importee): String = importee match {
-    case t: Importee.Name => t.name.value
-    case t: Importee.Rename => s"${t.name.value}\n${t.rename.value}"
-    case t: Importee.Unimport => s"${t.name.value}\n"
-    case _: Importee.Wildcard => ""
-    case t: Importee.Given => s"\n${t.tpe.text}"
-    case _: Importee.GivenAll => "\n"
-    case _ => null
-  }
-
   /** Equal for importees that are duplicates. */
-  private class ImporteeKey(importee: Importee) {
-    private val text = getDuplicateKey(importee)
-    override def hashCode(): Int = text.##
+  private class ImporteeKey(private val importee: Importee) {
+    private val member = getMemberKey(importee)
+    override def hashCode(): Int = member.##
     override def equals(obj: Any): Boolean = obj match {
-      case x: ImporteeKey => text == x.text
+      case x: ImporteeKey => member == x.member &&
+        Structurally.equal(importee, x.importee) // ignore comments and spaces
       case _ => false
     }
   }
@@ -466,7 +455,7 @@ object Imports extends RewriteFactory {
       var res = Int.MaxValue
       var rest = importees
       while (rest.nonEmpty) {
-        res = res.min(getDuplicateKey(rest.head).##)
+        res = res.min(getMemberKey(rest.head).##)
         rest = rest.tail
       }
       res
@@ -1804,17 +1793,16 @@ object Imports extends RewriteFactory {
       else {
         val wildcard = importees.findOrNull(isWildcard)
         val givenAll = importees.findOrNull(isGivenAll)
-        val seen = mutable.HashSet.empty[String]
+        val seen = mutable.HashSet.empty[ImporteeKey]
         // keep the last duplicate; keeping the first could change the output
         importees.reverse.filter {
           case t: Importee.Wildcard => t eq wildcard
           case t: Importee.GivenAll => t eq givenAll
           case t: Importee.Name =>
-            val name = t.name.value
             (mayKeepNamesImportedByWildcard || (wildcard eq null) ||
-              importees.hides(t.name)) && seen.add(name)
+              importees.hides(t.name)) && seen.add(new ImporteeKey(t))
           case t: Importee.Given => (givenAll eq null) &&
-            seen.add(s"\n${t.text}")
+            seen.add(new ImporteeKey(t))
           case _ => true
         }.reverse
       }
