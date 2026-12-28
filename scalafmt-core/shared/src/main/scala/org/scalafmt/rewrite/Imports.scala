@@ -177,7 +177,11 @@ object Imports extends RewriteFactory {
 
   private type Selectors = List[Selector]
 
-  class Selector(val tree: Importee, val text: String)
+  class Selector(val tree: Importee, val text: String) {
+
+    def sortText: String = text
+
+  }
 
   sealed abstract class Sort {
     def sortGrouping(buf: GroupingEntries): GroupingEntries
@@ -214,6 +218,11 @@ object Imports extends RewriteFactory {
     abstract class SortBase extends Sort {
       val selectorOrdering: Ordering[String]
       val groupingOrdering: Ordering[String]
+
+      private object SelectorTextOrdering extends Ordering[Selector] {
+        override def compare(x: Selector, y: Selector): Int = selectorOrdering
+          .compare(x.sortText, y.sortText)
+      }
 
       private object GroupingEntryOrdering extends Ordering[GroupingEntry] {
         override def compare(x: GroupingEntry, y: GroupingEntry): Int = {
@@ -277,7 +286,7 @@ object Imports extends RewriteFactory {
           }) += x
         }
         def sorted(obj: mutable.ListBuffer[Selector]) = obj.result()
-          .sortBy(_.text)(selectorOrdering)
+          .sorted(SelectorTextOrdering)
         // don't sort wildcards
         sorted(others) ::: sorted(givens) ::: givenAlls.result() :::
           wildcards.result()
@@ -576,7 +585,8 @@ object Imports extends RewriteFactory {
     }
 
     protected final def getSelector(selector: Importee): SelectorsText = {
-      val selectorString = getText(selector)
+      val item = toSelector(selector)
+      val selectorString = item.text
       val commentsBefore = getCommentsBefore(selector)
       val commentsAfter = getCommentsAfter(selector)
       if (mustUseBraces(selector)) {
@@ -604,7 +614,7 @@ object Imports extends RewriteFactory {
         SelectorsText(pretty, raw, selector :: Nil)
       } else SelectorsText(
         selectorString,
-        selectorString,
+        if (needRaw) item.sortText else selectorString,
         selector :: Nil,
         commentsBefore,
         commentsAfter,
@@ -650,7 +660,8 @@ object Imports extends RewriteFactory {
         }
         val pretty = sb.append(closeBrace).result()
         val raw =
-          if (needRaw) tuples.map(_.text).mkString("{", ",", "}") else pretty
+          if (needRaw) tuples.iterator.map(_.sortText).mkString("{", ",", "}")
+          else pretty
         SelectorsText(pretty, raw, selectors)
       }
 
