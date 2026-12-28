@@ -22814,11 +22814,7 @@ rewrite.imports.sort = ascii
 ===
 import a.{given Conversion[B,A], given Conversion[B, C]}
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,1 +1,1 @@
--import a.{given Conversion[B, C], given Conversion[B, A]}
-+import a.{given Conversion[B, A], given Conversion[B, C]}
+import a.{given Conversion[B, A], given Conversion[B, C]}
 <<< a given of a function type with parentheses around its parameter, sort ascii
 rewrite.imports.sort = ascii
 ===
@@ -22939,11 +22935,7 @@ rewrite.imports.sort = ascii
 ===
 import a.{given Ordering[_], given Ordering[Int]}
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,1 +1,1 @@
--import a.{given Ordering[Int], given Ordering[?]}
-+import a.{given Ordering[?], given Ordering[Int]}
+import a.{given Ordering[?], given Ordering[Int]}
 <<< givens of a type name and of a wildcard type, formatted, sort ascii
 rewrite.imports.sort = ascii
 ===
@@ -22967,11 +22959,7 @@ rewrite.imports.sort = ascii
 ===
 import a.{given Show[*], given Show[Int]}
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,1 +1,1 @@
--import a.{given Show[_], given Show[Int]}
-+import a.{given Show[Int], given Show[_]}
+import a.{given Show[Int], given Show[_]}
 <<< givens of a placeholder and of a type name, formatted, sort ascii, convertToNewSyntax
 rewrite.scala3.convertToNewSyntax = true
 rewrite.imports.sort = ascii
@@ -22990,59 +22978,38 @@ rewrite.imports.sort = ascii
 ===
 import a.{given Conv[A,B], given Conv[A=>B]}
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,1 +1,1 @@
--import a.{given Conv[A, B], given Conv[A => B]}
-+import a.{given Conv[A => B], given Conv[A, B]}
+import a.{given Conv[A => B], given Conv[A, B]}
 <<< givens of a function type and of two types, without spaces, sort scalastyle
 rewrite.imports.sort = scalastyle
 ===
 import a.{given Conv[A,B], given Conv[A=>B]}
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,1 +1,1 @@
--import a.{given Conv[A, B], given Conv[A => B]}
-+import a.{given Conv[A => B], given Conv[A, B]}
+import a.{given Conv[A => B], given Conv[A, B]}
 <<< givens of a function type and of two types, without spaces, sort original
 rewrite.imports.sort = original
 ===
 import a.{given Conv[A,B], given Conv[A=>B]}
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,1 +1,1 @@
--import a.{given Conv[A, B], given Conv[A => B]}
-+import a.{given Conv[A => B], given Conv[A, B]}
+import a.{given Conv[A => B], given Conv[A, B]}
 <<< givens of an infix type without spaces and of a type name, sort ascii
 rewrite.imports.sort = ascii
 ===
 import a.{given Show[A|B], given Show[A]}
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,1 +1,1 @@
--import a.{given Show[A], given Show[A | B]}
-+import a.{given Show[A | B], given Show[A]}
+import a.{given Show[A | B], given Show[A]}
 <<< givens of one type constructor, the second too long for a line, sort ascii
 maxColumn = 40
 rewrite.imports.sort = ascii
 ===
 import a.{given Conversion[A, B], given Conversion[Aaaaaaaaaaaaaaaaaaaa, Bbbbbbbbbbbbbbbbbbbb]}
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,7 +1,7 @@
- import a.{
--  given Conversion[A, B],
-   given Conversion[
-     Aaaaaaaaaaaaaaaaaaaa,
-     Bbbbbbbbbbbbbbbbbbbb
--  ]
-+  ],
-+  given Conversion[A, B]
- }
+import a.{
+  given Conversion[A, B],
+  given Conversion[
+    Aaaaaaaaaaaaaaaaaaaa,
+    Bbbbbbbbbbbbbbbbbbbb
+  ]
+}
 <<< two givens of one type constructor, one without spaces, unfold, sort ascii
 rewrite.imports {
   selectors = unfold
@@ -23051,8 +23018,8 @@ rewrite.imports {
 ===
 import a.{given Conversion[B,A], given Conversion[B, C]}
 >>>
-import a.given Conversion[B, C]
 import a.given Conversion[B, A]
+import a.given Conversion[B, C]
 <<< two importers of one reference with givens of one type constructor, one without spaces, fold, sort ascii
 rewrite.imports {
   selectors = fold
@@ -23062,11 +23029,7 @@ rewrite.imports {
 import a.{given Conversion[B,A]}
 import a.{given Conversion[B, C]}
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,1 +1,1 @@
--import a.{given Conversion[B, C], given Conversion[B, A]}
-+import a.{given Conversion[B, A], given Conversion[B, C]}
+import a.{given Conversion[B, A], given Conversion[B, C]}
 <<< two statements with givens of one type constructor, one without spaces, groups, sort ascii
 rewrite.imports {
   sort = ascii
@@ -23076,12 +23039,8 @@ rewrite.imports {
 import a.given Conversion[B,A]
 import a.given Conversion[B, C]
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,2 +1,2 @@
--import a.given Conversion[B, C]
- import a.given Conversion[B, A]
-+import a.given Conversion[B, C]
+import a.given Conversion[B, A]
+import a.given Conversion[B, C]
 <<< two statements with two givens each, one without spaces, groups, sort ascii
 rewrite.imports {
   sort = ascii
@@ -23091,38 +23050,34 @@ rewrite.imports {
 import a.{given Conversion[B,A], given X}
 import a.{given Conversion[B, C], given X}
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,2 +1,2 @@
--import a.{given Conversion[B, C], given X}
- import a.{given Conversion[B, A], given X}
-+import a.{given Conversion[B, C], given X}
+import a.{given Conversion[B, A], given X}
+import a.{given Conversion[B, C], given X}
 <<< givens of a type name and of an infix type, neverAroundInfixTypes, sort ascii
 rewrite.imports.sort = ascii
 spaces.neverAroundInfixTypes = ["|"]
 ===
 import a.{given Show[A], given Show[A|B]}
 >>>
-import a.{given Show[A], given Show[A|B]}
+import a.{given Show[A|B], given Show[A]}
 <<< givens of function types, the first with parentheses around its parameter, sort ascii
 rewrite.imports.sort = ascii
 ===
 import a.{given Conv[(B) => C], given Conv[A => C]}
 >>>
-import a.{given Conv[(B) => C], given Conv[A => C]}
+import a.{given Conv[A => C], given Conv[(B) => C]}
 <<< givens of two refinements, sort ascii
 rewrite.imports.sort = ascii
 ===
 import a.{given Aux[A] {type B = Integer}, given Aux[A] {type B = Int}}
 >>>
-import a.{given Aux[A] {type B = Integer}, given Aux[A] {type B = Int}}
+import a.{given Aux[A] {type B = Int}, given Aux[A] {type B = Integer}}
 <<< givens of function types, one from a wildcard, sort ascii, convertToNewSyntax
 rewrite.scala3.convertToNewSyntax = true
 rewrite.imports.sort = ascii
 ===
 import a.{given F[Int => Int], given F[_ => Int]}
 >>>
-import a.{given F[Int => Int], given F[_ => Int]}
+import a.{given F[_ => Int], given F[Int => Int]}
 <<< a block comment above an import, between imports, fold and sort
 rewrite.imports.selectors = fold
 rewrite.imports.groups = [[".*"]]
