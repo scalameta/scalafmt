@@ -4480,7 +4480,10 @@ of [selectors](#imports-selectors):
 - `fold` or `keep`: within the same braces as the wildcard, as in `import a.{b, *}`
 - `unfold`: in an import without the wildcard, as in `import a.b`
 
-Regardless of this setting, the rule will de-duplicate identical import statements.
+Regardless of this setting, the rule will de-duplicate equivalent import
+statements, whatever the order or the syntax of their selectors. It compares
+only consecutive statements, unless it moves imports together under
+[`rewrite.imports.contiguousGroups = no`](#imports-groups).
 
 Example with statement-level dedup:
 
