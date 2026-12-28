@@ -161,7 +161,9 @@ object Imports extends RewriteFactory {
       padding: String = "",
   )
 
-  private type StatementKeys = mutable.HashSet[String]
+  /** Equal for statements that are duplicates. */
+  private type StatementKey = (String, List[(String, ClauseKey)])
+  private type StatementKeys = mutable.HashSet[StatementKey]
 
   /** Consecutive imports or exports. */
   private type ImportStats = IndexedSeq[ImportExportStat]
@@ -183,8 +185,8 @@ object Imports extends RewriteFactory {
         ref: String,
         selectors: SelectorsText,
         seen: StatementKeys,
-    ): Unit = if (seen.add(s"$kw $ref${selectors.pretty}")) buffer +=
-      GroupingEntry(kw, ref, selectors)
+    ): Unit = if (seen.add((kw, (ref, new ClauseKey(selectors.importees)) :: Nil)))
+      buffer += GroupingEntry(kw, ref, selectors)
 
     def entries(): GroupingEntries = {
       if (null eq result) {
@@ -620,11 +622,11 @@ object Imports extends RewriteFactory {
     private val openBrace = if (padBraces) "{ " else "{"
     private val closeBrace = if (padBraces) " }" else "}"
 
-    // write now what ConvertToNewScala3Syntax writes, to sort and compare by it
+    // write now what ConvertToNewScala3Syntax writes, to sort by it
     private val toNewSyntax = ConvertToNewScala3Syntax.enabled(ctx.style)
     private val writesStar = toNewSyntax &&
       ConvertToNewScala3Syntax.convertsImportWildcard(ctx.style)
-    protected val writesAs = toNewSyntax &&
+    private val writesAs = toNewSyntax &&
       ConvertToNewScala3Syntax.convertsImportRename(ctx.style)
     /* Check only that a range exists: the formatter applies it to the lines
      * after the rewrite, and would print the padding of those outside it. */
@@ -1497,7 +1499,7 @@ object Imports extends RewriteFactory {
       while (rest.nonEmpty) {
         val imports = rest.head
         rest = rest.tail
-        val seen = mutable.HashSet.empty[String]
+        val seen = mutable.HashSet.empty[StatementKey]
         var idx = 0
         while (idx < imports.length) {
           val stat = imports(idx)
@@ -1814,9 +1816,9 @@ object Imports extends RewriteFactory {
       }
 
     private def processConsecutive(stats: ImportStats): Unit = {
-      val seen = mutable.HashSet.empty[String]
+      val seen =
+        if (stats.length > 1) mutable.HashSet.empty[StatementKey] else null
       val sb = new StringBuilder()
-      val text = new StringBuilder()
       val newTexts = new mutable.ArrayBuffer[String]
       val commentsAbove = new mutable.ArrayBuffer[T]
 
@@ -1825,8 +1827,7 @@ object Imports extends RewriteFactory {
         val t = stats(idx)
         idx += 1
         val head = TreeOps.headTokenOrNull(t)
-        text.clear()
-        text.append(head.text)
+        val key = List.newBuilder[(String, ClauseKey)]
         newTexts.clear()
         commentsAbove.clear()
         var changed = false
@@ -1841,8 +1842,8 @@ object Imports extends RewriteFactory {
             commentsBefore.nonEmpty &&
             commentsBefore.head.start >= importer.begOffset
           ) commentsAbove ++= commentsBefore
-          text.append(' ').append(getRefAndDotToCompare(importer))
-            .append(selectors.pretty)
+          if (seen ne null) key +=
+            getRefAndDotToCompare(importer) -> new ClauseKey(selectors.importees)
           sb.clear()
           sb.append(getRefAndDotAsInSource(importer)).append(selectors.padding)
             .append(selectors.pretty)
@@ -1857,7 +1858,7 @@ object Imports extends RewriteFactory {
           changed ||= newText != importer.text
           newTexts += newText
         }
-        if (!seen.add(text.result())) removeStat(t)
+        if ((seen ne null) && !seen.add((head.text, key.result()))) removeStat(t)
         else if (changed) {
           implicit val patchBuilder = Seq.newBuilder[TokenPatch]
           val iter = newTexts.iterator
@@ -1895,26 +1896,18 @@ object Imports extends RewriteFactory {
         val imports = rest.head
         rest = rest.tail
         if (imports.length > 1) {
-          val seen = mutable.HashSet.empty[String]
+          val seen = mutable.HashSet.empty[StatementKey]
           var idx = 0
           while (idx < imports.length) {
             val t = imports(idx)
             idx += 1
             val kw = TreeOps.headTokenOrNull(t).text
-            if (!seen.add(t.importers.map(getKey).mkString(kw, ",", "")))
-              removeStat(t)
+            val importers = t.importers
+              .map(x => getRefAndDotToCompare(x) -> new ClauseKey(x.importees))
+            if (!seen.add(kw -> importers)) removeStat(t)
           }
         }
       }
-    }
-
-    private def getKey(importer: Importer): String = {
-      // `pretty` omits the braces around a lone selector; the output has them
-      val inBraces = !writesAs && TreeOps.lastTokenOrNull(importer)
-        .is[T.RightBrace]
-      val selectors = getSelectors(importer.importees)
-      getRefAndDotToCompare(importer) + selectors.pretty +
-        (if (inBraces) "}" else "")
     }
   }
 

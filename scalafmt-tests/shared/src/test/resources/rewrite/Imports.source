@@ -1403,7 +1403,6 @@ import a.x
 import a.{y => z, given}
 import a.*
 import a.given
-import a._
 import a.given Z
 <<< #3189 ascii !expand
 rewrite.imports.sort = ascii
@@ -22785,33 +22784,21 @@ import a.given Conversion[A, B]
 import a.{given Conversion[A,B]}
 import a.{given Conversion[A, B]}
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,2 +1,1 @@
- import a.{given Conversion[A, B]}
--import a.{given Conversion[A, B]}
+import a.{given Conversion[A, B]}
 <<< a given of a type with and without spaces, keep, sort ascii
 rewrite.imports.sort = ascii
 ===
 import a.{given Conversion[A,B]}
 import a.{given Conversion[A, B]}
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,2 +1,1 @@
- import a.given Conversion[A, B]
--import a.given Conversion[A, B]
+import a.given Conversion[A, B]
 <<< a given of a type with and without spaces, unfold
 rewrite.imports.selectors = unfold
 ===
 import a.{given Conversion[A,B]}
 import a.{given Conversion[A, B]}
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,2 +1,1 @@
- import a.given Conversion[A, B]
--import a.given Conversion[A, B]
+import a.given Conversion[A, B]
 <<< a given of a function type with and without spaces, groups, sort ascii
 rewrite.imports {
   sort = ascii
@@ -22821,11 +22808,7 @@ rewrite.imports {
 import a.{given Conv[A=>B, C]}
 import a.{given Conv[A => B, C]}
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,2 +1,1 @@
- import a.given Conv[A => B, C]
--import a.given Conv[A => B, C]
+import a.given Conv[A => B, C]
 <<< two givens of one type constructor, one without spaces, sort ascii
 rewrite.imports.sort = ascii
 ===
@@ -22874,76 +22857,51 @@ import a.{given Show[`Foo`]}
 import a.{given Show[Foo]}
 >>>
 import a.{given Show[`Foo`]}
-import a.{given Show[Foo]}
 <<< a given of a function type with and without parentheses, keep
 import a.{given Conversion[(A) => B, C]}
 import a.{given Conversion[A => B, C]}
 >>>
 import a.{given Conversion[(A) => B, C]}
-import a.{given Conversion[A => B, C]}
 <<< a given of a wildcard type in both syntaxes, keep
 import a.{given Ordering[_]}
 import a.{given Ordering[?]}
 >>>
 import a.{given Ordering[_]}
-import a.{given Ordering[?]}
 <<< a given of a wildcard type in both syntaxes, keep, convertToNewSyntax
 rewrite.scala3.convertToNewSyntax = true
 ===
 import a.{given Ordering[_]}
 import a.{given Ordering[?]}
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,2 +1,1 @@
- import a.given Ordering[?]
--import a.given Ordering[?]
+import a.given Ordering[?]
 <<< a given of a type with a refinement, with and without inner spaces, keep
 import a.{given Aux[A] { type B = Int }}
 import a.{given Aux[A] {type B = Int}}
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,2 +1,1 @@
- import a.{given Aux[A] {type B = Int}}
--import a.{given Aux[A] {type B = Int}}
+import a.{given Aux[A] {type B = Int}}
 <<< a given of a type repeated, the first over two lines, keep
 import a.{given Conversion[A,
   B]}
 import a.{given Conversion[A, B]}
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,2 +1,1 @@
- import a.{given Conversion[A, B]}
--import a.{given Conversion[A, B]}
+import a.{given Conversion[A, B]}
 <<< a given of a type repeated, a line comment inside with and without a space, keep
 import a.{given Conversion[A, //c
   B]}
 import a.{given Conversion[A, // c
   B]}
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,12 +1,6 @@
- import a.{
-   given Conversion[
-     A, // c
-     B
-   ]
- }
--import a.{
--  given Conversion[
--    A, // c
--    B
--  ]
--}
+import a.{
+  given Conversion[
+    A, // c
+    B
+  ]
+}
 <<< a given of a type repeated, a block comment inside the first, keep
 import a.{given Show[A /* x */]}
 import a.{given Show[A]}
 >>>
 import a.{given Show[A /* x */ ]}
-import a.{given Show[A]}
 <<< two importers of one reference with one given of a type, with and without spaces, fold
 rewrite.imports.selectors = fold
 ===
@@ -24725,7 +24683,6 @@ import a.{
 }
 >>>
 import a.{b, c}
-import a.{c, b}
 <<< two selectors in four layouts, one reversed, keep, sort ascii
 rewrite.imports.sort = ascii
 ===
@@ -24750,7 +24707,6 @@ import a.{
 }
 >>>
 import a.{b, c}
-import a.{c, b}
 <<< two selectors in four layouts, one reversed, unfold
 rewrite.imports.selectors = unfold
 ===
@@ -24785,14 +24741,12 @@ import a.{b, c}
 import a.{c, b}
 >>>
 import a.{b, c}
-import a.{c, b}
 <<< two importers in one import, selectors reversed, then importers reversed, keep
 import a.{b, c}, d.{e}
 import a.{c, b}, d.e
 import d.e, a.{b, c}
 >>>
 import a.{b, c}, d.{e}
-import a.{c, b}, d.e
 import d.e, a.{b, c}
 <<< an export with its selectors in both orders, and an import, keep
 export a.{b, c}
@@ -24800,7 +24754,6 @@ export a.{c, b}
 import a.{b, c}
 >>>
 export a.{b, c}
-export a.{c, b}
 import a.{b, c}
 <<< statements that share some selectors, keep
 import a.{b, c}
@@ -24836,7 +24789,6 @@ import a.{X}
 import a.{ X }
 >>>
 import a.X
-import a.{X}
 <<< one selector without braces, in braces and in padded braces, keep, sort ascii
 rewrite.imports.sort = ascii
 ===
@@ -24874,7 +24826,6 @@ import a.`X`
 import a.X
 >>>
 import a.`X`
-import a.X
 <<< a name, then the name beside another, each with a trailing comment, keep
 import a.c // y
 import a.{b, c} // x
@@ -25151,7 +25102,6 @@ import a._
 import a.*
 >>>
 import a._
-import a.*
 <<< a wildcard in both syntaxes, keep, sort ascii
 rewrite.imports.sort = ascii
 ===
@@ -25159,7 +25109,6 @@ import a._
 import a.*
 >>>
 import a._
-import a.*
 <<< a wildcard in both syntaxes, keep, convertToNewSyntax
 rewrite.scala3.convertToNewSyntax = true
 ===
@@ -25182,7 +25131,6 @@ import a._
 import a.*
 >>>
 import a._
-import a.*
 <<< a wildcard in both syntaxes, unfold, convertToNewSyntax
 rewrite.scala3.convertToNewSyntax = true
 rewrite.imports.selectors = unfold
@@ -25198,8 +25146,6 @@ import a.{b as c}
 import a.b as c
 >>>
 import a.{b => c}
-import a.{b as c}
-import a.b as c
 <<< a rename in both syntaxes, with and without spaces, keep, sort ascii
 rewrite.imports.sort = ascii
 ===
@@ -25209,7 +25155,6 @@ import a.{b as c}
 import a.b as c
 >>>
 import a.{b => c}
-import a.b as c
 <<< a rename in both syntaxes, with and without spaces, keep, convertToNewSyntax
 rewrite.scala3.convertToNewSyntax = true
 ===
@@ -25228,13 +25173,11 @@ import a.{b as c}
 import a.b as c
 >>>
 import a.{b => c}
-import a.b as c
 <<< an unimport in both syntaxes, keep
 import a.{b => _, *}
 import a.{b as _, *}
 >>>
 import a.{b => _, *}
-import a.{b as _, *}
 <<< a rename beside a wildcard, repeated, keep
 import a.{b => c, *}
 import a.{b=>c, *}
@@ -25260,7 +25203,6 @@ import a.{*, given}
 import a.{given, *}
 >>>
 import a.{given, *}
-import a.{*, given}
 <<< a given and a wildcard in both orders, repeated, keep, sort ascii
 rewrite.imports.sort = ascii
 ===
@@ -25360,7 +25302,6 @@ import a.{b, c}
 import a.{b,/* x */ c}
 >>>
 import a.{b, /* x */ c}
-import a.{b, c}
 <<< two selectors, a comment between them in two of three copies, keep, sort ascii
 rewrite.imports.sort = ascii
 ===
@@ -25369,7 +25310,6 @@ import a.{b, c}
 import a.{b,/* x */ c}
 >>>
 import a.{b, /* x */ c}
-import a.{b, c}
 <<< two selectors, a comment between them in two of three copies, unfold
 rewrite.imports.selectors = unfold
 ===
