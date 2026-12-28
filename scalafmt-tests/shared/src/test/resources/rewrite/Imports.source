@@ -20995,6 +20995,76 @@ import c.given
 import c.`given`
 import d.`given`
 import d.given
+<<< a name `given`, then a plain given, keep
+import a.`given`
+import a.given
+>>>
+import a.`given`
+import a.given
+<<< a name `given`, then a plain given, unfold
+rewrite.imports.selectors = unfold
+===
+import a.`given`
+import a.given
+>>>
+import a.`given`
+import a.given
+<<< a plain given, then a name `given`, keep, scala213source3
+runner.dialect = scala213source3
+===
+import a.given
+import a.`given`
+>>>
+import a.given
+import a.`given`
+<<< a plain given and a name `given` in one importer, removeRedundantSelectors, unfold
+rewrite.imports {
+  selectors = unfold
+  removeRedundantSelectors = true
+}
+===
+import a.{given, `given`}
+>>>
+import a.given
+import a.`given`
+<<< a name `given` beside a plain given, then a name, removeRedundantSelectors, unfold
+rewrite.imports {
+  selectors = unfold
+  removeRedundantSelectors = true
+}
+===
+import a.{`given`, given}
+import a.X
+>>>
+import a.`given`
+import a.given
+import a.X
+<<< a plain given, then a name `given` beside a name, fold, scala213source3
+runner.dialect = scala213source3
+rewrite.imports.selectors = fold
+===
+import a.given
+import a.{`given`, X}
+>>>
+import a.{given, X}
+<<< a plain given, then a name `given` beside a name, removeRedundantSelectors, fold, scala213source3
+runner.dialect = scala213source3
+rewrite.imports {
+  selectors = fold
+  removeRedundantSelectors = true
+}
+===
+import a.given
+import a.{`given`, X}
+>>>
+import a.{given, X}
+<<< a plain given and a name `given` in one importer, removeRedundantSelectors, scala213source3
+runner.dialect = scala213source3
+rewrite.imports.removeRedundantSelectors = true
+===
+import a.{given, `given`}
+>>>
+import a.`given`
 <<< exports of names beside wildcards, removeRedundantSelectors, fold, scala3
 runner.dialect = scala3
 rewrite.imports {
@@ -22695,6 +22765,422 @@ import a.{b=>c}
 import a.{b => c}
 >>>
 import a.{b => c}
+<<< fold, removeRedundantSelectors, a given of a type with and without spaces
+rewrite.imports {
+  selectors = fold
+  removeRedundantSelectors = true
+}
+===
+import a.{given Conversion[A,B]}
+import a.{given Conversion[A, B]}
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,1 +1,1 @@
+-import a.{given Conversion[A, B], given Conversion[A, B]}
++import a.given Conversion[A, B]
+<<< removeRedundantSelectors, a given of a type with and without spaces in one import
+rewrite.imports.removeRedundantSelectors = true
+===
+import a.{given Conversion[A,B], given Conversion[A, B]}
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,1 +1,1 @@
+-import a.{given Conversion[A, B], given Conversion[A, B]}
++import a.given Conversion[A, B]
+<<< a given of a type with and without spaces, keep
+import a.{given Conversion[A,B]}
+import a.{given Conversion[A, B]}
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,2 +1,1 @@
+ import a.{given Conversion[A, B]}
+-import a.{given Conversion[A, B]}
+<<< a given of a type with and without spaces, keep, sort ascii
+rewrite.imports.sort = ascii
+===
+import a.{given Conversion[A,B]}
+import a.{given Conversion[A, B]}
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,2 +1,1 @@
+ import a.given Conversion[A, B]
+-import a.given Conversion[A, B]
+<<< a given of a type with and without spaces, unfold
+rewrite.imports.selectors = unfold
+===
+import a.{given Conversion[A,B]}
+import a.{given Conversion[A, B]}
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,2 +1,1 @@
+ import a.given Conversion[A, B]
+-import a.given Conversion[A, B]
+<<< a given of a function type with and without spaces, groups, sort ascii
+rewrite.imports {
+  sort = ascii
+  groups = [["a\\..*"]]
+}
+===
+import a.{given Conv[A=>B, C]}
+import a.{given Conv[A => B, C]}
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,2 +1,1 @@
+ import a.given Conv[A => B, C]
+-import a.given Conv[A => B, C]
+<<< two givens of one type constructor, one without spaces, sort ascii
+rewrite.imports.sort = ascii
+===
+import a.{given Conversion[B,A], given Conversion[B, C]}
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,1 +1,1 @@
+-import a.{given Conversion[B, C], given Conversion[B, A]}
++import a.{given Conversion[B, A], given Conversion[B, C]}
+<<< a given of a function type with parentheses around its parameter, sort ascii
+rewrite.imports.sort = ascii
+===
+import a.{b, given Conversion[(A) => B, C]}
+>>>
+import a.{b, given Conversion[(A) => B, C]}
+<<< a given of a type with a refinement on one line, sort ascii
+rewrite.imports.sort = ascii
+===
+import a.{b, given Aux[A] { type B = Int }}
+>>>
+import a.{b, given Aux[A] {type B = Int}}
+<<< a given of a type in backquotes, sort ascii
+rewrite.imports.sort = ascii
+===
+import a.{b, given Show[`Foo`]}
+>>>
+import a.{b, given Show[`Foo`]}
+<<< a given of a type with a refinement on two lines, sort ascii
+rewrite.imports.sort = ascii
+===
+import a.{b, given Aux[A] {
+  type B = Int
+  type C = Int
+}}
+>>>
+import a.{
+  b,
+  given Aux[A] {
+    type B = Int
+    type C = Int
+  }
+}
+<<< a given of a type with and without backquotes, keep
+import a.{given Show[`Foo`]}
+import a.{given Show[Foo]}
+>>>
+import a.{given Show[`Foo`]}
+import a.{given Show[Foo]}
+<<< a given of a function type with and without parentheses, keep
+import a.{given Conversion[(A) => B, C]}
+import a.{given Conversion[A => B, C]}
+>>>
+import a.{given Conversion[(A) => B, C]}
+import a.{given Conversion[A => B, C]}
+<<< a given of a wildcard type in both syntaxes, keep
+import a.{given Ordering[_]}
+import a.{given Ordering[?]}
+>>>
+import a.{given Ordering[_]}
+import a.{given Ordering[?]}
+<<< a given of a wildcard type in both syntaxes, keep, convertToNewSyntax
+rewrite.scala3.convertToNewSyntax = true
+===
+import a.{given Ordering[_]}
+import a.{given Ordering[?]}
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,2 +1,1 @@
+ import a.given Ordering[?]
+-import a.given Ordering[?]
+<<< a given of a type with a refinement, with and without inner spaces, keep
+import a.{given Aux[A] { type B = Int }}
+import a.{given Aux[A] {type B = Int}}
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,2 +1,1 @@
+ import a.{given Aux[A] {type B = Int}}
+-import a.{given Aux[A] {type B = Int}}
+<<< a given of a type repeated, the first over two lines, keep
+import a.{given Conversion[A,
+  B]}
+import a.{given Conversion[A, B]}
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,2 +1,1 @@
+ import a.{given Conversion[A, B]}
+-import a.{given Conversion[A, B]}
+<<< a given of a type repeated, a line comment inside with and without a space, keep
+import a.{given Conversion[A, //c
+  B]}
+import a.{given Conversion[A, // c
+  B]}
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,12 +1,6 @@
+ import a.{
+   given Conversion[
+     A, // c
+     B
+   ]
+ }
+-import a.{
+-  given Conversion[
+-    A, // c
+-    B
+-  ]
+-}
+<<< a given of a type repeated, a block comment inside the first, keep
+import a.{given Show[A /* x */]}
+import a.{given Show[A]}
+>>>
+import a.{given Show[A /* x */ ]}
+import a.{given Show[A]}
+<<< two importers of one reference with one given of a type, with and without spaces, fold
+rewrite.imports.selectors = fold
+===
+import a.{given Conversion[A,B], x}
+import a.{given Conversion[A, B], y}
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,1 +1,1 @@
+-import a.{x, y, given Conversion[A, B], given Conversion[A, B]}
++import a.{x, y, given Conversion[A, B]}
+<<< two importers of one reference with one given of a type, with and without spaces, removeRedundantSelectors and groups
+rewrite.imports {
+  removeRedundantSelectors = true
+  groups = [["x\\..*"]]
+}
+===
+import a.{given Conversion[A,B], x}
+import a.{given Conversion[A, B], y}
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,2 +1,2 @@
+-import a.{x, given Conversion[A, B]}
++import a.x
+ import a.{y, given Conversion[A, B]}
+<<< a name and a given of a type with that name, keep
+import a.X
+import a.given X
+>>>
+import a.X
+import a.given X
+<<< a given beside a given of a type, then a given, removeRedundantSelectors
+rewrite.imports.removeRedundantSelectors = true
+===
+import a.{given, given X}
+import a.given
+>>>
+import a.given
+<<< givens of a wildcard type and of a type name, sort ascii, convertToNewSyntax
+rewrite.scala3.convertToNewSyntax = true
+rewrite.imports.sort = ascii
+===
+import a.{given Ordering[_], given Ordering[Int]}
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,1 +1,1 @@
+-import a.{given Ordering[Int], given Ordering[?]}
++import a.{given Ordering[?], given Ordering[Int]}
+<<< givens of a type name and of a wildcard type, formatted, sort ascii
+rewrite.imports.sort = ascii
+===
+import a.{given Ordering[Int], given Ordering[_]}
+>>>
+import a.{given Ordering[Int], given Ordering[_]}
+<<< givens of a type name and of a wildcard type, formatted, sort ascii, convertToNewSyntax without deprecated
+rewrite.scala3 {
+  convertToNewSyntax = true
+  newSyntax.deprecated = false
+}
+rewrite.imports.sort = ascii
+===
+import a.{given Ordering[Int], given Ordering[_]}
+>>>
+import a.{given Ordering[Int], given Ordering[_]}
+<<< givens of a placeholder and of a type name, sort ascii, convertToNewSyntax, scala3future
+runner.dialect = scala3future
+rewrite.scala3.convertToNewSyntax = true
+rewrite.imports.sort = ascii
+===
+import a.{given Show[*], given Show[Int]}
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,1 +1,1 @@
+-import a.{given Show[_], given Show[Int]}
++import a.{given Show[Int], given Show[_]}
+<<< givens of a placeholder and of a type name, formatted, sort ascii, convertToNewSyntax
+rewrite.scala3.convertToNewSyntax = true
+rewrite.imports.sort = ascii
+===
+import a.{given Show[*], given Show[Int]}
+>>>
+import a.{given Show[*], given Show[Int]}
+<<< givens of a function type and of two types, formatted, sort ascii
+rewrite.imports.sort = ascii
+===
+import a.{given Conv[A => B], given Conv[A, B]}
+>>>
+import a.{given Conv[A => B], given Conv[A, B]}
+<<< givens of a function type and of two types, without spaces, sort ascii
+rewrite.imports.sort = ascii
+===
+import a.{given Conv[A,B], given Conv[A=>B]}
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,1 +1,1 @@
+-import a.{given Conv[A, B], given Conv[A => B]}
++import a.{given Conv[A => B], given Conv[A, B]}
+<<< givens of a function type and of two types, without spaces, sort scalastyle
+rewrite.imports.sort = scalastyle
+===
+import a.{given Conv[A,B], given Conv[A=>B]}
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,1 +1,1 @@
+-import a.{given Conv[A, B], given Conv[A => B]}
++import a.{given Conv[A => B], given Conv[A, B]}
+<<< givens of a function type and of two types, without spaces, sort original
+rewrite.imports.sort = original
+===
+import a.{given Conv[A,B], given Conv[A=>B]}
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,1 +1,1 @@
+-import a.{given Conv[A, B], given Conv[A => B]}
++import a.{given Conv[A => B], given Conv[A, B]}
+<<< givens of an infix type without spaces and of a type name, sort ascii
+rewrite.imports.sort = ascii
+===
+import a.{given Show[A|B], given Show[A]}
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,1 +1,1 @@
+-import a.{given Show[A], given Show[A | B]}
++import a.{given Show[A | B], given Show[A]}
+<<< givens of one type constructor, the second too long for a line, sort ascii
+maxColumn = 40
+rewrite.imports.sort = ascii
+===
+import a.{given Conversion[A, B], given Conversion[Aaaaaaaaaaaaaaaaaaaa, Bbbbbbbbbbbbbbbbbbbb]}
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,7 +1,7 @@
+ import a.{
+-  given Conversion[A, B],
+   given Conversion[
+     Aaaaaaaaaaaaaaaaaaaa,
+     Bbbbbbbbbbbbbbbbbbbb
+-  ]
++  ],
++  given Conversion[A, B]
+ }
+<<< two givens of one type constructor, one without spaces, unfold, sort ascii
+rewrite.imports {
+  selectors = unfold
+  sort = ascii
+}
+===
+import a.{given Conversion[B,A], given Conversion[B, C]}
+>>>
+import a.given Conversion[B, C]
+import a.given Conversion[B, A]
+<<< two importers of one reference with givens of one type constructor, one without spaces, fold, sort ascii
+rewrite.imports {
+  selectors = fold
+  sort = ascii
+}
+===
+import a.{given Conversion[B,A]}
+import a.{given Conversion[B, C]}
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,1 +1,1 @@
+-import a.{given Conversion[B, C], given Conversion[B, A]}
++import a.{given Conversion[B, A], given Conversion[B, C]}
+<<< two statements with givens of one type constructor, one without spaces, groups, sort ascii
+rewrite.imports {
+  sort = ascii
+  groups = [["a\\..*"]]
+}
+===
+import a.given Conversion[B,A]
+import a.given Conversion[B, C]
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,2 +1,2 @@
+-import a.given Conversion[B, C]
+ import a.given Conversion[B, A]
++import a.given Conversion[B, C]
+<<< two statements with two givens each, one without spaces, groups, sort ascii
+rewrite.imports {
+  sort = ascii
+  groups = [["a\\..*"]]
+}
+===
+import a.{given Conversion[B,A], given X}
+import a.{given Conversion[B, C], given X}
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,2 +1,2 @@
+-import a.{given Conversion[B, C], given X}
+ import a.{given Conversion[B, A], given X}
++import a.{given Conversion[B, C], given X}
+<<< givens of a type name and of an infix type, neverAroundInfixTypes, sort ascii
+rewrite.imports.sort = ascii
+spaces.neverAroundInfixTypes = ["|"]
+===
+import a.{given Show[A], given Show[A|B]}
+>>>
+import a.{given Show[A], given Show[A|B]}
+<<< givens of function types, the first with parentheses around its parameter, sort ascii
+rewrite.imports.sort = ascii
+===
+import a.{given Conv[(B) => C], given Conv[A => C]}
+>>>
+import a.{given Conv[(B) => C], given Conv[A => C]}
+<<< givens of two refinements, sort ascii
+rewrite.imports.sort = ascii
+===
+import a.{given Aux[A] {type B = Integer}, given Aux[A] {type B = Int}}
+>>>
+import a.{given Aux[A] {type B = Integer}, given Aux[A] {type B = Int}}
+<<< givens of function types, one from a wildcard, sort ascii, convertToNewSyntax
+rewrite.scala3.convertToNewSyntax = true
+rewrite.imports.sort = ascii
+===
+import a.{given F[Int => Int], given F[_ => Int]}
+>>>
+import a.{given F[Int => Int], given F[_ => Int]}
 <<< a block comment above an import, between imports, fold and sort
 rewrite.imports.selectors = fold
 rewrite.imports.groups = [[".*"]]
@@ -23957,6 +24443,219 @@ import a.Z
 >>>
 import a.{X, Z}
 import b.Y
+<<< three importers of one reference, two of them split at a dot, fold
+rewrite.imports.selectors = fold
+===
+import a.
+  b.X
+import a
+  .b.Y
+import a.b.Z
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,3 +1,1 @@
+-import a.b.X
+-import a.b.Y
+-import a.b.Z
++import a.b.{X, Y, Z}
+<<< a reference split at a dot, groups
+rewrite.imports.groups = [["a\\..*"]]
+===
+import c.Z
+import a.
+  b.X
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,2 +1,3 @@
+-import c.Z
+ import a.b.X
++
++import c.Z
+<<< a reference split at a dot, then its wildcard, removeRedundantSelectors and groups
+rewrite.imports {
+  removeRedundantSelectors = true
+  groups = [["x\\..*"]]
+}
+===
+import a.
+  b.X
+import a.b.*
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,2 +1,1 @@
+-import a.b.X
+ import a.b.*
+<<< a reference split at a dot, then another, groups, sort ascii
+rewrite.imports {
+  sort = ascii
+  groups = [["x\\..*"]]
+}
+===
+import a.
+  b.Y
+import a.a.X
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,2 +1,2 @@
+-import a.b.Y
+ import a.a.X
++import a.b.Y
+<<< an import repeated, the first split at a dot, keep
+import a.
+  b.X
+import a.b.X
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,2 +1,1 @@
+ import a.b.X
+-import a.b.X
+<<< an import repeated, the first split at a dot, keep, sort ascii
+rewrite.imports.sort = ascii
+===
+import a.
+  b.X
+import a.b.X
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,2 +1,1 @@
+ import a.b.X
+-import a.b.X
+<<< an import repeated, the first split at a dot, unfold
+rewrite.imports.selectors = unfold
+===
+import a.
+  b.X
+import a.b.X
+>>>
+Idempotency violated
+=> Diff (- expected, + obtained)
+@@ -1,2 +1,1 @@
+ import a.b.X
+-import a.b.X
+<<< an import repeated, the first with a line comment after a dot, unfold
+rewrite.imports.selectors = unfold
+===
+import a. // c
+  b.X
+import a.b.X
+>>>
+import a. // c
+b.X
+import a.b.X
+<<< an import repeated, the first split before a dot, newlines.source = keep, keep
+newlines.source = keep
+===
+import a
+  .b.X
+import a.b.X
+>>>
+import a
+  .b.X
+import a.b.X
+<<< a reference split before a dot, newlines.source = keep, sort ascii
+newlines.source = keep
+rewrite.imports.sort = ascii
+===
+import a
+  .b.{Y, X}
+>>>
+import a
+  .b.{X, Y}
+<<< a reference split after a dot, newlines.source = keep, sort ascii
+newlines.source = keep
+rewrite.imports.sort = ascii
+===
+import a.
+  b.{Y, X}
+>>>
+import a.
+  b.{X, Y}
+<<< two importers of one reference, the first split before a dot, newlines.source = keep, fold
+newlines.source = keep
+rewrite.imports.selectors = fold
+===
+import a
+  .b.X
+import a.b.Y
+>>>
+import a
+  .b.X
+import a.b.Y
+<<< two importers of one reference, the second split before a dot, newlines.source = keep, fold, sort ascii
+newlines.source = keep
+rewrite.imports {
+  selectors = fold
+  sort = ascii
+}
+===
+import a.b.Y
+import a
+  .b.X
+>>>
+import a.b.Y
+import a
+  .b.X
+<<< two importers of one reference, the first split before a dot, newlines.source = keep, unfold, removeRedundantSelectors
+newlines.source = keep
+rewrite.imports {
+  selectors = unfold
+  removeRedundantSelectors = true
+}
+===
+import a
+  .b.{X, Y}
+import a.b.Z
+>>>
+import a
+  .b.X
+import a
+  .b.Y
+import a.b.Z
+<<< a reference split before a dot, newlines.source = keep, groups
+newlines.source = keep
+rewrite.imports.groups = [["a\\.b\\..*"]]
+===
+import c.Z
+import a
+  .b.X
+>>>
+import c.Z
+import a
+  .b.X
+<<< a reference split before a dot, then another, newlines.source = keep, groups, sort ascii
+newlines.source = keep
+rewrite.imports {
+  sort = ascii
+  groups = [["x\\..*"]]
+}
+===
+import a
+  .b.Y
+import a.a.X
+>>>
+import a
+  .b.Y
+import a.a.X
+<<< a reference with and without backquotes, keep
+import `a`.X
+import a.X
+>>>
+import `a`.X
+import a.X
+<<< a reference with and without backquotes, fold
+rewrite.imports.selectors = fold
+===
+import `a`.X
+import a.X
+>>>
+import `a`.X
+import a.X
 <<< two references, one of them twice, between blank lines, newlines.source = fold
 newlines.source = fold
 ===
@@ -24129,6 +24828,30 @@ import a.{
 >>>
 import a.b
 import a.c
+<<< two selectors in both orders, groups
+rewrite.imports.groups = [["x\\..*"]]
+===
+import a.{b, c}
+import a.{c, b}
+>>>
+import a.{b, c}
+import a.{c, b}
+<<< two importers in one import, selectors reversed, then importers reversed, keep
+import a.{b, c}, d.{e}
+import a.{c, b}, d.e
+import d.e, a.{b, c}
+>>>
+import a.{b, c}, d.{e}
+import a.{c, b}, d.e
+import d.e, a.{b, c}
+<<< an export with its selectors in both orders, and an import, keep
+export a.{b, c}
+export a.{c, b}
+import a.{b, c}
+>>>
+export a.{b, c}
+export a.{c, b}
+import a.{b, c}
 <<< statements that share some selectors, keep
 import a.{b, c}
 import a.b
@@ -24195,6 +24918,12 @@ import a.X
 import a.{X}
 import a.{ X }
 >>>
+import a.X
+<<< a name with and without backquotes, keep
+import a.`X`
+import a.X
+>>>
+import a.`X`
 import a.X
 <<< a name, then the name beside another, each with a trailing comment, keep
 import a.c // y
@@ -24550,6 +25279,12 @@ import a.b as c
 >>>
 import a.{b => c}
 import a.b as c
+<<< an unimport in both syntaxes, keep
+import a.{b => _, *}
+import a.{b as _, *}
+>>>
+import a.{b => _, *}
+import a.{b as _, *}
 <<< a rename beside a wildcard, repeated, keep
 import a.{b => c, *}
 import a.{b=>c, *}
