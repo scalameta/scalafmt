@@ -177,6 +177,12 @@ object Imports extends RewriteFactory {
 
   case class GroupingEntry(kw: String, ref: String, selectors: SelectorsText) {
     lazy val labels = ref.split('.') :+ selectors.raw
+
+    /** The reference as the source of the first selector has it. */
+    def refText: String = selectors.importees.head.parent match {
+      case Some(x: Importer) => getRefAndDotAsInSource(x)
+      case _ => ref
+    }
   }
 
   private type Selectors = List[Selector]
@@ -720,6 +726,9 @@ object Imports extends RewriteFactory {
       case _ => importee.text
     }
 
+    protected final def getRefAndDotToCompare(importer: Importer): String =
+      getRefAndDotAsInSource(importer)
+
     private val toSelector =
       (importee: Importee) => new Selector(importee, getText(importee))
 
@@ -1187,7 +1196,7 @@ object Imports extends RewriteFactory {
         while (importers.nonEmpty) {
           val i = importers.head
           importers = importers.tail
-          val ref = getRef(i)
+          val ref = getRefAndDotToCompare(i)
           if (!folding) addToGroup(kw, ref, i :: Nil)
           else foldMap.getOrElseUpdate((kw, ref), mutable.ListBuffer.empty)
             .append(i)
@@ -1262,8 +1271,8 @@ object Imports extends RewriteFactory {
             tailComments.foreach(appendComments)
             tailComments.clear()
             appendIndent()
-            sb.append(kw).append(' ').append(ref).append(padding).append(pretty)
-              .appendCommentsAfter(trailingComments).appendNL
+            sb.append(kw).append(' ').append(refText).append(padding)
+              .append(pretty).appendCommentsAfter(trailingComments).appendNL
           }
         }
         idx += 1
@@ -1602,7 +1611,7 @@ object Imports extends RewriteFactory {
           import selectors.{commentsAfter, commentsBefore}
           commentsAbove ++= commentsBefore
           sb.clear()
-          sb.append(getRef(importer)).append(selectors.padding)
+          sb.append(getRefAndDotAsInSource(importer)).append(selectors.padding)
             .append(selectors.pretty)
           // leave a comment after the importer in place
           if (
@@ -1638,10 +1647,11 @@ object Imports extends RewriteFactory {
     }
   }
 
-  private def getRef(importer: Importer): String = {
-    val ref = importer.ref.text
+  private def getRefAndDotAsInSource(importer: Importer): String =
+    appendDot(importer.ref.text)
+
+  private def appendDot(ref: String): String =
     if (ref.isEmpty) "" else ref + "."
-  }
 
 }
 
