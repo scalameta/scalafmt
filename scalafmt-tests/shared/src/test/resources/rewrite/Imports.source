@@ -24436,13 +24436,7 @@ import a
   .b.Y
 import a.b.Z
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,3 +1,1 @@
--import a.b.X
--import a.b.Y
--import a.b.Z
-+import a.b.{X, Y, Z}
+import a.b.{X, Y, Z}
 <<< a reference split at a dot, groups
 rewrite.imports.groups = [["a\\..*"]]
 ===
@@ -24450,13 +24444,9 @@ import c.Z
 import a.
   b.X
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,2 +1,3 @@
--import c.Z
- import a.b.X
-+
-+import c.Z
+import a.b.X
+
+import c.Z
 <<< a reference split at a dot, then its wildcard, removeRedundantSelectors and groups
 rewrite.imports {
   removeRedundantSelectors = true
@@ -24467,11 +24457,7 @@ import a.
   b.X
 import a.b.*
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,2 +1,1 @@
--import a.b.X
- import a.b.*
+import a.b.*
 <<< a reference split at a dot, then another, groups, sort ascii
 rewrite.imports {
   sort = ascii
@@ -24482,22 +24468,14 @@ import a.
   b.Y
 import a.a.X
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,2 +1,2 @@
--import a.b.Y
- import a.a.X
-+import a.b.Y
+import a.a.X
+import a.b.Y
 <<< an import repeated, the first split at a dot, keep
 import a.
   b.X
 import a.b.X
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,2 +1,1 @@
- import a.b.X
--import a.b.X
+import a.b.X
 <<< an import repeated, the first split at a dot, keep, sort ascii
 rewrite.imports.sort = ascii
 ===
@@ -24505,11 +24483,7 @@ import a.
   b.X
 import a.b.X
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,2 +1,1 @@
- import a.b.X
--import a.b.X
+import a.b.X
 <<< an import repeated, the first split at a dot, unfold
 rewrite.imports.selectors = unfold
 ===
@@ -24517,11 +24491,7 @@ import a.
   b.X
 import a.b.X
 >>>
-Idempotency violated
-=> Diff (- expected, + obtained)
-@@ -1,2 +1,1 @@
- import a.b.X
--import a.b.X
+import a.b.X
 <<< an import repeated, the first with a line comment after a dot, unfold
 rewrite.imports.selectors = unfold
 ===
@@ -24531,7 +24501,6 @@ import a.b.X
 >>>
 import a. // c
 b.X
-import a.b.X
 <<< an import repeated, the first split before a dot, newlines.source = keep, keep
 newlines.source = keep
 ===
@@ -24541,7 +24510,6 @@ import a.b.X
 >>>
 import a
   .b.X
-import a.b.X
 <<< a reference split before a dot, newlines.source = keep, sort ascii
 newlines.source = keep
 rewrite.imports.sort = ascii
@@ -24569,8 +24537,7 @@ import a
 import a.b.Y
 >>>
 import a
-  .b.X
-import a.b.Y
+  .b.{X, Y}
 <<< two importers of one reference, the second split before a dot, newlines.source = keep, fold, sort ascii
 newlines.source = keep
 rewrite.imports {
@@ -24582,9 +24549,7 @@ import a.b.Y
 import a
   .b.X
 >>>
-import a.b.Y
-import a
-  .b.X
+import a.b.{X, Y}
 <<< two importers of one reference, the first split before a dot, newlines.source = keep, unfold, removeRedundantSelectors
 newlines.source = keep
 rewrite.imports {
@@ -24609,9 +24574,10 @@ import c.Z
 import a
   .b.X
 >>>
-import c.Z
 import a
   .b.X
+
+import c.Z
 <<< a reference split before a dot, then another, newlines.source = keep, groups, sort ascii
 newlines.source = keep
 rewrite.imports {
@@ -24623,9 +24589,9 @@ import a
   .b.Y
 import a.a.X
 >>>
+import a.a.X
 import a
   .b.Y
-import a.a.X
 <<< a reference with and without backquotes, keep
 import `a`.X
 import a.X

@@ -204,7 +204,9 @@ object Imports extends RewriteFactory {
 
     /** The reference as the source of the first selector has it. */
     def refText: String = selectors.importees.head.parent match {
-      case Some(x: Importer) => getRefAndDotAsInSource(x)
+      // a longer source text has trivia, such as a comment, that must stay
+      case Some(x: Importer) if x.ref.text.length >= ref.length =>
+        getRefAndDotAsInSource(x)
       case _ => ref
     }
   }
@@ -815,8 +817,12 @@ object Imports extends RewriteFactory {
       case _ => importee.text
     }
 
-    protected final def getRefAndDotToCompare(importer: Importer): String =
-      getRefAndDotAsInSource(importer)
+    protected final def getRefAndDotToCompare(importer: Importer): String = {
+      val tokens = importer.ref.tokens
+      if (tokens.exists(TokenOps.isTrivia))
+        appendDot(TokenOps.textWithout(tokens, TokenOps.isTrivia, "", textBuffer))
+      else getRefAndDotAsInSource(importer)
+    }
 
     private val toSelector =
       (importee: Importee) => new Selector(importee, getText(importee))
