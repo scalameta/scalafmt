@@ -366,6 +366,9 @@ object Imports extends RewriteFactory {
 
   private final val isGiven = (x: Importee) => x.is[Importee.Given]
 
+  private final val isNameOrGiven =
+    (x: Importee) => x.is[Importee.Name] || isGiven(x)
+
   private final val isARename =
     (x: Importee) => isUnimport(x) || x.is[Importee.Rename]
 
@@ -832,11 +835,14 @@ object Imports extends RewriteFactory {
         clauses += removeDuplicates(rest.head.importees)
         rest = rest.tail
       }
-      if (removing && !writesEachImporter) removeRepeatedImporters(clauses)
-      removeRedundantImportees(clauses)
-      // an importer that lost a given may now hold redundant importees
-      if (removing && removeRepeatedGivens(clauses))
+      // a name or a `given T` does not make other importees redundant
+      if (clauses.length != 1 || !clauses.head.forall(isNameOrGiven)) {
+        if (removing && !writesEachImporter) removeRepeatedImporters(clauses)
         removeRedundantImportees(clauses)
+        // an importer that lost a given may now hold redundant importees
+        if (removing && removeRepeatedGivens(clauses))
+          removeRedundantImportees(clauses)
+      }
       clauses
     }
 
