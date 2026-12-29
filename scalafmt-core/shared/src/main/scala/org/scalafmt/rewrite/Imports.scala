@@ -590,7 +590,8 @@ object Imports extends RewriteFactory {
       val commentsBefore = getCommentsBefore(selector)
       val commentsAfter = getCommentsAfter(selector)
       if (mustUseBraces(selector)) {
-        val sb = new StringBuilder
+        val sb = textBuffer
+        sb.clear()
         sb.append(openBrace)
         var comments = commentsBefore
         while (comments.nonEmpty) {
@@ -631,7 +632,8 @@ object Imports extends RewriteFactory {
       if (selectors.lengthCompare(1) == 0) getSelector(selectors.head)
       else {
         val tuples = settings.sort.sortSelector(selectors.map(toSelector))
-        val sb = new StringBuilder
+        val sb = textBuffer
+        sb.clear()
         sb.append(openBrace)
         var rest = tuples
         while (rest.nonEmpty) {
@@ -696,6 +698,11 @@ object Imports extends RewriteFactory {
 
     protected final def filterImportees(importer: Importer): Clause =
       filterWithImporteesToKeep(getImporteesToKeep(importer))(importer.importees)
+
+    /** One per session; two threads must not share it. Between its `clear` and
+      * `result`, do not call another method that uses it.
+      */
+    private val textBuffer = new StringBuilder
 
     /** The text of the importee as the formatter writes it. */
     private def getText(importee: Importee): String = importee match {
