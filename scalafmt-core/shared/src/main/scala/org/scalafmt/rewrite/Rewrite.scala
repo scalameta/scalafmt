@@ -110,6 +110,10 @@ trait Rewrite
 
 abstract class RewriteFactory extends Rewrite {
   def create(implicit ctx: RewriteCtx): RewriteSession
+
+  /** Must be true if the session reads the comments attached to trees. */
+  def readsComments(style: ScalafmtConfig): Boolean = false
+
   def hasChanged(v1: RewriteSettings, v2: RewriteSettings): Boolean = false
 }
 
@@ -149,8 +153,8 @@ object Rewrite {
     val rewrites = style.rewrite.rewriteFactoryRules
     if (rewrites.isEmpty) return null
 
-    style.runner
-      .parse(input, captureComments = rewrites.contains(Imports)) match {
+    val captureComments = rewrites.exists(_.readsComments(style))
+    style.runner.parse(input, captureComments) match {
       case Parsed.Success(ast) =>
         val ctx = RewriteCtx(style, input, ast, range)
         val rewriteSessions = {
