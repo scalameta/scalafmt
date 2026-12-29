@@ -6,7 +6,6 @@ import org.scalafmt.internal.*
 import org.scalafmt.util.{TokenOps, TokenTraverser, TreeOps}
 
 import scala.meta.tokens.Token as T
-import scala.meta.transversers.SimpleTraverser
 import scala.meta.{Token as _, *}
 
 import scala.collection.mutable
@@ -142,13 +141,13 @@ object Rewrite {
           }
           arr.result()
         }
-        val traverser = new SimpleTraverser {
-          override def apply(tree: Tree): Unit = {
-            rewriteSessions.foreach(_.rewrite(tree))
-            super.apply(tree)
+        ast.dfs { tree =>
+          var idx = 0
+          while (idx < rewriteSessions.length) {
+            rewriteSessions(idx).rewrite(tree)
+            idx += 1
           }
         }
-        traverser(ast)
         ctx.applyPatches
       case _ => null
     }
