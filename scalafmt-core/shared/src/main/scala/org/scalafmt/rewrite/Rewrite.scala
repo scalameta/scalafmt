@@ -46,8 +46,20 @@ case class RewriteCtx(
     // pre-sized, coder-matched builder; append directly, avoiding an intermediate
     // mapped iterator, mkString's regrowth, and a Some per patched token
     val sb = FormatWriter.presizedStringBuilder(input.text)
-    tokens.foreach(x => sb.append(patchBuilder.text(x)))
-    sb.toString
+    val chars = input.chars
+    var beg = 0
+    var idx = 0
+    while (idx < tokens.length) {
+      val tok = tokens(idx)
+      val patch = patchBuilder.getOrNull(tok)
+      idx += 1
+      if (patch ne null) {
+        sb.appendAll(chars, beg, tok.start - beg).append(patch.newTok)
+        // `tok.end` might not count all characters of a unicode escape
+        beg = if (idx < tokens.length) tokens(idx).start else chars.length
+      }
+    }
+    sb.appendAll(chars, beg, chars.length - beg).toString
   }
 
   private val isExcluded = (tp: TokenPatch) => tokenTraverser.isExcluded(tp.tok)
@@ -188,10 +200,7 @@ object RewriteCtx {
 
     def isEmpty: Boolean = self.isEmpty
 
-    def text(tok: T): String = {
-      val p = self.getOrNull(lookupKey(tok))
-      if (p eq null) tok.text else p.newTok
-    }
+    def getOrNull(tok: T): TokenPatch = self.getOrNull(lookupKey(tok))
 
     def update(tp: TokenPatch) = {
       val key = lookupKey(tp.tok)
