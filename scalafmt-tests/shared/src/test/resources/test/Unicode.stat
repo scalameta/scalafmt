@@ -28,3 +28,16 @@ object Foo {
    val test = s"${nbsp}\uc83D"
    // format: on
 }
+<<< unicode escapes of braces, with ProcedureSyntax
+runner.dialect = scala212
+rewrite.rules = [ProcedureSyntax]
+===
+object a \u007B
+  def f \u007B g \u007D
+  val b\u0061 = 2
+\u007D
+>>>
+object a {
+  def f: Unit = { g }
+  val b\u0061 = 2
+}

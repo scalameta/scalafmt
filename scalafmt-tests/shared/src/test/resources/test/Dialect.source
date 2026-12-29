@@ -80,6 +80,23 @@ interp.repositories() =
 @
 @
 import $ivy.`com.github.yyadavalli::mill-ensime:0.0.2`
+<<< reload interpreter, with Imports
+rewrite.rules = [Imports]
+rewrite.imports.groups = [[".*"]]
+rewrite.imports.sort = ascii
+===
+import b.x
+import a.x
+@
+import d.x
+import c.x
+>>> foo.sc
+import a.x
+import b.x
+
+@
+import c.x
+import d.x
 <<< #2204 annotations
 def myMethod(): Unit = doSomeStuff()
 @main
