@@ -573,6 +573,22 @@ object a {
   def foo(bar: Int): Unit
   def foo(bar: Int): Unit = { baz }
 }
+<<< procedure syntax, spaces at the end of a line
+rewrite.rules = [ProcedureSyntax]
+===
+object a {  
+  def foo { baz }  
+  // format: off
+  def  bar { baz }  
+  // format: on
+}
+>>>
+object a {
+  def foo: Unit = { baz }
+  // format: off
+  def  bar { baz }
+  // format: on
+}
 <<< procedure syntax, runner.dialect = scala3
 rewrite.rules = [ProcedureSyntax]
 runner.dialect = scala3
