@@ -129,8 +129,9 @@ object Rewrite {
 
   def apply(input: Input, style: ScalafmtConfig, range: Set[Range]): String = {
     val rewrites = style.rewrite.rewriteFactoryRules
-    if (rewrites.isEmpty) null
-    else style.runner.parse(input) match {
+    if (rewrites.isEmpty) return null
+
+    style.runner.parse(input) match {
       case Parsed.Success(ast) =>
         val ctx = RewriteCtx(style, input, ast, range)
         val rewriteSessions = {
@@ -141,7 +142,7 @@ object Rewrite {
           }
           arr.result()
         }
-        ast.dfs { tree =>
+        if (rewriteSessions.nonEmpty) ast.dfs { tree =>
           var idx = 0
           while (idx < rewriteSessions.length) {
             rewriteSessions(idx).rewrite(tree)
