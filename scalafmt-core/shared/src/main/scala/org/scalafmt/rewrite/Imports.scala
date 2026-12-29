@@ -627,7 +627,7 @@ object Imports extends RewriteFactory {
       )
     }
 
-    protected final def getSelectors(selectors: Clause): SelectorsText =
+    protected final val getSelectors = (selectors: Clause) =>
       if (selectors.lengthCompare(1) == 0) getSelector(selectors.head)
       else {
         val tuples = settings.sort.sortSelector(selectors.map(toSelector))
@@ -706,8 +706,8 @@ object Imports extends RewriteFactory {
       case _ => importee.text
     }
 
-    private def toSelector(importee: Importee): Selector =
-      new Selector(importee, getText(importee))
+    private val toSelector =
+      (importee: Importee) => new Selector(importee, getText(importee))
 
     private final def mustUseBraces(tree: Importee): Boolean = !writesAs &&
       hasArrow(tree)
@@ -1539,7 +1539,7 @@ object Imports extends RewriteFactory {
           packed += mutable.ArrayBuffer(item*); selectorsOf += selectors
         } else { packed(i) ++= item; selectorsOf(i) = null }
       }
-      if (null ne sorting) items.map(getSelectors(_)).sortBy(_.raw)(sorting)
+      if (null ne sorting) items.map(getSelectors).sortBy(_.raw)(sorting)
         .foreach(x => place(x.importees, x))
       else sortImporters(items)(identity).foreach(place(_, null)) // no selectors yet
       // duplicates keep the earliest
