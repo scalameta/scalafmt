@@ -28,7 +28,7 @@ case class RewriteCtx(
 
   val tokens: Tokens = tree.tokens
   val tokenTraverser = new TokenTraverser(tokens, input)(style)
-  private val matchingParens = TreeOps
+  private lazy val matchingParens = TreeOps
     .getMatchingDelims(tokens)(TokenOps.hash)(identity)
 
   @inline
