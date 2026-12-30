@@ -1719,7 +1719,7 @@ object SplitsAfterLeftParenOrBracket {
     }.withIndent(nlIndentLen, close, Before)
     val nlSplit = Split(nlMod, bracketPenalty * (if (oneline) 4 else 2))
       .withSingleLineNoOptimal(close, ignore = !singleLineOnly)
-      .andPolicy(Policy ? singleLineOnly || nlPolicy & penalizeNewlinesPolicy)
+      .andPolicy(if (singleLineOnly) null else nlPolicy & penalizeNewlinesPolicy)
       .andPolicy(singleArgAsInfix &&& InfixSplits(singleArgAsInfix, ft).nlPolicy)
     Seq(noSplit, nlSplit)
 
@@ -2069,7 +2069,7 @@ object SplitsAfterLeftParenOrBracket {
               else decideNewlinesOnlyBeforeToken(matchingRight(ft))
             val infix = asInfixApp(onlyArgument)
             Split(NoSplit.orNL(noSplitForNL), cost, policy)
-              .andPolicy(Policy ? noConfigStyle && singleLine(4))
+              .andPolicy(if (noConfigStyle) singleLine(4) else null)
               .andPolicy(infix &&& InfixSplits(infix, ft).nlPolicy)
           }
         Seq(split.withIndent(indent, ignore = !split.isNL))
