@@ -374,6 +374,7 @@ object Newlines {
     val ignoreSourceSplit: Boolean
     @inline
     final def in(hints: IgnoreSourceSplit*): Boolean = hints.contains(this)
+    def unfolding: Boolean
   }
 
   object IgnoreSourceSplit {
@@ -384,7 +385,9 @@ object Newlines {
   }
 
   sealed abstract class SourceHints(val ignoreSourceSplit: Boolean)
-      extends IgnoreSourceSplit
+      extends IgnoreSourceSplit {
+    override def unfolding: Boolean = false
+  }
   // the classic handler of source newlines
   case object classic extends SourceHints(ignoreSourceSplit = false)
   // try to keep newlines
@@ -392,7 +395,9 @@ object Newlines {
   // try to fold newlines into spaces (but not semicolons)
   case object fold extends SourceHints(ignoreSourceSplit = true)
   // try to turn spaces and semicolons into newlines
-  case object unfold extends SourceHints(ignoreSourceSplit = true)
+  case object unfold extends SourceHints(ignoreSourceSplit = true) {
+    override def unfolding: Boolean = true
+  }
 
   object SourceHints {
     // NB: don't allow specifying classic, only by default
@@ -406,7 +411,9 @@ object Newlines {
   // like unfold, but only for a body which cannot fit on one line
   sealed abstract class BeforeBody(val ignoreSourceSplit: Boolean)
       extends IgnoreSourceSplit
-  case object unfoldMultiline extends BeforeBody(true)
+  case object unfoldMultiline extends BeforeBody(true) {
+    override def unfolding: Boolean = true
+  }
 
   case class Infix(
       private val termSite: Infix.Site = Infix.Site.default,

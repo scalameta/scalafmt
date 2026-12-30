@@ -17395,8 +17395,7 @@ object a {
 >>>
 object a {
   def braces(x: Int) = if (x > 0) { a(x) } else { b(x) }
-  def afterBrace(x: Int) =
-    if (x > 0) { a(x) } // positive
+  def afterBrace(x: Int) = if (x > 0) { a(x) } // positive
     else { b(x) }
   def plain(x: Int) = if (x > 0) a(x) else b(x)
   def multiLineBracesBreak(x: Int) = if (x > 0) { a(x) } else { b(x) }
@@ -18668,21 +18667,17 @@ object a {
 }
 >>>
 object a {
-  val x =
-    (try compute()
+  val x = (try compute()
       finally cleanup() // done
     )
   val y = (try compute() finally cleanup())
-  val z =
-    (try compute()
+  val z = (try compute()
       catch { case _: Exception => 0 } // done
     )
-  val w =
-    (if (c) compute()
-     else cleanup() // done
-    )
-  def v =
-    (try compute()
+  val w = (if (c) compute()
+           else cleanup() // done
+  )
+  def v = (try compute()
       finally cleanup() // done
     )
 }
@@ -18877,11 +18872,10 @@ object a {
 }
 >>>
 object a {
-  def i2(x: Int) =
-    if (
-      x > lower && x < upper && isOk(x)
-    ) pos(x)
-    else negative(x, lower)
+  def i2(x: Int) = if (
+    x > lower && x < upper && isOk(x)
+  ) pos(x)
+  else negative(x, lower)
 }
 <<< forceBeforeMultilineAssign: bodies of def, body Match
 newlines.forceBeforeMultilineAssign = [{ scope = def, body = [{ regex = "^Term\\.Match$" }] }]
