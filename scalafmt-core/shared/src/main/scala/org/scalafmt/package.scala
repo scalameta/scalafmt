@@ -27,6 +27,20 @@ package object scalafmt {
     def findOrNull(pred: T => Boolean): T = obj.iterator.findOrNull(pred)
   }
 
+  private[scalafmt] implicit class ImplicitList[T >: Null <: AnyRef](
+      private val obj: List[T],
+  ) extends AnyVal {
+    def findOrNull(pred: T => Boolean): T = {
+      var rest = obj
+      while (rest.nonEmpty) {
+        val a = rest.head
+        if (pred(a)) return a
+        rest = rest.tail
+      }
+      null
+    }
+  }
+
   private[scalafmt] implicit class ImplicitIndexedSeq[T >: Null <: AnyRef](
       private val obj: collection.IndexedSeq[T],
   ) extends AnyVal {
