@@ -674,20 +674,22 @@ object SplitsAfterEquals extends Splits {
     val body = TreeOps.getBlockStat(rawBody)
     def noSpace: Boolean = hasBreak && leftOwner.is[Defn] ||
       !cfg.newlines.ignoreInSyntax && (tokens.getNonMultilineEnd(ft) eq null)
+    val nlCost = 1 + penalty
+    val isCtrl = body.isAny[Term.If, Term.ForYield, Term.TryClause]
+    val ctrlPolicy =
+      if (isCtrl) {
+        val exclude = insideBracesBlock(ft, endFt)
+        policyWithExclude(exclude, Policy.End.OnLeft, Policy.End.OnRight)(
+          PenalizeAllNewlines(endFt, Constants.ShouldBeSingleLine),
+        )
+      } else NoPolicy
     val spaceSplit =
       if (isRightCommentThenBreak(ft)) Split.ignored
-      else if (body.isAny[Term.If, Term.ForYield, Term.TryClause])
-        Split(hasBreak, 0)(Space).withOptimalToken(optimal, killOnFail = false)
-          .withPolicy {
-            val exclude = insideBracesBlock(ft, endFt)
-            policyWithExclude(exclude, Policy.End.OnLeft, Policy.End.OnRight)(
-              PenalizeAllNewlines(endFt, Constants.ShouldBeSingleLine),
-            )
-          }
+      else if (isCtrl) Split(hasBreak, 0)(Space)
+        .withOptimalToken(optimal, killOnFail = false).withPolicy(ctrlPolicy)
       else Split(noSpace, 0)(Space)
         .withOptimalToken(optimalWithComment, killOnFail = false)
-    val nlSplit = CtrlBodySplits
-      .withIndent(Split(Newline, 1 + penalty), body, endFt)
+    val nlSplit = CtrlBodySplits.withIndent(Split(Newline, nlCost), body, endFt)
     CtrlBodySplits.withCtrlKeywords(body)(spaceSplit, nlSplit)
   }
 }
