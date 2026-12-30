@@ -21536,11 +21536,10 @@ object a {
 }
 >>>
 object a {
-  def i2(x: Int) =
-    if (
-      x > lower && x < upper && isOk(x)
-    ) pos(x)
-    else negative(x, lower)
+  def i2(x: Int) = if (
+    x > lower && x < upper && isOk(x)
+  ) pos(x)
+  else negative(x, lower)
 }
 <<< forceBeforeMultilineAssign: bodies of def, body Match
 newlines.forceBeforeMultilineAssign = [{ scope = def, body = [{ regex = "^Term\\.Match$" }] }]

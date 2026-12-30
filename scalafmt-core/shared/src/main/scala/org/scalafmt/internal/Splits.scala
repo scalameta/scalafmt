@@ -613,13 +613,17 @@ object SplitsAfterEquals extends Splits {
   /** Whether a `body` that doesn't fit on one line may still start after a
     * space, if the `newlines.forceBefore...` parameters don't force a break
     */
-  def spaceOK(
-      body: Tree,
-  )(implicit fo: FormatOps, cfg: ScalafmtConfig): Boolean = {
+  def spaceOK(body: Tree, mode: Newlines.IgnoreSourceSplit)(implicit
+      fo: FormatOps,
+      cfg: ScalafmtConfig,
+  ): Boolean = {
     val hasBody = cfg.newlines.beforeMultilineAssign.hasBody
-    hasBody && {
+    val enable = hasBody ||
+      !cfg.indent.contCtrlKeywords.isEmpty && !mode.unfolding
+    enable && {
       val stat = getAssignedStat(body)
-      !stat.is[Member.Infix] // subject to `newlines.infix`
+      if (hasBody) !stat.is[Member.Infix] // subject to `newlines.infix`
+      else stat.isAny[Tree.WithCond, Term.TryClause, Term.ForClause]
     }
   }
 
@@ -652,7 +656,7 @@ object SplitsAfterEquals extends Splits {
           Seq(baseSplit.withSingleLine(endFt), newlineSplit(1))
 
         case x => fo.CtrlBodySplits
-            .folded(body, x eq Newlines.keep, spaceOK(body))(newlineSplit)
+            .folded(body, x eq Newlines.keep, spaceOK(body, x))(newlineSplit)
       }
   }
 
@@ -660,9 +664,11 @@ object SplitsAfterEquals extends Splits {
       classicSplits: => Seq[Split],
   )(implicit ft: FT, fo: FormatOps, cfg: ScalafmtConfig): Seq[Split] =
     if (cfg.newlines.getBeforeBody eq Newlines.classic) classicSplits
-    else fo.CtrlBodySplits.getWithIndent(body, endFt, spaceOK = spaceOK(body))(
-      null,
-    )(Splits.lowRankNL(ft, _))
+    else fo.CtrlBodySplits.getWithIndent(
+      body,
+      endFt,
+      spaceOK = spaceOK(body, cfg.newlines.getBeforeBody),
+    )(null)(Splits.lowRankNL(ft, _))
 
   def getSplitsValEqualsClassic(rawBody: Tree, endFt: FT)(implicit
       ft: FT,
@@ -698,7 +704,7 @@ object SplitsAfterEquals extends Splits {
       !cfg.newlines.ignoreInSyntax && (tokens.getNonMultilineEnd(ft) eq null)
     val nlCost = 1 + penalty
     val isCtrl = body.isAny[Term.If, Term.ForYield, Term.TryClause]
-    val useNLCost = isCtrl && noBreak && spaceOK(rawBody)
+    val useNLCost = isCtrl && noBreak && spaceOK(rawBody, Newlines.classic)
     val ctrlPolicy =
       if (isCtrl) {
         val exclude = insideBracesBlock(ft, endFt)
@@ -750,7 +756,7 @@ object SplitsAfterEqualsLeftArrow {
       val spaceIndents =
         if (noSpace) Seq.empty else Seq(Indent(StateColumn, endFt, After))
       SplitsAfterEquals.getSplitsDefValEquals(body, endFt, spaceIndents) {
-        val spaceOK = SplitsAfterEquals.spaceOK(body)
+        val spaceOK = SplitsAfterEquals.spaceOK(body, cfg.newlines.getBeforeBody)
         CtrlBodySplits.get(body, spaceIndents, spaceOK, beforeBody = false) {
           if (spaceIndents.nonEmpty) Split(Space, 0).withIndents(spaceIndents)
           else {

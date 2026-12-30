@@ -194,7 +194,7 @@ class FormatTests
     val explored = Debug.explored.get()
     logger.debug(s"Total explored: $explored")
     if (!onlyUnit && !onlyManual)
-      assertEquals(explored, 3655218, "total explored")
+      assertEquals(explored, 3670194, "total explored")
   }
 
 }

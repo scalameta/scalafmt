@@ -19060,8 +19060,7 @@ object a:
    def elseIfOneLine(x: Int) = if x > 0 then a(x)
      else if x < 0 then c(x)
      else d(x)
-   def thenBreak(x: Int) =
-     if x > 0
+   def thenBreak(x: Int) = if x > 0
      then a(x)
      else b(x)
    def multiLine(x: Int) = if x > 0 then
@@ -19084,8 +19083,7 @@ object a:
   else b(x)
 >>>
 object a:
-   def noElse(n: Int) =
-     if i < n // the bound
+   def noElse(n: Int) = if i < n // the bound
      then g(i)
    def withElse(x: Int) = if x > 0 then a(x)
    else b(x)
@@ -19170,8 +19168,7 @@ object a:
       b(x)
    // the rest
    else c(x)
-   def thenLine(x: Int) =
-     if x > 0
+   def thenLine(x: Int) = if x > 0
         // the test
      then a(x)
      // the rest
@@ -19278,8 +19275,7 @@ object a:
    do f(x, y)
    def yieldParens(xs: List[Int]) = for (x <- xs) // the list
      yield x + 1
-   def yieldBraceless(xs: List[Int]) =
-     for x <- xs // the list
+   def yieldBraceless(xs: List[Int]) = for x <- xs // the list
      yield x + 1
 <<< contCtrlKeywords: for, indent.yieldKeyword = false
 indent.yieldKeyword = false
@@ -19294,8 +19290,7 @@ object a:
 object a:
    def yieldParens(xs: List[Int]) = for (x <- xs) // the list
      yield x + 1
-   def yieldBraceless(xs: List[Int]) =
-     for x <- xs // the list
+   def yieldBraceless(xs: List[Int]) = for x <- xs // the list
      yield x + 1
 <<< contCtrlKeywords: other sites
 indent.contCtrlKeywords.include = [{ regex = "^Term\\.(If|Try)$" }]
@@ -19439,8 +19434,7 @@ object a:
    def h(c: Boolean): Unit = if c then
       (try a()
       finally b())
-   def ys(xs: List[Int]) =
-     (for x <- xs
+   def ys(xs: List[Int]) = (for x <- xs
      yield x)
 <<< contCtrlKeywords: enumerators, align.arrowEnumeratorGenerator
 align.arrowEnumeratorGenerator = true
@@ -19615,11 +19609,10 @@ object a:
         x
       )
    else b(x)
-   def yieldCall(xs: List[Int]) =
-     for x <- g(
-          xs
-        )
-     yield x
+   def yieldCall(xs: List[Int]) = for x <- g(
+        xs
+      )
+   yield x
    def catchCall(x: Int) = try
       g(
         x
@@ -19679,8 +19672,7 @@ object a:
           finally baz()
       case 5 => y = while c // c
           do bar()
-      case 6 => y =
-          for x <- xs // c
+      case 6 => y = for x <- xs // c
           yield x
       case 7 =>
         y = while c do bar() + bar() + bar() + bar() + bar() + bar() + bar()
@@ -19829,12 +19821,10 @@ object a:
      )
    def y = (while c
      do step())
-   val f =
-     (for x <- xs
+   val f = (for x <- xs
        yield x // done
      )
-   val g =
-     (for x <- xs
+   val g = (for x <- xs
      yield x)
 <<< contCtrlKeywords: a comment before the closing parenthesis, indent.yieldKeyword = false
 indent.yieldKeyword = false
@@ -19858,13 +19848,11 @@ object a:
      )
    def y = (while c
      do step())
-   val f =
-     (for x <- xs
-      yield x // done
-     )
-   val g =
-     (for x <- xs
-      yield x)
+   val f = (for x <- xs
+            yield x // done
+   )
+   val g = (for x <- xs
+            yield x)
 <<< contCtrlKeywords: after else, do and yield
 indent.contCtrlKeywords.include = [{ regex = "^Term\\.(If|Try|While|ForYield)$" }]
 ===
@@ -19907,8 +19895,7 @@ object a:
      do
         if d then a
         else b
-   def y2(xs: List[Int]) =
-     for x <- xs
+   def y2(xs: List[Int]) = for x <- xs
      yield
        if x > 0 then a
        else b
@@ -20102,10 +20089,9 @@ object a:
      else
         b(x)
         c(x)
-   def f9 =
-     for
-        x <- xs
-     yield x
+   def f9 = for
+      x <- xs
+   yield x
    def f11(x: Int) = if x > 0 then
       xs.map: x =>
          x + 1

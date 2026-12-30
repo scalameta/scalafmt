@@ -19614,11 +19614,9 @@ object a:
 object a:
    def f(xs: List[Int]) =
      for
-        x <-
-          if xs.isEmpty then ys
+        x <- if xs.isEmpty then ys
           else xs
-        y =
-          try g(x)
+        y = try g(x)
           catch case e: Exception => 0
      yield y
    def assign(x: Int) =
@@ -19717,9 +19715,8 @@ object a:
    def argTry(x: Int) = foo((try g(x)
      catch case e: Exception => 0))
    def g(xs: List[Int]) =
-     for x <-
-          (if xs.isEmpty then ys
-           else xs)
+     for x <- (if xs.isEmpty then ys
+               else xs)
      yield x
    def h(c: Boolean): Unit = if c then
       (try a()
@@ -19742,11 +19739,9 @@ object a:
 object a:
    def f(xs: List[Int]) =
      for
-        x <-
-          if xs.isEmpty then ys
+        x <- if xs.isEmpty then ys
           else xs
-        y =
-          try g(x)
+        y = try g(x)
           catch case e: Exception => 0
      yield y
 <<< contCtrlKeywords: a keyword line near maxColumn
@@ -19967,8 +19962,7 @@ object a:
         y = while c // c
           do bar()
       case 6 =>
-        y =
-          for x <- xs // c
+        y = for x <- xs // c
           yield x
       case 7 =>
         y = while c do bar() + bar() + bar() + bar() + bar() + bar() + bar()
@@ -20129,12 +20123,10 @@ object a:
      )
    def y = (while c
      do step())
-   val f =
-     (for x <- xs
+   val f = (for x <- xs
        yield x // done
      )
-   val g =
-     (for x <- xs
+   val g = (for x <- xs
      yield x)
 <<< contCtrlKeywords: a comment before the closing parenthesis, indent.yieldKeyword = false
 indent.yieldKeyword = false
@@ -20158,13 +20150,11 @@ object a:
      )
    def y = (while c
      do step())
-   val f =
-     (for x <- xs
-      yield x // done
-     )
-   val g =
-     (for x <- xs
-      yield x)
+   val f = (for x <- xs
+            yield x // done
+   )
+   val g = (for x <- xs
+            yield x)
 <<< contCtrlKeywords: after else, do and yield
 indent.contCtrlKeywords.include = [{ regex = "^Term\\.(If|Try|While|ForYield)$" }]
 ===
@@ -20292,8 +20282,7 @@ object a:
      yield x
    finally close()
    def g = for {
-     a <-
-       for { b <- bs }
+     a <- for { b <- bs }
        yield b
      c <- cs
    } yield a + c

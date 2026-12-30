@@ -464,6 +464,19 @@ The parameter itself has the following fields:
   - if `include` is empty, all are included.
   - control expression must match `include` and not match `exclude`
 
+If the parameter is not empty, a break between `=` or `<-` and a control expression
+is not forced, whether or not this parameter selects the expression: scalafmt chooses
+the layout with the lower cost. A break in the source can still be preserved, unless
+[`newlines.beforeBody`](#newlinesbeforebody) is `fold`, and a break can still be
+forced if `newlines.beforeBody` is `unfold` or `unfoldMultiline`, and before:
+
+- the value of the only argument of a call, as in `foo(x = if ...)`
+- a multi-line body of a `def`, if the deprecated `newlines.beforeMultilineDef` is
+  set to `unfold`
+
+To force this break, use
+[`newlines.forceBeforeMultilineAssign`](#newlinesforcebeforemultilineassign).
+
 ```scala mdoc:scalafmt
 runner.dialect = scala3
 maxColumn = 80
@@ -2335,6 +2348,8 @@ Exceptions:
   [`newlines.forceBeforeAssign`](#newlinesforcebeforeassign) and
   [`newlines.forceBeforeMultilineAssign`](#newlinesforcebeforemultilineassign)
   take precedence
+- if [`indent.contCtrlKeywords`](#indentcontctrlkeywords) is not empty, only `unfold`
+  and `unfoldMultiline` force a break between `=` or `<-` and a control expression
 - for breaks before parameters of a multi-line lambda, use `multiline` with
   [`newlines.beforeCurlyLambdaParams`](#newlinesbeforecurlylambdaparams).
 
