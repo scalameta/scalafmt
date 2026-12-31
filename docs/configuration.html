@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="generator" content="Docusaurus v3.10.1">
 <title data-rh="true">Configuration | Scalafmt</title><meta data-rh="true" name="viewport" content="width=device-width,initial-scale=1"><meta data-rh="true" name="twitter:card" content="summary_large_image"><meta data-rh="true" property="og:image" content="https://scalameta.org/scalafmt/img/scalameta-logo.png"><meta data-rh="true" name="twitter:image" content="https://scalameta.org/scalafmt/img/scalameta-logo.png"><meta data-rh="true" property="og:url" content="https://scalameta.org/scalafmt/docs/configuration"><meta data-rh="true" property="og:locale" content="en"><meta data-rh="true" name="docusaurus_locale" content="en"><meta data-rh="true" name="docsearch:language" content="en"><meta data-rh="true" name="docusaurus_version" content="current"><meta data-rh="true" name="docusaurus_tag" content="docs-default-current"><meta data-rh="true" name="docsearch:version" content="current"><meta data-rh="true" name="docsearch:docusaurus_tag" content="docs-default-current"><meta data-rh="true" property="og:title" content="Configuration | Scalafmt"><meta data-rh="true" name="description" content="If you have very specific preferences for configuring your formatting,"><meta data-rh="true" property="og:description" content="If you have very specific preferences for configuring your formatting,"><link data-rh="true" rel="icon" href="/scalafmt/img/favicon.ico"><link data-rh="true" rel="canonical" href="https://scalameta.org/scalafmt/docs/configuration"><link data-rh="true" rel="alternate" href="https://scalameta.org/scalafmt/docs/configuration" hreflang="en"><link data-rh="true" rel="alternate" href="https://scalameta.org/scalafmt/docs/configuration" hreflang="x-default"><script data-rh="true" type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Configuration","item":"https://scalameta.org/scalafmt/docs/configuration"}]}</script><link rel="stylesheet" href="/scalafmt/assets/css/styles.bd29fe0d.css">
-<script src="/scalafmt/assets/js/runtime~main.e18e4407.js" defer="defer"></script>
+<script src="/scalafmt/assets/js/runtime~main.260ec9c4.js" defer="defer"></script>
 <script src="/scalafmt/assets/js/main.4dba9841.js" defer="defer"></script>
 </head>
 <body>
@@ -3530,7 +3530,13 @@ instead</li>
 as it might result in a very long line</li>
 </ul>
 </li>
-<li class=""><code>unfold</code>: will attempt to create a separate line for each selector (was: <code>expand = true</code>)</li>
+<li class=""><code>unfold</code>: will attempt to create a separate line for each selector (was: <code>expand = true</code>)
+<ul>
+<li class="">if <a href="#imports-removeredundantselectors" class=""><code>rewrite.imports.removeRedundantSelectors</code></a>
+is enabled, the rule also moves statements with the same keyword and
+reference together, to the place of the first one</li>
+</ul>
+</li>
 </ul>
 <p>By default, the parameter is set to:</p>
 <ul>
@@ -3734,7 +3740,10 @@ of <a href="#imports-selectors" class="">selectors</a>:</p>
 <li class=""><code>fold</code> or <code>keep</code>: within the same braces as the wildcard, as in <code>import a.{b, *}</code></li>
 <li class=""><code>unfold</code>: in an import without the wildcard, as in <code>import a.b</code></li>
 </ul>
-<p>Regardless of this setting, the rule will de-duplicate identical import statements.</p>
+<p>Regardless of this setting, the rule will de-duplicate equivalent import
+statements, whatever the order or the syntax of their selectors. It compares
+only consecutive statements, unless it moves imports together under
+<a href="#imports-groups" class=""><code>rewrite.imports.contiguousGroups = no</code></a>.</p>
 <p>Example with statement-level dedup:</p>
 <div class="scalafmt-pair">
 <div class="before">
